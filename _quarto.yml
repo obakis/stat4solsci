@@ -1,0 +1,53 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - lectures_r/*.qmd
+  resources:
+    - /lab_r/*.qmd
+    - /data/*.csv
+    - /data/*.xlsx
+    - /slides/*.pdf
+    - /templates/
+    - /syllabus.pdf
+    - /syllabus_tr.pdf
+    - /syllabus_fr.pdf
+    - /mypackages.txt
+    - /install_packages.R
+
+lang: tr
+
+website:
+  title: "RI203"
+  navbar:
+    left:
+      - text: "Ana sayfa"
+        href: index.qmd
+  sidebar:
+    style: docked
+    contents:
+      - section: "Ders notları"
+        contents:
+          - lectures_r/intro.qmd
+          - lectures_r/data_loading.qmd
+          - lectures_r/dplyr.qmd
+          - lectures_r/descriptives.qmd
+          - lectures_r/graphs.qmd
+          - lectures_r/ols.qmd
+          - lectures_r/inference_short.qmd
+          - lectures_r/dummy_inter.qmd
+          - lectures_r/pooled.qmd
+          - lectures_r/panel.qmd
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    number-sections: true
+    code-copy: true
+    code-overflow: wrap
+
+execute:
+  freeze: auto
+  warning: false

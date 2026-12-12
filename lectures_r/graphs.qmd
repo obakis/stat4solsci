@@ -1,0 +1,633 @@
+---
+title: "Graphics (R)"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{r}
+#| label: setup
+#| message: false
+#install.packages("gapminder")
+library(gapminder)
+library(ggplot2)
+library(dplyr)
+library(gridExtra)
+```
+
+::: {.content-visible when-profile="pool"}
+This is the R version of [Graphics with Python](../lectures/graphs.qmd)
+(Python).
+:::
+
+The slides with the same content are in `slides/R_graphs.pdf`.
+
+# ggplot2
+
+## ggplot2 Basics
+
+- The main function is `ggplot()`. The key components of this function are
+  data and aesthetics (`aes`). The aesthetics specify the variables to be plotted
+  and the optional arguments regarding plotting size, shape color, etc.
+- The below command specifies the data and the variables to be plotted.
+
+```{r}
+#| eval: false
+ggplot(data = my_df, aes(x = my_x, y = my_y))
+```
+
+- However we may have many "geom"s at the same time (points, line,bars etc.)
+  The most widely used ones are
+
+  $\Rightarrow$ `geom_point` used for scatter plots and dot plots.
+
+  $\Rightarrow$ `geom_line` for lines.
+
+- For adding geoms to a plot we need to use `+` operator.
+- In examples below, we use the gapminder data. There are six variables:
+  country, continent, year, lifeExp (life expectancy at birth),
+  pop (total population), gdpPercap (per-capita GDP).
+- The per-capita GDP is in units of 2005 international dollars.
+
+## ggplot2 Basics
+
+First few observations:
+
+```{r}
+gm = gapminder
+head(gm,4)
+colnames(gm)=c("ctry","contin","yr","l_exp","pop","gdp_pc")
+```
+
+## ggplot2 Basics
+
+```{r}
+gm_t = filter(gm, ctry=="Turkey")
+
+g1 = ggplot(gm_t,
+            aes(x=gdp_pc, y=l_exp))
+print(g1)
+```
+
+## ggplot2 Basics
+
+```{r}
+g2 = g1 + geom_line()
+print(g2)
+```
+
+## ggplot2 Basics
+
+```{r}
+g3 = g1 + geom_line() + geom_point()
+print(g3)
+```
+
+## ggplot2 Basics
+
+```{r}
+g4 = g1 + geom_line() +
+  geom_point() + scale_x_log10()
+print(g4)
+```
+
+## ggplot2 Basics
+
+```{r}
+gm_ct = filter(gm,
+  ctry=="China" | ctry=="Turkey")
+
+p_ct = ggplot(gm_ct,
+          aes(x=gdp_pc, y=l_exp))
+g5 = p_ct + geom_line()
+print(g5)
+```
+
+## ggplot2 Basics
+
+```{r}
+## ctry is defined as group now
+p2_ct=ggplot(gm_ct,
+        aes(x=gdp_pc, y=l_exp,
+            group=ctry))
+#lty=line type, lwd=line width
+g6 = p2_ct +
+  geom_line(lty=2, lwd=1)
+print(g6)
+```
+
+## ggplot2 Basics
+
+```{r}
+#color is conditioned on country in aes() in geom_line()
+g7=p2_ct +
+  geom_line(
+    aes(color=ctry),lty=2, lwd=1
+    )
+print(g7)
+```
+
+## ggplot2 Basics
+
+```{r}
+#color and group are conditioned on country in top aes()
+p3_ct=ggplot(gm_ct,
+        aes(x=gdp_pc, y=l_exp,
+            group=ctry, color=ctry))
+#lty=line type, lwd=line width
+g8 = p3_ct +
+  geom_line(lwd=1)
+print(g8)
+```
+
+## ggplot2 Basics
+
+```{r}
+g12 = p3_ct +
+  geom_line(lwd=1) + geom_point(size=3)
+print(g12)
+```
+
+## ggplot2 Basics
+
+```{r}
+g13=p3_ct + geom_point(size=3) +
+  geom_smooth(lwd = 1, se = FALSE)
+print(g13)
+```
+
+## ggplot2 Basics
+
+```{r}
+## all countries
+p1 = ggplot(gm,
+            aes(x=gdp_pc, y=l_exp))
+g14 = p1 +
+  geom_point() + scale_x_log10()
+
+print(g14)
+```
+
+## ggplot2 Basics
+
+```{r}
+p3 = ggplot(gm,
+ aes(x=gdp_pc, y=l_exp, color=contin))+
+ scale_x_log10()
+
+g15 = p3 + geom_point()
+print(g15)
+```
+
+## ggplot2 Basics
+
+```{r}
+g16 = p3 + geom_point(aes(size=pop))
+print(g16)
+```
+
+## ggplot2 Basics
+
+```{r}
+g17 = ggplot(gm,
+  aes(x=contin, y=l_exp)) +
+  geom_boxplot()
+
+print(g17)
+```
+
+## ggplot2 Basics
+
+```{r}
+g18 = ggplot(gm,
+  aes(x=contin, y=l_exp, fill=contin)) +
+  geom_boxplot()
+print(g18)
+```
+
+# Histograms and densities
+
+## Histograms
+
+We continue with the `gapminder` data (the `gm` copy from
+earlier) to illustrate distributions and categorical plots.
+
+```{r}
+#| fig-height: 3
+gm2007 = filter(gm, yr == 2007)
+ggplot(gm2007, aes(x = l_exp)) +
+  geom_histogram(bins = 30,
+                 fill = "steelblue",
+                 color = "white")
+```
+
+## Histogram + density overlay
+
+```{r}
+ggplot(gm2007, aes(x = l_exp)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    bins = 30,
+    fill = "yellow",
+    color = "white"
+  ) +
+  geom_density(color = "red",
+               linewidth = 1)
+```
+
+## Density comparison by group
+
+```{r}
+ggplot(gm2007,
+       aes(x = l_exp,
+           fill = contin)) +
+  geom_density(alpha = 0.4)
+```
+
+# Bar charts
+
+## Bar chart of counts
+
+```{r}
+ggplot(gm2007, aes(x = contin)) +
+  geom_bar(fill = "steelblue")
+```
+
+## Bar chart of summaries (`geom_col()`)
+
+```{r}
+gm2007 |>
+  summarise(
+    mean_life = mean(l_exp, na.rm = TRUE),
+    .by = contin
+  ) |>
+  ggplot(aes(x = contin, y = mean_life)) +
+  geom_col(fill = "steelblue") +
+  geom_text(aes(label = round(mean_life, 1)),
+            vjust = -0.5)
+```
+
+## Bar charts with a grouping variable
+
+Split countries into "rich" and "not rich" using the 70th percentile
+of GDP per capita in 2007.
+
+```{r}
+gm2007 = gm |>
+  filter(yr == 2007) |>
+  mutate(rich = factor(
+    ifelse(gdp_pc > quantile(gdp_pc, 0.7),
+            "rich", "poor")
+  ))
+
+# Stacked (default)
+ggplot(gm2007, aes(x = contin,
+                   fill = rich)) +
+  geom_bar()
+```
+
+## Bar charts with a grouping variable
+
+```{r}
+# Dodged
+ggplot(gm2007, aes(x = contin,
+                   fill = rich)) +
+  geom_bar(position = "dodge")
+```
+
+## Bar charts with a grouping variable
+
+```{r}
+# Filled (share of rich within each continent)
+ggplot(gm2007, aes(x = contin,
+                   fill = rich)) +
+  geom_bar(position = "fill")
+```
+
+# Faceting
+
+## `facet_wrap()`
+
+```{r}
+ggplot(gm2007,
+       aes(x = gdp_pc, y = l_exp)) +
+  geom_point(alpha = 0.5) +
+  scale_x_log10() +
+  geom_smooth(method = "lm",
+              se = FALSE,
+              color = "red") +
+  facet_wrap(~ contin)
+```
+
+## `facet_grid()`
+
+```{r}
+gm |>
+  filter(contin %in% c("Europe", "Africa"),
+         yr %in% c(1952, 2007)) |>
+  ggplot(aes(x = gdp_pc, y = l_exp)) +
+  geom_point(alpha = 0.5) +
+  scale_x_log10() +
+  facet_grid(rows = vars(contin),
+             cols = vars(yr))
+```
+
+# Annotations
+
+## Annotations and reference lines
+
+```{r}
+ggplot(gm, aes(x = gdp_pc,
+               y = l_exp)) +
+  geom_point(alpha = 0.3) +
+  scale_x_log10() +
+  annotate("text",
+           x = 60000, y = 40,
+           label = "high income",
+           color = "blue") +
+  geom_hline(
+    yintercept = mean(gm$l_exp,
+                      na.rm = TRUE),
+    color = "red",
+    linetype = "dashed"
+  ) +
+  geom_vline(
+    xintercept = mean(gm$gdp_pc,
+                      na.rm = TRUE),
+    color = "blue"
+  )
+```
+
+# Themes
+
+## Themes
+
+```{r}
+p = ggplot(gm2007, aes(x = l_exp)) +
+  geom_density(fill = "steelblue",
+               alpha = 0.5)
+
+p + theme_bw()
+```
+
+## Themes
+
+```{r}
+p + theme_minimal()
+```
+
+## Themes
+
+```{r}
+p + theme_classic()
+```
+
+# Saving plots
+
+## Exporting ggplot graphs (`ggsave()`)
+
+```{r}
+#| eval: false
+# Save the last plot, or pass the plot explicitly
+ggsave("lifeexp_density.pdf", p,
+       height = 10, width = 15, units = "cm")
+
+ggsave("lifeexp_density.png", p,
+       height = 10, width = 15, units = "cm")
+```
+
+- `ggsave()` infers the format from the file extension.
+- Pass `height`, `width`, and `units` explicitly
+  for reproducibility.
+- If `plot` is omitted, `ggsave()` saves the most recent plot.
+
+# Basic graphics
+
+## Load data
+
+```{r}
+gm = gapminder
+colnames(gm) = c("ctry","contin","yr","l_exp","pop","gdp_pc")
+
+gm2007 = gm |> filter(yr == 2007)
+```
+
+## `plot()`
+
+```{r}
+plot(l_exp ~ log(gdp_pc), data=gm2007)
+abline(lm(l_exp ~ log(gdp_pc),
+    gm2007), lwd=2, col="red")
+#a, b :intercept and slope
+abline(a=20, b=5, lwd=2, col="blue")
+# h:horizontal line, v:vertical line
+abline(h=60, v=8, lwd=2, col="purple")
+```
+
+## `hist()`
+
+```{r}
+with(gm2007, hist(l_exp,
+                   freq=FALSE))
+# See also: freq=TRUE
+with(gm2007,
+     lines(density(l_exp),
+           col = "red", lwd=2))
+m=mean(gm2007$l_exp)
+sd = sd(gm2007$l_exp)
+curve(dnorm(x,m,sd),add=TRUE,
+      col = "blue", lwd=2)
+```
+
+## `barplot()`
+
+```{r}
+tab = table(gm2007$contin)
+barplot(tab, col="skyblue4")
+```
+
+## `pie()`
+
+```{r}
+pie(tab, col=1:5)
+```
+
+## `boxplot()`
+
+```{r}
+boxplot(l_exp ~ contin,
+        data=gm2007,
+   main="Life expectancy by continent")
+```
+
+## `qqplot()`
+
+```{r}
+a_life = subset(gm2007,
+    contin=="Africa")$l_exp
+e_life = subset(gm2007,
+    contin=="Europe")$l_exp
+rng = range(gm2007$l_exp)
+qqplot(a_life, e_life, xlim=rng,
+       ylim=rng, xlab="Africa", ylab="Europe")
+abline(a=0,b=1,lwd=2,col="red")
+```
+
+# Customization
+
+## Graphical parameters
+
+**Modifications:** `plot()` has many arguments, including
+
+- `type`: modify plot type, e.g., points (`type = "p"`, default),
+  lines (`type = "l"`), both (`type = "b"`),
+  stair steps (`type = "s"`).
+- `main`, `xlab`, `ylab`: modify title and axis labels.
+- Further graphical parameters (see `?par`) can be passed to `plot()`
+  or set separately via `par()`.
+- `col`: set colors.
+- `xlim`, `ylim`: adjust plotting ranges.
+- `pch`: modify the plotting character for points.
+- `cex`: corresponding character extension.
+- `lty`, `lwd`: line type and width.
+- `cex.lab`, `cex.axis`, `cex.`*foo*: size of labels, axis ticks, etc.
+
+## Graphical parameters
+
+| Argument | Description |
+|---|---|
+| `axes` | should axes be drawn? |
+| `bg` | background color |
+| `cex` | size of a point or symbol |
+| `col` | color |
+| `las` | orientation of axis labels |
+| `lty, lwd` | line type and line width |
+| `main, sub` | title and subtitle |
+| `mar` | size of margins |
+| `mfcol, mfrow` | array defining layout for several graphs on a plot |
+| `pch` | plotting symbol |
+| `type` | types (see text) |
+| `xlab, ylab` | axis labels |
+| `xlim, ylim` | axis ranges |
+| `xlog, ylog, log` | logarithmic scales |
+
+## `text()` and `lines()`
+
+```{r}
+set.seed(12)
+x=0:5; y=sample(6)
+plot(y~x, type="b",col="red",
+     lwd=2, pch=20,cex=2,
+  main = "A customized graph")
+text(3.0, 5.0, "Some text",
+     pos = 2)
+lines(spline(x,y), col="blue",
+      lwd=2)
+legend("topleft", col=c("red","blue"),
+       lty=1,lwd=2,pt.cex=c(2,NA),
+       pch=c(20,NA),legend=c("y","spline"))
+```
+
+## Mathematical annotation of plots
+
+**Overview:** `?plotmath` and `demo("plotmath")`.
+
+**Syntax:** Somewhat similar to LaTeX.
+
+**Illustration:** Let us plot the following function for $-4 \leq x \leq 4$.
+$$
+ f(x) = \frac{x^2-2x}{10}
+$$
+
+```{r}
+#| eval: false
+curve((x^2-2*x)/10, from = -4, to = 4, col = "red", lwd = 3,
+  main = "A custom function")
+text(2.0, 2.0, expression(f(x) == frac(x^2-2*x, 10)), pos = 4)
+# pos: 1(below),2(left),3(above) and 4(right), of the specified coord.
+```
+
+## Mathematical annotation of plots
+
+```{r}
+#| echo: false
+#| fig-height: 4
+#| fig-width: 8
+curve((x^2-2*x)/10, from = -4, to = 4, col = "red", lwd = 3,
+  main = "A custom function")
+text(2.0, 2.0, expression(f(x) == frac(x^2-2*x, 10)), pos = 4)
+```
+
+## Double Y axes
+
+```{r}
+#| fig-height: 4
+#| fig-width: 5
+## See also,
+## stackoverflow.com/questions/6142944/how-can-i-plot-with-2-different-y-axes
+set.seed(1)
+x <- 2001:2005
+y1 <- rnorm(5,10,1)
+y2 <- rnorm(5,20,2)
+plot(x,y1,type="l",col="red",lwd=2)
+par(new=TRUE)
+plot(x, y2,type="l",col="blue",lwd=2,
+     xaxt="n",yaxt="n",xlab="",ylab="")
+axis(4)
+mtext("y2",side=4,line=3)
+legend("topleft",col=c("red","blue"),
+       lty=1,lwd=2,legend=c("y1","y2"))
+```
+
+# Exporting graphics
+
+## Exporting graphics
+
+We can save graphics in various formats including
+`PDF,PS,EPS,PNG,JPG,BMP,WMF,SVG`. In R language it is
+known as *starting a device driver*. For instance a `PDF`
+graphic may be created by
+
+```{r}
+#| eval: false
+pdf("myfile.pdf", height = 5, width = 6)
+plot(1:20, pch = 1:20, col = 1:20, cex = 2)
+dev.off()
+```
+
+After graphic is done we should terminate the device driver by issuing
+the command `dev.off()`.
+
+```{r}
+#| echo: false
+#| fig-height: 5
+#| fig-width: 6
+plot(1:20, pch = 1:20, col = 1:20, cex = 2)
+```
+
+**Details:**
+
+- Creates the PDF file `myfile.pdf` in the current working directory.
+- Contains the graphic generated by the `plot()` call.
+- The plot illustrates a few graphical parameters: 20 plotting symbols in double size
+  and different colors (a basic set of colors is numbered).
+
+## Exporting graphics
+
+**Other options:**
+
+```{r}
+#| eval: false
+pdf("myfile.pdf")	#pdf file
+win.metafile("myfile.wmf")	#windows metafile
+png("myfile.png")	#png file
+jpeg("myfile.jpg")	#jpeg file
+bmp("myfile.bmp")	#bmp file
+postscript("myfile.ps")	#postscript file
+```
+
+**Alternatively:** Instead of opening, printing and closing a device, it is possible to
+print an existing plot in the graphics window to a device using `dev.copy()` and `dev.print()`.
+
+# Lab
+
+The exercises for this lecture are in `lab_r/lab_graphs.qmd`.

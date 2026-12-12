@@ -1,0 +1,442 @@
+---
+title: "Descriptive statistics with R"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{r}
+#| label: setup
+#| message: false
+library(dplyr)
+library(tidyr)
+library(vdemdata)
+```
+
+::: {.content-visible when-profile="pool"}
+This is the R version of [Descriptive statistics with Python](../lectures/descriptives.qmd)
+(Python).
+:::
+
+The slides with the same content are in `slides/R_descriptives.pdf`.
+
+# Loading and Preparing V-Dem Data
+
+## Installing V-Dem Data
+
+- V-Dem (Varieties of Democracy) provides *comprehensive democracy measures* for 200+ countries (1789--present).
+- The `vdemdata` R package provides direct access to the latest dataset.
+- **Installation:** Use `pak` for GitHub packages.
+- *Version note:* These slides use R 4.1+ features (the native pipe `|>` and the `\(x)` shorthand for anonymous functions).
+
+```{r}
+#| eval: false
+# Install pak if not already installed
+install.packages("pak")
+
+# Install vdemdata from GitHub
+library(pak)
+pak::pak("vdeminstitute/vdemdata")
+```
+
+## Loading and Preparing V-Dem Data
+
+```{r}
+data(vdem) # Load the vdem dataset
+vdem0 = vdem # keep a raw copy (named as vdem0) for safety
+vdem <- vdem |>
+  filter(year >= 1950) |> #Filter to post-WWII period
+  select(country_name, year, e_gdppc, e_pop,
+         v2x_polyarchy, v2x_libdem, v2x_partipdem) |>
+  rename(
+    country  = country_name,
+    gdp_pc   = e_gdppc,
+    pop      = e_pop,
+    dem_lev  = v2x_polyarchy,    # Electoral democracy index
+    dem_lib  = v2x_libdem,       # Liberal democracy index
+    dem_part = v2x_partipdem     # Participatory democracy index
+  )
+head(vdem, 4)
+```
+
+## Creating Income and Regime Categories
+
+- We can create income groups using specified quantiles.
+  - 0--0.3: Low Income
+  - 0.3--0.8: Middle Income
+  - 0.8--1.0: High Income
+- We can create regime type categories using democracy score thresholds.
+- **Common Classification:**
+  - 0--0.1: Closed Autocracy
+  - 0.1--0.5: Electoral Autocracy
+  - 0.5--0.8: Electoral Democracy
+  - 0.8--1.0: Liberal Democracy
+
+```{r}
+vdem = vdem |>
+    mutate(.by = year,
+    income_group = case_when(
+      is.na(gdp_pc)                                ~ "Missing",
+      gdp_pc < quantile(gdp_pc, 0.3, na.rm = TRUE) ~ "Low",
+      gdp_pc < quantile(gdp_pc, 0.8, na.rm = TRUE) ~ "Middle",
+      TRUE                                         ~ "High"
+    ),
+    dem_group = case_when(
+      is.na(dem_lev) ~ NA_character_,
+      dem_lev < 0.1  ~ "Cl. Autoc.",
+      dem_lev < 0.5  ~ "El. Autoc.",
+      dem_lev < 0.8  ~ "El. Democ.",
+      TRUE           ~ "Lib. Democ."
+    )
+  )
+head(vdem, 4)
+```
+
+# Summaries, Ranking, and Outliers
+
+## Grouped Summary Statistics with `.by`
+
+- **Measures of Central Tendency:** Mean, median characterize the "center" of democracy distributions.
+- **Measures of Dispersion:** Standard deviation, variance, range, and IQR quantify global inequality in democracy levels.
+- The "split-apply-combine" strategy is the backbone of descriptive statistics.
+- **dplyr 1.1.0+** allows using `.by` inside `summarise()` or `mutate()` for per-operation grouping. The result is *never* grouped, eliminating the need for `ungroup()`.
+- `.by` accepts column names or existing variables, but *cannot* create new variables inline.
+- `across()` applies functions to multiple columns simultaneously.
+- **Weighted statistics:** some V-Dem variables are country-level aggregates. For population-weighted means, use `weighted.mean(x, w = pop)` instead of `mean()`.
+
+```{r}
+# Numerical summaries for democracy indices across time
+vdem |>
+  filter(year %in% c(1950, 1985, 2020), !is.na(dem_lev)) |>
+  summarise(
+    .by = year,
+    n_countries = n(),
+    mean_dem = mean(dem_lev),
+    median_dem = median(dem_lev),
+    min_dem = min(dem_lev),
+    max_dem = max(dem_lev),
+    sd_dem = sd(dem_lev)
+  )
+```
+
+```{r}
+vdem |>
+  filter(!is.na(gdp_pc), !is.na(dem_lev)) |>
+  filter(year >=1980) |>
+  mutate(decade = floor(year / 10) * 10) |>
+  summarise(
+    avg_gdp_pc = mean(gdp_pc, na.rm = TRUE),
+    avg_dem_lev = mean(dem_lev, na.rm = TRUE),
+    n_obs = n(),
+    .by = decade
+  )
+```
+
+```{r}
+# Weighted vs. unweighted mean of dem_lev in 2019
+# (countries with missing pop are left out of the weighted mean)
+vdem |>
+  filter(year == 2019, !is.na(dem_lev)) |>
+  summarise(
+    unweighted = mean(dem_lev),
+    weighted   = weighted.mean(dem_lev[!is.na(pop)], w = pop[!is.na(pop)])
+  )
+```
+
+```{r}
+vdem |>
+  filter(year == 2011 & !is.na(gdp_pc)) |>
+  summarise(
+    across(
+      .cols = c(gdp_pc, dem_lev),
+      .fns = list(
+        m = \(x) mean(x, na.rm = TRUE),
+        v   = \(x) sd(x,   na.rm = TRUE)
+        ),
+      .names = "{.col}_{.fn}"
+    ),
+    n_countries = n_distinct(country),
+    n_obs = n(),
+    .by = income_group
+  ) |>
+  arrange(gdp_pc_m)
+```
+
+## Counting and Frequency Tables
+
+- `count()` is a concise shortcut for grouping and counting.
+- `n_distinct()` counts unique values within a group.
+- **Application:** Count distinct countries observed per year.
+
+```{r}
+# Count distinct countries observed per year (post-1950)
+vdem |>
+  filter(!is.na(dem_lev)) |>
+  count(year, name = "num_countries") |>
+  head(3)
+```
+
+## Arbitrary Slicing with `slice(.by = )`
+
+- `slice(..., .by = )` is needed for **arbitrary integer positions per group**: dropping specific rows, or selecting non-contiguous indices.
+- **Panel econometrics use case:** For example, keeping rows at specific positions per panel unit (here rows 1, 3, 7 per country).
+
+```{r}
+ vdem |>
+    filter(country %in% c("Mexico","Poland")) |>
+    arrange(year) |>
+    slice(c(1, 3,  7), .by = country) |>
+    select(country, year)
+```
+
+## Identifying Extreme Cases with `slice_min()` and `slice_max()`
+
+- `slice_max()` / `slice_min()` extract top/bottom $n$ rows, handling ties in a controlled way.
+- **IR Application:** Identify the highest and lowest performers to analyze hybrid regimes or consolidated democracies.
+- These are more reliable than manual ranking with `arrange()` and `row_number()`.
+
+```{r}
+# Top 3 and bottom 3 countries by electoral democracy in 2019
+vdem |>
+  filter(year == 2019, !is.na(dem_lev)) |>
+  slice_max(dem_lev, n = 3) |>
+  select(country, dem_lev) |>
+  arrange(desc(dem_lev))
+
+vdem |>
+  filter(year == 2019, !is.na(dem_lev)) |>
+  slice_min(dem_lev, n = 3) |>
+  select(country, dem_lev) |>
+  arrange(dem_lev)
+
+# Top 2 GDP per capita countries per regime type in 2019
+vdem |>
+  filter(year == 2019, !is.na(gdp_pc), !is.na(dem_lev)) |>
+  slice_max(gdp_pc, n = 2, by = dem_group) |>
+  select(dem_group, country, gdp_pc) |>
+  arrange(dem_group, desc(gdp_pc))
+```
+
+## Outlier Detection: IQR Method (Working Example)
+
+- **IQR Method:** Values outside $[Q1 - 1.5 \times IQR, Q3 + 1.5 \times IQR]$ are flagged as outliers.
+- **Why bounded indices fail:** For polyarchy (0--1), the IQR bounds exceed the data range, so *no* country can ever be an outlier.
+- **Solution:** Use unbounded, right-skewed variables (like GDP per capita) where natural outliers exist.
+- **IR Application:** Identifying countries with extreme economic development or state capacity.
+
+```{r}
+vdem |>
+  filter(year == 2019, !is.na(gdp_pc), gdp_pc > 0) |>
+  mutate(
+    q1 = quantile(gdp_pc, 0.25),
+    q3 = quantile(gdp_pc, 0.75),
+    iqr = q3 - q1,
+    lower_bound = q1 - 1.5 * iqr,
+    upper_bound = q3 + 1.5 * iqr,
+    is_outlier = gdp_pc > upper_bound
+  ) |>
+  filter(is_outlier) |>
+  select(country, gdp_pc, upper_bound) |>
+  arrange(desc(gdp_pc)) |>
+  head(n = 4)
+```
+
+## Z-Scores and Standardization
+
+- Z-score: $z = \frac{x - \mu}{\sigma}$ measures how many standard deviations an observation is from the mean.
+- Standardization enables comparison across variables with different scales.
+- Z-scores $|z| > 2$ or $|z| > 3$ flag potential statistical outliers.
+
+```{r}
+# Compute z-scores for GDP per capita in 2019
+vdem_z <- vdem |>
+  filter(year == 2019, !is.na(gdp_pc)) |>
+  mutate(
+    gdp_pc_z = (gdp_pc - mean(gdp_pc)) / sd(gdp_pc),
+    extreme = abs(gdp_pc_z) > 2
+  )
+
+# Show extreme observations
+vdem_z |>
+  filter(extreme) |>
+  select(country, gdp_pc, gdp_pc_z) |>
+  arrange(desc(gdp_pc_z)) |>
+  head(n = 5)
+```
+
+# Frequency Tables and Distributions
+
+## Regime Types: Frequency Table
+
+```{r}
+# Frequency table of regime types in 2019
+vdem |>
+  filter(year == 2019, !is.na(dem_lev)) |>
+  count(dem_group) |>
+  mutate(percent = 100 * n / sum(n)) |>
+  arrange(desc(n))
+```
+
+## Cross Tables: Frequencies and Shares
+
+- A **cross table** (contingency table) tabulates two categorical variables simultaneously.
+- **Frequencies:** counts in each cell.
+- **Row shares:** distribution of the column variable *within* each level of the row variable.
+- **Column shares:** distribution of the row variable *within* each level of the column variable.
+- The tidyverse pattern is `count()` followed by `pivot_wider()`.
+
+```{r}
+# Frequencies: income group x regime type in 2019
+vdem |>
+  filter(year == 2019) |>
+  count(income_group, dem_group) |>
+  tidyr::pivot_wider(names_from = dem_group,
+                     values_from = n,
+                     values_fill = 0)
+```
+
+```{r}
+# Row shares: within each income group, distribution over regime types
+vdem |>
+  filter(year == 2019) |>
+  count(income_group, dem_group) |>
+  mutate(share = round(100 * n / sum(n), 1),
+         .by = income_group) |>
+  select(-n) |>
+  tidyr::pivot_wider(names_from = dem_group,
+                     values_from = share,
+                     values_fill = 0)
+```
+
+```{r}
+# Column shares: within each regime type, distribution over income groups
+vdem |>
+  filter(year == 2019) |>
+  count(income_group, dem_group) |>
+  mutate(share = round(100 * n / sum(n), 1),
+         .by = dem_group) |>
+  select(-n) |>
+  tidyr::pivot_wider(names_from = dem_group,
+                     values_from = share,
+                     values_fill = 0)
+```
+
+- To add row and column totals, compute them separately with `count()` on a single variable, or use `addmargins()` on a base-R `table()` object.
+
+```{r}
+# Frequencies with margins (base R)
+vdem |>
+  filter(year == 2019) |>
+  with(table(income_group, dem_group)) |>
+  addmargins()
+```
+
+## Cross Tables with a Grouping Variable
+
+- Often we want the same cross table repeated across a third variable --- decade, year, or region.
+- With `count()`, simply add the grouping variable as a third argument.
+- The resulting table is long; `pivot_wider()` reshapes it to a wide table.
+
+```{r}
+# Frequency cross table per decade
+vdem |>
+  filter(!is.na(income_group), !is.na(dem_group)) |>
+  mutate(decade = floor(year / 10) * 10) |>
+  filter(decade %in% c(1990,2000)) |>
+  count(decade, income_group, dem_group) |>
+  tidyr::pivot_wider(names_from = dem_group,
+                     values_from = n,
+                     values_fill = 0)
+```
+
+```{r}
+# Row shares per decade: within each income group (within each decade),
+# distribution over regime types
+vdem |>
+  filter(!is.na(income_group), !is.na(dem_group)) |>
+  mutate(decade = floor(year / 10) * 10) |>
+  filter(decade %in% c(1990,2000)) |>
+  count(decade, income_group, dem_group) |>
+  mutate(share = round(100 * n / sum(n), 1),
+         .by = c(decade, income_group)) |>
+  select(-n) |>
+  tidyr::pivot_wider(names_from = dem_group,
+                     values_from = share,
+                     values_fill = 0) |>
+  arrange(decade, income_group)
+```
+
+- **IR application:** track how the joint distribution of income and regime type has shifted across decades --- e.g., has the share of the "Low income + Liberal democracy" cell grown or shrunk?
+
+## Quantile Analysis: Distribution of Democracy
+
+- Quantiles divide data into equal-sized groups (quartiles: 4, deciles: 10, percentiles: 100).
+- Comparing quantiles reveals skewness and tail behavior.
+- **IR Application:** The 90/10 ratio measures global inequality in democracy levels.
+
+```{r}
+# Compute quantiles for democracy index in 2019
+vdem |>
+  filter(year == 2019, !is.na(dem_lev)) |>
+  summarise(
+    p10 = quantile(dem_lev, 0.10),
+    p25 = quantile(dem_lev, 0.25),
+    p50 = quantile(dem_lev, 0.50),
+    p75 = quantile(dem_lev, 0.75),
+    p90 = quantile(dem_lev, 0.90),
+    iqr = p75 - p25,
+    ratio_90_10 = p90 / p10
+  )
+```
+
+# Programming with dplyr
+
+## Programming with dplyr: Embracing `{{ }}`
+
+- When writing custom wrapper functions, standard evaluation fails because `dplyr` uses data masking.
+- The `{{ }}` (embrace) operator injects the function argument directly into the data-masking context.
+- Essential for building reusable, modular empirical pipelines.
+
+```{r}
+# Custom function to compute summary stats for any variable
+my_summary <- function(data, var, yr) {
+  data |>
+    filter(year == yr) |>
+    filter(!is.na({{ var }})) |>
+    summarise(
+      n = n(),
+      mean_val = mean({{ var }}),
+      sd_val = sd({{ var }})
+    )
+}
+
+# Apply the custom function to gdp_pc
+my_summary(vdem, gdp_pc, 2010)
+my_summary(vdem, dem_lib, 2010)
+
+# A loop version fails, because {{ }} does not accept string variable names:
+# for (v in c("gdp_pc", "dem_lib")) my_summary(vdem, v, 2010)
+# The .data pronoun solution is shown in the next frame.
+```
+
+## Dynamic Selection with the `.data` Pronoun
+
+- When column names are stored as character vectors, `{{ }}` cannot be used.
+- The `.data` pronoun allows explicit indexing using `.data[[var_name]]`.
+
+```{r}
+vars_to_summarize <- c("gdp_pc", "dem_lib")
+
+# Using .data[[var]] inside a loop
+for (v in vars_to_summarize) {
+  res <- vdem |>
+    filter(year == 2010, !is.na(.data[[v]])) |>
+    summarise(mean_val = mean(.data[[v]]),
+              sd_val = sd(.data[[v]])
+              )
+  print(res)
+}
+```
+
+# Lab
+
+The case studies for this lecture are in `lab_r/lab_descriptives.qmd`.

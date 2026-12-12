@@ -1,0 +1,471 @@
+---
+title: "Data transformation with dplyr and tidyr"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{r}
+#| label: setup
+#| message: false
+library(dplyr)
+library(tidyr)
+library(pwt10)
+```
+
+::: {.content-visible when-profile="pool"}
+This is the R version of [Data transformation with polars](../lectures/polars.qmd)
+(Python).
+:::
+
+The slides with the same content are in `slides/R_dplyr.pdf`.
+
+# Foundations: Verbs and Pipes
+
+## The Grammar of Data Manipulation
+
+- `dplyr` provides a consistent "grammar" for data manipulation, built around a core set of verbs.
+- Each verb takes a data frame as its first argument and returns a data frame.
+- **Core Verbs:**
+  - `select()`: Choose variables (columns) by name.
+  - `filter()`: Choose observations (rows) by condition.
+  - `mutate()`: Create new variables from existing ones.
+  - `arrange()`: Reorder rows.
+  - `summarise()`: Collapse data into summary statistics.
+  - `group_by()`: Group data to apply "split-apply-combine" operations.
+- This grammar ensures code is readable, reproducible, and theoretically transparent.
+
+## The Pipe Operator `|>`
+
+- The native R pipe `|>` passes the output of the left-hand side as the first argument to the right-hand side function.
+- **Economic Insight:** It allows us to write data transformations in the logical order of operations, mirroring the mathematical sequence of data conditioning.
+- **Without pipe:** `sqrt(mean(x))`
+- **With pipe:**
+
+  ```r
+  x |>
+    mean() |>
+    sqrt()
+  ```
+
+## Loading and Inspecting `pwt10`
+
+```{r}
+data("pwt10.0")
+
+# selecting with base R
+my_cols = c("country", "year", "rgdpe", "pop", "hc")
+head(pwt10.0[, my_cols], 3) # show only first 3 observations
+```
+
+- `rgdpe`: Expenditure-side real GDP at chained PPPs (in mil. 2017 USD).
+- `pop`: Population (in millions).
+
+# Subsetting and Filtering Data
+
+## Selecting and Filtering
+
+- `select()` isolates relevant variables, reducing memory footprint and cognitive load.
+- `filter()` subsets the data based on logical conditions, crucial for focusing on specific time periods or country groups.
+
+```{r}
+pwt_sub = pwt10.0 |>
+  filter(year >= 2000, year <= 2019) |>
+  select(country, year, rgdpe, pop, hc) # same selection, dplyr style
+
+head(pwt_sub, 3)
+```
+
+## Grouped Filtering with `.by`
+
+- A grouped `filter()` computes a logical vector per group, allowing summary functions (e.g., `max()`) inside the condition.
+
+```{r}
+# ".by" does temporary grouping, no ungroup() needed
+pwt10.0 |>
+  filter(!is.na(rgdpe), !is.na(pop)) |>
+  mutate(gdp_pc = rgdpe / pop) |>
+  filter(.by = country,
+         gdp_pc == max(gdp_pc)) |>
+  select(country, year, gdp_pc) |>
+  arrange(desc(gdp_pc)) |>
+  head(3)
+```
+
+## Advanced Selection and Renaming
+
+- `select()` helpers (`starts_with()`, `ends_with()`, `contains()`) efficiently match variable names without typing them all out.
+- You can rename variables on the fly using `new_name = old_name` inside `select()`.
+
+```{r}
+# Select expenditure shares and rename human capital on the fly
+pwt10.0 |>
+  filter(year == 2019, country == "United States of America") |>
+  select(
+    country, year,
+    starts_with("csh_"), # csh_c, csh_i, csh_g, csh_x, csh_m
+    human_capital = hc
+  )
+```
+
+## Reordering Columns with `relocate()`
+
+- `relocate()` changes the physical order of columns without dropping any variables.
+- Highly useful for moving newly created indices or key identifiers to the front of wide macroeconomic datasets for easier inspection.
+- Use `.before` or `.after` to specify the exact anchor position.
+
+```{r}
+pwt10.0 |>
+  mutate(gdp_pc = rgdpe / pop) |>
+  relocate(country, year, gdp_pc, .before = 1) |>
+  select(1:5) |>
+  head(3)
+```
+
+## Advanced Filtering and Handling NAs
+
+- Use `%in%` to match multiple values simultaneously (a highly efficient, vectorized OR operator).
+- Explicitly handle missing values with `is.na()` to avoid the silent dropping of rows or logical errors.
+- Use `!` to negate conditions (e.g., `!is.na()` keeps non-missing data).
+
+```{r}
+# Filter for G7 countries and ensure GDP data is present
+g7 = c("United States of America", "United Kingdom", "France", "Germany",
+       "Japan", "Italy", "Canada")
+
+pwt10.0 |>
+  filter(country %in% g7, !is.na(rgdpe), year >= 2018) |>
+  select(country, year, rgdpe) |>
+  arrange(country, year) |>
+  head(6)
+```
+
+## Conditional Filtering: `if_any()` and `if_all()`
+
+- Standard `filter()` cannot directly evaluate a condition across multiple columns at once.
+- `if_all()` keeps rows where the predicate is true for *every* selected column (e.g., ensuring no missingness across a block of variables).
+- `if_any()` keeps rows where the predicate is true for *at least one* selected column.
+
+```{r}
+# Keep only rows where ALL selected core variables are non-missing
+pwt10.0 |>
+  filter(year >= 2015) |>
+  filter(if_all(c(rgdpe, pop, hc), ~ !is.na(.x))) |>
+  select(country, year, rgdpe, pop, hc) |>
+  head(3)
+
+# Keep rows where ANY capital-related variable exceeds a threshold
+pwt10.0 |>
+  filter(year == 2019) |>
+  filter(if_any(c(rkna, rnna), ~ .x > 10000)) |>
+  select(country, rkna, rnna) |>
+  head(3)
+```
+
+# Creating and Transforming Variables
+
+## Creating Variables: `mutate()` and `case_when()`
+
+- `mutate()` appends new columns. It is essential for constructing economic indicators (e.g., GDP per capita).
+- `case_when()` provides a rigorous, vectorized alternative to nested `ifelse()` statements.
+- **Empirical Best Practice:** Always handle `NA` values explicitly to prevent silent misclassification into the default category.
+
+```{r}
+pwt_clean = pwt10.0 |>
+  filter(year >= 2000, year <= 2019) |>
+  select(country, year, rgdpe, pop, hc) |>
+  mutate(
+    gdp_pc = rgdpe / pop,
+    income_group = case_when(
+      is.na(gdp_pc)      ~ "Missing",
+      gdp_pc < 5000      ~ "Low Income",
+      gdp_pc < 15000     ~ "Middle Income",
+      TRUE               ~ "High Income"
+    )
+  )
+
+head(pwt_clean, 4)
+```
+
+## Advanced `mutate()`: Grouping with `.by`
+
+- `.by` accepts column names or existing variables, but *cannot* create new variables inline.
+- **Advantage:** No need to worry about `ungroup()` or `.groups` argument. The output is always ungrouped.
+
+```{r}
+gdp_ind = pwt10.0 |>
+  filter(!is.na(rgdpe), !is.na(pop)) |>
+  mutate(gdp_pc = rgdpe / pop) |>
+  mutate(.by = country,
+    gdp_pc_ind = gdp_pc / gdp_pc[year == 2019]
+  ) |>
+  select(year, country, starts_with("gdp_pc"))
+
+gdp_ind |>
+  filter(country %in% c("Turkey", "United States of America")) |>
+  slice_head(n = 3, by = country)
+gdp_ind |>
+  filter(country %in% c("Turkey", "United States of America")) |>
+  slice_tail(n = 3, by = country)
+
+gdp_rel_usa = pwt10.0 |>
+  filter(!is.na(rgdpe), !is.na(pop)) |>
+  mutate(gdp_pc = rgdpe / pop) |>
+  mutate(
+    .by = year,
+    gdp_pc_rel_usa = gdp_pc / gdp_pc[country == "United States of America"]
+  ) |>
+  select(year, country, starts_with("gdp_pc"))
+
+gdp_rel_usa |>
+  filter(country %in% c("Turkey", "United States of America")) |>
+  slice_tail(n = 3, by = country)
+```
+
+## Recoding vs. Replacing: A Conceptual Framework
+
+- **Recoding** creates an entirely *new* column from an existing one. The output type may differ from the input (e.g., numeric $\to$ character).
+- **Replacing** partially *updates* an existing column. The result maintains the **same type** as the original column (type-stable).
+- **New in dplyr 1.1.0:** `recode_values()` and `replace_values()` offer superior performance and explicit type-stability compared to older approaches.
+
+|                         | **Recoding**      | **Replacing**      |
+|-------------------------|-------------------|--------------------|
+| Match with *conditions* | `case_when()`     | `replace_when()`   |
+| Match with *values*     | `recode_values()` | `replace_values()` |
+
+- `case_when()`: Most general; evaluates conditions sequentially (first match wins).
+- `recode_values()`: Efficient for value-to-value mappings (like a lookup table); eliminates repetition.
+- `replace_when()`: Type-stable partial updates using logical conditions; pipe-friendly.
+- `replace_values()`: Type-stable partial updates using value matching; ideal for standardizing names.
+
+## Recoding and Replacing: Applications
+
+```{r}
+# 1. RECODING with recode_values(): Numeric codes to labels (lookup table style)
+income_codes = c(1, 2, 3, 4, 5)
+income_labels = c("Low", "Lower-Middle", "Middle", "Upper-Middle", "High")
+
+pwt10.0 |>
+  filter(year == 2019, country %in% c("Turkey", "Germany", "Japan")) |>
+  mutate(
+    gdp_pc = rgdpe / pop,
+    income_tier = recode_values(
+      cut(gdp_pc, breaks = 5, labels = income_labels),
+      from = income_labels,
+      to = paste("Tier", 1:5)
+    )
+  ) |>
+  select(country, gdp_pc, income_tier)
+
+# 2. REPLACING with replace_values(): Type-stable standardization
+countries_raw = c("United States", "USA", "United States", "Germany", "TUR")
+countries_std = replace_values(
+  countries_raw,
+  c("USA", "United States") ~ "US",
+  "TUR" ~ "Turkey"
+)
+data.frame(raw = countries_raw, standardized = countries_std)
+
+# 3. REPLACING with replace_when(): Conditional updates with type stability
+pwt10.0 |>
+  filter(year == 2019, country %in% c("Turkey", "Germany", "Japan", "China")) |>
+  mutate(
+    gdp_pc = rgdpe / pop,
+    gdp_pc_adj = gdp_pc |> replace_when(
+      country == "China" ~ gdp_pc * 1.1,
+      country == "Turkey" ~ gdp_pc * 0.95
+    )
+  ) |>
+  select(country, gdp_pc, gdp_pc_adj)
+```
+
+# Panel and Row-wise Operations
+
+## Window Functions: Ranking and Inequality
+
+- Window functions return a value for *every* row, unlike `summarise()` which collapses the group.
+- `min_rank()`, `row_number()`: Ranking within groups.
+- `ntile()`: Divides data into $n$ buckets for quantile analysis (e.g., top 10% vs. bottom 10%).
+- `cume_dist()`: Computes cumulative distribution function (0 to 1).
+
+```{r}
+# Rank top 3 countries by GDP per capita in 2019
+pwt10.0 |>
+  filter(year == 2019, !is.na(rgdpe), !is.na(pop)) |>
+  mutate(gdp_pc = rgdpe / pop) |>
+  mutate(rank = min_rank(desc(gdp_pc))) |>
+  filter(rank <= 3) |>
+  select(country, gdp_pc, rank)
+
+# Compute decile ranks for inequality analysis
+set.seed(529)
+pwt10.0 |>
+  filter(year == 2019, !is.na(rgdpe), !is.na(pop)) |>
+  mutate(
+    gdp_pc = rgdpe / pop,
+    decile = ntile(gdp_pc, 10),
+    cume = cume_dist(gdp_pc)
+  ) |>
+  select(country, gdp_pc, decile, cume) |>
+  arrange(desc(gdp_pc)) |>
+  slice_sample(n = 5)
+```
+
+## Panel Operations: `lag()` and `lead()`
+
+- For panel data, `lag()` and `lead()` compute temporal differences.
+- **Critical:** Always use `order_by` to guarantee chronological correctness.
+
+```{r}
+# Safe lagging for growth rates
+pwt10.0 |>
+  filter(country == "Turkey") |>
+  arrange(year) |>
+  mutate(gdp_pc = rgdpe / pop) |>
+  mutate(gr = 100 * (gdp_pc - lag(gdp_pc, order_by = year)) / lag(gdp_pc, order_by = year)) |>
+  select(year, gdp_pc, gr) |>
+  tail(5)
+```
+
+## Row-wise Operations with `rowwise()` and `c_across()`
+
+- `rowwise()` changes the unit of analysis from the column to the individual row, enabling row-level aggregations without explicit loops.
+- `c_across()` uses tidy selection to gather multiple columns into a vector for that specific row.
+
+```{r}
+# Calculate a row-wise average of growth rates
+pwt10.0 |>
+  filter(country == "Turkey", year >= 2015) |>
+  select(year, rgdpe, emp) |>
+  mutate(
+    gdp_gr = (rgdpe - lag(rgdpe, order_by = year)) / lag(rgdpe, order_by = year),
+    emp_gr = (emp - lag(emp, order_by = year)) / lag(emp, order_by = year)
+  ) |>
+  rowwise(year) |>
+  mutate(avg_growth = mean(c_across(ends_with("gr")), na.rm = TRUE)) |>
+  ungroup() |>
+  select(year, gdp_gr, emp_gr, avg_growth)
+```
+
+# Combining and Reshaping Tables
+
+## Two-Table Verbs: Mutating and Filtering Joins
+
+- `left_join()` appends matching columns from a secondary dataset, preserving all rows in the primary dataset.
+- `anti_join()` is a critical data validation tool: it returns rows in `x` that have *no match* in `y`.
+
+```{r}
+df1 = data.frame(
+  pop = c(12, 4, 5, 6, 14, 2),
+  province = c("ist", "ank", "ank", "ank", "ist", "bur"),
+  year = 2002:2007
+)
+df1
+
+
+df2 = data.frame(province = c("ist", "ank", "izm"),
+                 gdp = c(15, 12, 11),
+                 year = c(2002, 2003, 2002)
+)
+df2
+
+#### inner_join
+merge(df1, df2, by = c("province", "year"))
+df1 |>
+  inner_join(df2, by = c("province", "year")) |>
+    arrange(province, year)
+
+### left_join
+merge(df1, df2, by = c("province", "year"), all.x = TRUE)
+df1 |>
+  left_join(df2, by = c("province", "year")) |>
+  arrange(province, year)
+
+### right_join
+merge(df1, df2, by = c("province", "year"), all.y = TRUE)
+df1 |>
+  right_join(df2, by = c("province", "year")) |>
+    arrange(province, year)
+
+### full join
+merge(df1, df2, by = c("province", "year"), all = TRUE)
+df1 |>
+  full_join(df2, by = c("province", "year")) |>
+    arrange(province, year)
+```
+
+## Reshaping with `pivot_longer()` and `pivot_wider()`
+
+- `tidyr` complements `dplyr` by reshaping data between **long** and **wide** formats.
+- **Long format:** one row per observation (e.g., country--year--variable). Ideal for panel regressions and `ggplot2`.
+- **Wide format:** one row per unit, multiple columns for variables or time periods. Ideal for correlation matrices and cross-sectional tables.
+- **Empirical use case:** Convert PWT expenditure shares into long format for faceted plots, then back to wide for a country $\times$ year table.
+
+```{r}
+tab = pwt10.0 |>
+  filter(year == 2019, country %in% c("Turkey", "Germany", "Japan")) |>
+  select(country, year, csh_c, csh_i, csh_g)
+tab
+
+# WIDE -> LONG: PWT expenditure shares become one row per country-year-component
+pwt_long = pwt10.0 |>
+  filter(year == 2019, country %in% c("Turkey", "Germany", "Japan")) |>
+  select(country, year, csh_c, csh_i, csh_g) |>
+  pivot_longer(
+    cols = starts_with("csh_"),
+    names_to = "component",
+    values_to = "share"
+  )
+head(pwt_long, 6)
+
+# LONG -> WIDE: back to one row per country-year
+pwt_wide = pwt_long |>
+  pivot_wider(
+    names_from = component,
+    values_from = share
+  )
+head(pwt_wide, 3)
+```
+
+## Splitting, Combining, and Completing Columns
+
+- `separate()` splits one character column into several (e.g., a "country-year" label).
+- `unite()` combines several columns into one (e.g., a composite key).
+- `drop_na()` removes rows with missing values in selected columns (a clean alternative to `filter(if_all(...))`).
+- `complete()` fills in missing combinations of grouping variables --- essential for building balanced panels.
+
+```{r}
+# 1. unite(): build a country-year key
+pwt_key = pwt10.0 |>
+  filter(year %in% c(2018, 2019), country %in% c("Turkey", "Germany")) |>
+  select(country, year, rgdpe) |>
+  unite(col = "country_year", country, year, sep = "_")
+head(pwt_key, 4)
+
+# 2. separate(): split the key back into components
+pwt_key |>
+  separate(
+    col = country_year,
+    into = c("country", "year"),
+    sep = "_",
+    convert = TRUE      # auto-convert year to integer
+  ) |>
+  head(4)
+
+# 3. drop_na(): remove rows with missing GDP or human capital
+pwt10.0 |>
+  filter(year >= 2015) |>
+  drop_na(rgdpe, hc) |>
+  select(country, year, rgdpe, hc) |>
+  head(3)
+
+# 4. complete(): fill in missing country-year combinations
+pwt10.0 |>
+  filter(country %in% c("Turkey", "Germany"), year %in% 2017:2019) |>
+  select(country, year, rgdpe) |>
+  complete(country, year) |>
+  head(6)
+```
+
+# Lab
+
+The exercises for this lecture are in `lab_r/lab_dplyr.qmd`.

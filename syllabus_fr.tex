@@ -1,0 +1,234 @@
+\PassOptionsToPackage{svgnames}{xcolor}
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{ob}
+
+\begin{document}
+
+\title{Syllabus \\ 
+RI203 : Méthodes statistiques en sciences sociales}
+\author{Ozan Bakış \\ Université Galatasaray}
+\date{}
+
+\maketitle
+
+\section*{Enseignant}
+\begin{itemize}
+    \item Prof. Ozan Bakış, \href{mailto:obakis@gsu.edu.tr}{obakis@gsu.edu.tr}
+    \item Site web et CV : \url{https://obakis.github.io/}
+    \item Bureau : Bâtiment Saray, No : C314 ; Lundi 14h00--16h00 (ou sur rendez-vous)
+\end{itemize}
+
+\section*{Informations sur le cours}
+\begin{itemize}
+    \item Année / Semestre : 2026--2027 / 1\textsuperscript{er} semestre.
+    \item Salle / Horaire : I224 / 11h00--13h00 (Jeudi)
+    \item Crédits / ECTS : 2 / 3
+    \item Type de cours : Obligatoire
+    \item Page ECTS : \url{https://ects.gsu.edu.tr/tr/program/coursedetails/18765}
+\end{itemize}
+
+\section{Objectif du cours}
+
+Ce cours vise à permettre aux étudiants menant des recherches en sciences sociales et en relations internationales d'acquérir l'état d'esprit statistique nécessaire pour gérer les incertitudes auxquelles ils sont confrontés. Ne nécessitant aucune connaissance préalable en programmation, le cours commence par l'acquisition de compétences en manipulation, nettoyage, transformation et visualisation de données avec des techniques graphiques modernes sous R ; la logique de l'analyse reproductible via R Markdown/Quarto est transmise aux étudiants dès les premières semaines.
+
+Au fil des semaines, la construction et l'interprétation de modèles de régression linéaire simple et multiple en adéquation avec les questions de recherche sont abordées, ainsi que l'analyse des différences entre groupes et des relations conditionnelles au moyen de variables muettes et de termes d'interaction. En fin de semestre, la logique de base de l'inférence causale et l'approche des doubles différences sont introduites ; la structure des données de panel et la manière dont l'hétérogénéité non observée des unités est traitée par les approches des effets fixes, des premières différences et des effets aléatoires sont présentées. Tout au long du cours, les étudiants sont amenés à interpréter de manière critique les outils d'inférence statistique tels que l'erreur standard, l'intervalle de confiance, la p-valeur et la taille d'effet, et à transformer leurs résultats en intuitions valides et en preuves empiriques.
+
+Dans ce cours, il n'est pas attendu des étudiants qu'ils mémorisent des formules ; il est attendu qu'ils sélectionnent des données appropriées à la question de recherche, les analysent dans l'environnement R, interprètent les résultats de manière critique, mènent un processus d'analyse commun au sein d'un groupe et rapportent ce processus de manière reproductible. Les étudiants peuvent recourir à des outils d'IA pour l'écriture du code, le débogage et le développement de l'interprétation, mais ils sont tenus d'expliquer et de défendre chaque étape d'analyse utilisée.
+
+\section{Contenu}
+
+Le cours commence par la mise en place d'un processus d'analyse de données reproductible dans l'environnement R/RStudio et Quarto/R Markdown. Il aborde ensuite la gestion des données, l'analyse descriptive et la visualisation avec ggplot2. La régression linéaire simple et multiple ainsi que l'inférence statistique sont ensuite traitées. En fin de semestre, l'approche des doubles différences et l'analyse de données de panel sont introduites.
+
+\section{Acquis d'apprentissage}
+
+Au terme de ce cours, l'étudiant sera capable de :
+
+\begin{enumerate}
+    \item Mettre en place un processus d'analyse de données reproductible dans l'environnement R/RStudio et R Markdown/Quarto ; exécuter de manière intégrée les étapes de chargement, de nettoyage, de transformation et de rapport des données.
+    \item Organiser un jeu de données réel en sciences sociales, l'explorer à l'aide de statistiques descriptives et de graphiques ggplot2, et interpréter de manière contextuelle les tendances fondamentales des données.
+    \item Construire des modèles de régression linéaire simple et multiple, interpréter les coefficients, expliquer le rôle des variables de contrôle et évaluer les sorties du modèle.
+    \item Réaliser une inférence statistique et appliquer des tests d'hypothèses.
+    \item Analyser les différences entre groupes et les relations conditionnelles dans un cadre de régression à l'aide de variables muettes et de termes d'interaction ; soutenir les résultats par des graphiques et les interpréter.
+    \item Expliquer l'approche de base des doubles différences ; discuter des groupes de traitement et de contrôle, de la comparaison avant-après et de l'hypothèse des tendances parallèles.
+    \item Expliquer la structure des données de panel ; discuter de l'hétérogénéité non observée des unités et, sur un jeu de données approprié, appliquer l'une des approches des effets fixes, des premières différences ou des effets aléatoires dans R et rapporter les résultats dans un langage scientifique.
+    \item Définir les responsabilités d'analyse dans la déclaration de contribution lors d'un travail de groupe en binôme, contribuer à la production du rapport et du poster communs et, le cas échéant, expliquer sa propre contribution lors de la soutenance orale.
+\end{enumerate}
+
+\section{Méthodes d'enseignement}
+
+\begin{itemize}
+    \item Enseignement appliqué assisté par ordinateur : analyse de données en direct, nettoyage des données, visualisation et rapport avec R/RStudio.
+    \item Discussion conceptuelle et apprentissage intuitif : dialogue en classe axé sur la question de recherche, le choix de la méthode et l'interprétation plutôt que sur la mémorisation de formules.
+    \item Études de cas sur des jeux de données réels en sciences sociales : V-Dem, Banque mondiale, UCDP, Gapminder, World Values Survey, European Social Survey, etc.
+    \item Activités d'apprentissage courtes et orientées vers l'application, avec retour immédiat ; les étudiants peuvent recourir à l'IA durant le processus d'analyse, mais doivent pouvoir expliquer et défendre chaque étape utilisée.
+    \item Travail de groupe en binôme : partage des responsabilités dans la préparation des données, l'analyse, le rapport et la présentation du poster ; évaluation critique réciproque du code, des tableaux, des figures et des interprétations.
+\end{itemize}
+
+\section{Ressources}
+
+\begin{enumerate}
+    \item Wickham, H., Çetinkaya-Rundel, M., \& Grolemund, G. (2023). \textit{R for Data Science (2nd ed.)}. Ressource fondamentale en accès libre pour la gestion, le nettoyage, la transformation et la visualisation des données avec R. \\
+    \url{https://r4ds.hadley.nz/} (anglais) et \url{https://tr.r4ds.hadley.nz/} (turc)
+
+    \item Wooldridge, J. M. (2020). Introductory Econometrics: A Modern Approach (7th ed.). Cengage Learning.
+
+Pour ce cours, la lecture des 4 premiers chapitres et des chapitres 6, 7, 13 et 14 est suffisante. Pour les jeux de données et le code R utilisés dans l'ouvrage, voir \\
+\url{https://justinmshea.github.io/wooldridge/}
+
+Pour le code R qui reproduit les résultats de l'ouvrage, voir \\
+Heiss, F. (2020). \textit{Using R for Introductory Econometrics}, 2nd ed., \url{https://www.urfie.net/}
+
+    \item Quelques base de données ouverts et packages R à utiliser tout au long du cours :
+    \begin{itemize}
+        \item V-Dem Institute : \url{https://www.v-dem.net/data/}, package R : \texttt{vdemdata}
+        \item World Bank Open Data : \url{https://data.worldbank.org/}, packages R : \texttt{WDI}, \texttt{worldbank}.
+        \item UCDP/PRIO Armed Conflict Dataset : \url{https://www.prio.org/data/4}
+        \item Gapminder : package R : \texttt{gapminder}
+        \item World Values Survey : \url{https://www.worldvaluessurvey.org/}
+        \item European Social Survey : \url{https://www.europeansocialsurvey.org/}, package R : \texttt{essurvey}
+        \item Pour d'autres données facilement téléchargeables et explorables via des packages R, voir \\
+\url{https://github.com/rOpenGov}
+    \end{itemize}
+
+\end{enumerate}
+
+\section{Plan hebdomadaire}
+
+\begin{enumerate}
+    \item Introduction à l'environnement R/RStudio ; documents dynamiques avec R Markdown/Quarto
+    \item Transformation/nettoyage des données avec dplyr et tidyr
+    \item Analyse exploratoire des données -- résumés numériques
+    \item Analyse exploratoire des données -- exploration visuelle avec ggplot2
+    \item EXAMEN PARTIEL
+    \item Régression linéaire simple : causalité, modèle de régression, interprétation des coefficients.
+    \item Régression linéaire multiple
+    \item Inférence statistique : erreurs standard, intervalles de confiance, valeurs de la statistique t, p-valeurs.
+    \item Variables muettes et variables explicatives catégorielles
+    \item Termes d'interaction (variables produit)
+    \item Approche de base des doubles différences
+    \item Analyse de données de panel
+    \item PRÉSENTATIONS DE POSTERS I
+    \item PRÉSENTATIONS DE POSTERS II
+\end{enumerate}
+
+\section{Système d'évaluation}
+
+L'évaluation de la réussite dans ce cours sera effectuée selon une méthode éloignée des approches par mémorisation et mesurant la profondeur appliquée et conceptuelle. Le projet de semestre du cours est conçu comme un \textbf{projet de design de recherche que les étudiants mèneront tout au long du semestre}. Dans le cadre de ce projet, les étudiants détermineront à un stade précoce la question de recherche et l'ensemble de données qu'ils utiliseront sur un sujet de leur choix dans les domaines des relations internationales et de la science politique, puis intégreront ce design avec un poster, un rapport écrit et une présentation orale à la fin du semestre. Le projet est réalisé en groupes de deux personnes. Le poster, le rapport écrit et la déclaration de contribution sont des productions communes au groupe.
+
+Les groupes sont composés de deux personnes au maximum. La constitution et l'approbation des groupes sont finalisées dans les premières semaines du cours. Aucun changement de groupe n'est effectué sans l'accord de l'enseignant. En cas de nécessité, les étudiants restés seuls peuvent être intégrés à un groupe ou travailler individuellement à la décision de l'enseignant.
+
+\subsection{Évaluation en cours de semestre (\%40)}
+
+\subsubsection{Examen de mi-semestre : Projet de design de recherche (soumission intermédiaire)}
+
+L'examen de mi-semestre est la \textbf{soumission intermédiaire} du projet de design de recherche mené tout au long du semestre. Les étudiants détermineront les questions de recherche et l'ensemble de données qu'ils utiliseront sur un sujet de leur choix dans les domaines des relations internationales et de la science politique. L'examen de mi-semestre se compose de deux éléments :
+
+\begin{enumerate}
+    \item \textbf{Rapport de conception de recherche (2--3 pages) :} Un rapport préparé avec Quarto/R Markdown. La version imprimée du rapport doit être remise en main propre à l'enseignant \textbf{le jour de la présentation, juste avant le début de la présentation}. Ce rapport doit contenir les sections suivantes :
+    \begin{itemize}
+        \item Titre et question de recherche
+        \item Sources de données (l'étendue et la période doivent être précisées)
+        \item Premier regard sur les données : un tableau récapitulatif et une figure
+        \item Variables envisagées
+        \item Méthode prévue
+        \item Déclaration de contribution et prochaines étapes (Au début du rapport, avec les noms des auteurs, une courte note doit préciser les contributions de chaque étudiant à la préparation des données et à l'analyse jusqu'à cette étape).
+    \end{itemize}
+
+    \item \textbf{Présentation et soutenance orale (5 minutes) :} Chaque groupe fait une courte présentation de sa conception de recherche. La présentation utilise au maximum 6 diapositives suivant les sections du rapport. Chaque étudiant n'est pas tenu de parler ; un étudiant peut présenter au nom du groupe.
+\end{enumerate}
+
+Dans la section « premier regard sur les données », les étudiants sont censés utiliser les outils de gestion des données et d'analyse descriptive appris durant les quatre premières semaines ; une régression ou une analyse causale n'est pas attendue. Les courts codes R utilisés pour le premier regard doivent figurer dans le rapport ou en annexe.
+
+La note de l'examen partiel est constituée en évaluant conjointement le rapport écrit remis et la soutenance orale. \textit{Cette évaluation mesure la capacité des étudiants à concevoir un processus de recherche au sein d'un groupe, à sélectionner des données appropriées et à justifier les outils statistiques en contexte.} Les lacunes méthodologiques ou liées aux données identifiées lors de l'examen partiel seront communiquées aux étudiants sous forme de retour, leur donnant l'occasion de les corriger avant le projet final.
+
+\subsection{Évaluation de fin de semestre (60\%)}
+
+\subsubsection{Examen final : Présentation de poster et soutenance orale}
+
+L'examen final se compose de trois éléments :
+
+\begin{enumerate}
+    \item \textbf{Rapport écrit (au plus 10 pages) :} Un rapport d'analyse détaillé préparé avec Quarto/R Markdown, incluant les codes R et les résultats.
+
+    \item \textbf{Poster imprimé :} Un poster académique résumant les résultats du projet de fin de semestre.
+
+    \item \textbf{Présentation du poster et soutenance orale (10 minutes) :} Chaque groupe présente les résultats de son projet de fin de semestre à la classe. Pendant la présentation, chaque étudiant présente personnellement les sections indiquées dans la déclaration de contribution. Les étudiants réalisent la soutenance orale en répondant aux questions de l'enseignant et des camarades de classe sur les données, la méthode et les résultats.
+\end{enumerate}
+
+Les étudiants sont censés utiliser dans le projet les méthodes de la liste suivante qui conviennent à leur question de recherche et à la structure de leurs données :
+
+\begin{itemize}
+    \item Régression linéaire simple ou multiple,
+    \item Variables muettes,
+    \item Termes d'interaction,
+    \item Analyse de base des doubles différences,
+    \item Analyse de données de panel : effets fixes, premières différences et, le cas échéant, effets aléatoires.
+\end{itemize}
+
+Lors de la soutenance orale, les étudiants sont censés expliquer la méthode utilisée, les hypothèses du modèle, les résultats, les limites et les étapes auxquelles ils ont eu recours à des outils d'IA.
+
+Les retours donnés lors de l'examen partiel doivent être pris en compte dans le projet final. Dans le rapport final, une brève explication des modifications apportées après le retour de l'examen partiel est attendue.
+
+\subsubsection{Règles de présentation du poster}
+{
+\renewcommand{\theenumi}{\alph{enumi}}
+\renewcommand{\labelenumi}{\theenumi.}
+\begin{enumerate}
+    \item Les dimensions du poster doivent être l'une des suivantes : A1 ($60 \times 84$ cm) ou A2 ($42 \times 60$ cm).
+    \item La langue du poster peut être l'anglais ou le turc.
+    \item Le contenu du poster doit inclure les sections suivantes : Titre et Auteurs (avec la déclaration de contribution), Introduction, Données et Méthode, Résultats et Discussion, Références. La \textbf{déclaration de contribution} doit être ajoutée immédiatement sous les noms des auteurs ou en note de bas de poster, indiquant clairement les tâches spécifiques d'analyse et de rédaction de chaque étudiant (par ex. nettoyage des données, construction du modèle, littérature).
+    \item Il convient d'éviter la densité de texte dans les posters ; une présentation visuelle utilisant figures, tableaux, diagrammes et organigrammes doit être privilégiée. Les images du poster doivent être en haute résolution pour garantir la lisibilité et la clarté.
+    \item Les présentations de posters auront lieu durant les deux dernières semaines, dans l'ordre annoncé par l'enseignant, dans la salle où le cours se déroule.
+    \item Pendant la présentation, les étudiants doivent avoir leurs ordinateurs avec eux. Si l'enseignant le juge nécessaire, il peut examiner le rapport de projet, les codes R figurant dans le rapport et son annexe, les sorties d'analyse et les données ; il peut demander aux étudiants d'expliquer une partie spécifique du code ou d'apporter une petite modification et d'interpréter le résultat.
+    \item Les étudiants peuvent préparer le poster avec le programme de leur choix. Quelques packages sont disponibles pour préparer des posters en R : \\
+    \url{https://github.com/gerkelab/betterposter} \\
+    \url{https://odeleongt.github.io/postr/} \\
+    \url{https://github.com/brentthorne/posterdown}
+\end{enumerate}
+}
+
+\subsubsection{Documents à remettre pour le final}
+
+Les groupes remettent les documents suivants à l'enseignant \textit{le jour de la présentation, juste avant le début des présentations} :
+
+\begin{enumerate}
+    \item Poster imprimé. Une \textbf{déclaration de contribution} indiquant les tâches spécifiques de chaque membre du groupe doit figurer sur le poster, immédiatement sous le titre et les noms des auteurs ou en note en bas de page.
+    \item Un rapport de 5--7 pages préparé avec Quarto/R Markdown. Les codes R utilisés dans le rapport doivent y figurer clairement. Les codes courts tels que tableaux, figures et régressions doivent être dans le texte ; les codes plus longs tels que la préparation et la transformation des données doivent figurer en annexe. Une \textbf{déclaration de contribution} doit également figurer sur la page de couverture avec les noms des auteurs.
+\end{enumerate}
+
+La note finale est constituée en évaluant conjointement le poster remis, le rapport et la performance de soutenance orale.
+
+\subsection*{Tableau d'évaluation}
+
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{@{}l X r@{}}
+\toprule
+\textbf{Évaluation} & \textbf{Composantes} & \textbf{Pondération} \\
+\midrule
+Examen partiel & Rapport écrit de conception de recherche & \%20 \\
+               & Soutenance orale & \%20 \\
+               & \textbf{Total} & \textbf{\%40} \\
+\addlinespace[0.4em]
+Final & Rapport final écrit et poster & \%40 \\
+      & Soutenance orale & \%20 \\
+      & \textbf{Total} & \textbf{\%60} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les remises collectives telles que le poster et le rapport écrit sont évaluées comme un fichier commun. Toutefois, la performance individuelle est reflétée dans les notes finales des étudiants en tenant compte de la soutenance orale et de la déclaration de contribution. L'enseignant peut poser des questions supplémentaires lors de la soutenance orale ou demander à un étudiant d'expliquer une étape d'analyse spécifique afin de clarifier la contribution individuelle au sein de la remise collective.
+
+\section{Utilisation de l'intelligence artificielle}
+
+L'utilisation d'outils d'intelligence artificielle est autorisée dans ce cours ; toutefois, chaque étudiant est tenu d'expliquer, de vérifier et de justifier chaque fragment de code, tableau, figure, étape d'analyse et interprétation remis, lors de la soutenance orale. L'étudiant est responsable de la vérification de l'exactitude des codes, sources et textes générés par l'IA. Les données personnelles, restreintes, protégées par le droit d'auteur ou sensibles du point de vue de l'éthique de la recherche ne doivent pas être téléchargées dans des outils d'IA. Générer des données avec l'IA, fabriquer des données ou des sources manquantes, ou présenter un résultat d'analyse de manière trompeuse constitue une violation de l'intégrité académique.
+
+\section{Absences justifiées}
+
+Les étudiants qui ne peuvent pas assister à la remise du projet d'examen partiel ou à la présentation finale pour un motif justifié et documenté se verront accorder une date alternative excusée, déterminée par l'enseignant, au cours du même semestre.
+
+Si l'un des membres du groupe ne peut pas assister à la présentation finale du poster pour un motif documenté, l'autre étudiant réalisera la présentation du poster. La soutenance orale de l'étudiant excusé pourra être planifiée séparément à une date jugée appropriée par l'enseignant.
+
+\end{document}

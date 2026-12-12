@@ -1,0 +1,477 @@
+---
+title: "DiD with pooled cross-sections (R)"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{r}
+#| label: setup
+#| message: false
+library(fixest)
+library(wooldridge)
+library(stargazer) # for tables
+```
+
+::: {.content-visible when-profile="pool"}
+This is the R version of [DiD with pooled cross-sections](../lectures/pooled.qmd)
+(Python).
+:::
+
+The slides with the same content are in `slides/R_pooled.pdf`.
+
+## DD with 2 groups and 2 time periods
+
+- Useful to study the data coming from a **natural experiment** (or a quasi-experiment).
+  This is called natural experiment because
+
+  - an exogenous and unexpected event (ex. change in a government policy)
+    affects the conditions under which individuals / firms etc. operate.
+
+  - There are at least one control group (not affected by policy change)
+    and one treatment group (affected by policy change).
+
+- DD methodology is used widely to evaluate the consequences of **policy changes** considered as **natural experiments** (or quasi-experiments). There are 3 key requirements:
+  1. Outcomes are observed for two groups (treatment and control) over two time periods (before / first and after / second).
+  1. Only treatment group is exposed to a treatment (or intervention) in the second period but not in the first period.
+  1. The control group is not exposed to the treatment during either period.
+
+- In the textbook version where we have 2 groups and 2 time periods. As a result,
+  treating one of groups and time periods as reference, we need at least two dummy variables:
+  1 for the other group and 1 for the other time period.
+
+- The key assumption is that, without treatment, we would observe parallel trends (common time effects) for both control and treatment groups.
+
+![](../graphs/DDgraph.png){width=60%}
+
+- **Ex.:** Remember the famous minimum wage example:
+  Card and Krueger (1994) studied the increase in the minimum wage in New Jersey
+  from 4.25 USD to 5.05 USD. This change took effect on April 1, 1992.
+  The minimum wage in Pennsylvania remained at 4.25 USD throughout
+  this period.
+- Card and
+  Krueger collected data on employment at fast food restaurants in New Jersey and Pennsylvania (the neighboring state)
+  in February (before) and in November (after).
+- Here New Jersey is the "treatment state" and Pennsylvania is the "control state". Without data from
+  Pennsylvania, we cannot control for aggregate changes over time that affect
+  employment in both states.
+
+- Let $A$ be the control group and $B$ the treatment
+  group. Let $dT=1$ for a unit in B, and $dT=0$ for a unit in A in both periods. Similarly,
+  let $d2=1$ for a unit in the second
+  time period and $d2=0$ for a unit in the first period for both states.
+  A typical model would be:
+  $$
+  y=\beta _{0}+\beta _{1}dT+\delta _{0}d2+\delta _{1}d2\cdot dT+u
+  $$
+  where $y$ is the outcome of interest. What was missing in previous regression is the
+  specificity of the second period for treatment group!
+
+- Using $E(u)=0$ and $dT=0,1$ and $d2=0,1$ we get the following table:
+
+  |  | Before (1) | After (2) | After $-$ Before |
+  |---|---|---|---|
+  | Control (A) | $\beta_{0}$ | $\beta_{0}+\delta_{0}$ | $\delta_{0}$ |
+  | Treatment (B) | $\beta_{0}+\beta_{1}$ | $\beta_{0}+\delta_{0}+\beta_{1}+\delta_{1}$ | $\delta_{0}+\delta_{1}$ |
+  | Treatment $-$ Control | | | $\delta_{1}$ |
+
+  - $\beta_{0}:$ average employment control group (PA) in the first period.
+  - $\beta_{1}:$ difference between PA and NJ in the first period.
+  - $\delta_{0}:$ change in employment across the two periods for the *control group*.
+  - $\beta_{1}+\delta_1:$ difference between PA and NJ *after* the intervention.
+  - $\delta_{0}+\delta _{1}:$ change in outcome across the two periods for the *treatment group*.
+  - $\delta_{1}$ is the DD estimate.
+
+![](../graphs/card_tab3.png){width=60%}
+
+- While powerful, the basic DD approach can suffer from
+  several problems.
+  - First, there may be compositional effects. For example, when studying
+    the effects of the intervention to reduce class size, it may be the case that
+    the students in the two years are not comparable. Perhaps the
+    smaller class sizes attracts new students to that district. This is the
+    problem of *compositional changes*.
+
+    $\Rightarrow$ One can control for changes in composition to some extent by
+    including observed covariates as controls.
+    $$
+    y=\beta _{0}+\beta _{1}dT+\delta _{0}d2+\delta _{1}d2\cdot dT+\mathbf{x}\gamma+u
+    $$
+  - Second, a potential problem with using only two periods is that
+    the control and treatment groups may be trending at different rates having
+    nothing to do with the intervention. There is a large literature on dealing with
+    violation of parallel trends assumption.
+
+    $\Rightarrow$ Only way to solve this problem is get another control group or more years of data.
+
+## Application: tanzim satış
+
+Effect of Direct Sale Points ("tanzim satış") on inflation rate in Turkey
+
+- On 11 February 2019, the government introduced Direct Sale Points (DSP). DSPs are municipality-led vegetable stalls which sell products at discounted prices (called “tanzim satış” in Turkish).
+- Only 9 products have been sold at these DSP (tomatoes, potatoes, onions, green peppers and other vegetables). The data contains monthly inflation rate in February for these 9 products in all regions of Turkey in 2018 (before DSP) and in 2019 (after DSP).
+- In February 2019 DSP were operated only in Istanbul and Ankara (called “tanzim regions”), later they were operated in other cities as well. Since there were only 65 DSP in Tanzim regions (50 in Istanbul and 15 in Ankara) but a large population (15 million in Istanbul and almost 6 million in Ankara) it is not obvious that there is an effect on inflation rates.
+
+```{r}
+tanzim = read.csv("../data/tanzim_pooled.csv",
+                  colClasses = c(prod_id = "character"))
+```
+
+- A naive analyst would use data on tanzim regions and estimate a simple model where the year dummy on 2019 (y19) capture the effect of DSPs on inflation rate:
+  $$
+  infl = \alpha_0 + \alpha_1 y19 +u
+  $$
+
+```{r}
+reg1 = lm(infl ~ y19, data=subset(tanzim, tanzim_reg==1))
+coef(summary(reg1))
+```
+
+- Since this is a simple regression on a single dummy variable, the intercept is the average inflation rate in 2018 and the coefficient on $y19$ is the difference in the inflation rate from 2018 to 2019 in tanzim regions. Since one thing that changes is the introduction of DSPs, a naive approach would be to conclude that the effect of DSPs on inflation rate is `r sprintf("%.1f", coef(reg1)[["y19"]])` percentage points.
+
+- Unfortunately, $\hat \alpha_1$ will have a causal interpretation only when Gauss-Markov assumptions are verified. Among them the most important one is zero-conditional mean: $Cov(y19,u)=0$. For this to be true, we need that nothing in the error term changes from 2018 to 2019 except the introduction of tanzim sales.
+- It is highly possible that some other things are changing over time along with the introduction of DSPs. Macro shocks are such an example. Indeed, if we run the same regression for other regions, we obtain
+
+```{r}
+reg2 = lm(infl ~ y19, data=subset(tanzim, tanzim_reg==0))
+coef(summary(reg2))
+```
+
+- Therefore, even in other regions without DSPs the inflation rate was lower in 2019 which supports the claim about macro shocks specific to 2019.
+
+- If the estimate we get from the second regression using data from other regions can be thought as a proxy for macro shocks (or all other effects other than DSPs), then what would be the "true" effect of DSPS? Probably, `r sprintf("%.1f", coef(reg1)[["y19"]])` $-$ (`r sprintf("%.2f", coef(reg2)[["y19"]])`) = `r sprintf("%.2f", coef(reg1)[["y19"]] - coef(reg2)[["y19"]])`. This is the answer to the question: how 2019 is different in tanzim regions compared to other regions?
+
+- Another naive analyst could use data from 2019 and estimate a simple model where the coefficient on dummy variable tanzim$\_$reg capture the effect of DSPs on inflation rate:
+  $$
+  infl = \gamma_0 + \gamma_1 tanzim\_reg +u
+  $$
+
+```{r}
+reg1 = lm(infl ~ tanzim_reg, data=subset(tanzim, year==2019))
+coef(summary(reg1))
+```
+
+- The intercept is the average inflation rate in other regions and the coefficient on tanzim$\_$reg is the difference in the inflation rate between tanzim regions and the rest of Turkey.
+
+- Unfortunately, $\hat \gamma_1$ will have a causal interpretation only when $Cov(tanzim\_reg,u)=0$. For this to be true, we need that nothing in the error term changes between tanzim and other regions.
+- But in reality there may be region-specific unobserved factors in the error term: tanzim regions may differ from other regions in other respects than tanzim sales. Indeed, if we run the same regression using data from 2018, we obtain
+
+```{r}
+reg2 = lm(infl ~ tanzim_reg, data=subset(tanzim, year==2018))
+coef(summary(reg2))
+```
+
+- Therefore, even before the introduction of DSPs the inflation rate was lower in tanzim regions.
+
+- If the estimate for region-specific unobserved factors is given by the second regression, then what would be the "true" effect of DSPS? Probably, `r sprintf("%.2f", coef(reg1)[["tanzim_reg"]])` $-$ (`r sprintf("%.2f", coef(reg2)[["tanzim_reg"]])`) = `r sprintf("%.2f", coef(reg1)[["tanzim_reg"]] - coef(reg2)[["tanzim_reg"]])`. This is the answer to the question: how tanzim regions are different from other regions in 2019 compared to 2018 ?
+
+- Yet another naive approach would use both region and year effects
+  $$
+  infl = \gamma_0 + \gamma_1 tanzim\_reg + \gamma_2 y19 +u
+  $$
+
+- This regression allows us to know whether tanzim regions are different from other regions (in both periods) and whether $2019$ is different from $2018$ (for both groups). This modeling approach does not allow tanzim regions differ from other regions in 2018 and in 2019.
+
+- However, we need to know whether **tanzim regions have a different inflation rate
+  in 2019** (because of the DSP policy)
+
+- For this, we need to estimate whether the distance / difference between regions changes over time between 2018 and 2019. This is only possible when we have an **interaction term**
+  between $y19$ and $tanzim\_reg$.
+
+- This is known as the difference-in-differences (DD) estimator
+  $$
+  infl = \beta_0+\delta_0\,y19+\beta_1\, tanzim\_reg + \delta_1 \, tanzim\_reg \cdot y19 +u
+  $$
+
+  | $\bar{y}$ is equal to | Before | After | After $-$ Before |
+  |---|---|---|---|
+  | Control (other) | $\beta_{0}$ | $\beta_{0}+\delta_{0}$ | $\delta_{0}$ |
+  | Treatment (tanzim) | $\beta_{0}+\beta_{1}$ | $\beta_{0}+\delta_{0}+\beta_{1}+\delta_{1}$ | $\delta_{0}+\delta_{1}$ |
+  | Treatment $-$ Control | | | $\delta_{1}$ |
+
+  - $\beta_{0}$: average inflation in control group (other regions) in the first period; $\beta_{1}$: difference between treatment (tanzim) and control (other) groups in the first period. Similar interpretation for "After" period ...
+  - $\delta_{0}$: change in inflation rate across the two periods for the *control group*; $\delta_{0}+\delta _{1}$: change in outcome across the two periods for the *treatment group*.
+  - $\delta_{1}$ is the DD estimate.
+
+- The above model assumes that "time effects" (here y19 effect) would be common for control and treatment groups in the absence of the DSP (this is **parallel trends** assumption). Thanks to that assumption it is possible to decompose (separately estimate) the treatment and time effects in
+  each period.
+
+- The name comes from the fact that $\delta_1$ can be expressed as
+  $$
+  \hat{\delta}_{1}=(\bar{infl}_{19,t}-\bar{infl}_{18,t})-(\bar{infl}_{19,o}-\bar{infl}_{18,o})
+  $$
+  or
+  $$
+  \hat{\delta}_{1}=(\bar{infl}_{19,t}-\bar{infl}_{19,o})-(\bar{infl}_{18,t}-\bar{infl}_{18,o})
+  $$
+  where $o$ means "other regions" and $t$ means "tanzim regions". To calculate the effect of DSP using DD estimator
+
+```{r}
+means = aggregate(infl ~ year + tanzim_reg, data=tanzim, FUN=mean)
+means
+dT = with(means, infl[year==2019 & tanzim_reg==1] - infl[year==2018 & tanzim_reg==1])
+dT
+dC = with(means, infl[year==2019 & tanzim_reg==0] - infl[year==2018 & tanzim_reg==0])
+dC
+dT - dC
+```
+
+- An important question is whether $\hat{\delta}_{1}$ is different from zero? For this, we need std. error of it. How can we compute a std. error for $\hat\delta_1$?
+
+- This is why we use a regression with an interaction term.
+
+```{r}
+#reg = lm(infl ~  y19 + tanzim_reg + y19:tanzim_reg, data=tanzim)
+reg = lm(infl ~  y19*tanzim_reg, data=tanzim)
+summary(reg)
+### A better model would allow for clustered std errors
+reg2 = feols(infl ~ y19*tanzim_reg, data=tanzim, cluster="nuts2")
+summary(reg2)
+### Alternatively, we can avoid nuts2 and year fixed effects being printed.
+#reg2 = feols(infl ~ tanzim_reg:y19 | nuts2+year,
+#                data=tanzim, cluster="nuts2")
+```
+
+## Application: garbage incinerator and house prices
+
+- We analyze the effect of a garbage incinerator's location on housing prices in Massachusetts (USA).
+
+- The rumor that a new incinerator would be built began after 1978, and
+  construction began in 1981.
+  We will use data on prices of houses that sold in 1978 and another sample on those that sold in 1981.
+
+- Year dummy $y81$ ($\equiv d2$) takes the value of 1 for year 1981 and 0 for 1978.
+  $nearinc$ ($\equiv dT$) is equal to 1 if a house is near (within three miles) the incinerator, 0 otherwise. $rprice$ is the house price in real terms.
+
+```{r}
+head(kielmc)
+```
+
+- Actually, instead of a regression model we can use simple averages as well.
+- The difference-in-differences (DD) estimate can be
+  obtained using sample averages of both groups in both periods:
+  $$
+  \begin{aligned}
+  \delta_{1}&=(\bar{y}_{2}^T-\bar{y}_{1}^T)-(\bar{y}_{2}^C-\bar{y}_{1}^C) \\
+  &=\Delta \bar{y}^T-\Delta \bar{y}^C \quad \text{Diff Treatment - Diff Control}
+  \end{aligned}
+  $$
+  We compute the difference between "the change in means over time for the treatment group"
+  and "the change in means over time for the control group". This reflects the change in house prices
+  due to garbage incinerator.
+
+- In the garbage incinerator case the above equation becomes
+  $$
+  \hat{\delta}_{1}=(\overline{rprice}_{81,nr}-\overline{rprice}_{78,nr})-
+  (\overline{rprice}_{81,fr}-\overline{rprice}_{78,fr})
+  $$
+  where $fr$ means "farther away from the incinerator site" and $nr$ means
+  "near the incinerator site".
+  $\hat\delta_1$ is known as the difference-in-differences estimator: here, it is
+  the change in house prices due to garbage incinerator.
+
+```{r}
+means = aggregate(rprice~year+nearinc, FUN=mean, data=kielmc)
+means
+diff_y_T = with(means, rprice[year==1981 & nearinc==1] - rprice[year==1978 & nearinc==1]) # approx. $7k
+diff_y_C = with(means, rprice[year==1981 & nearinc==0] - rprice[year==1978 & nearinc==0]) # approx. $19k
+diff_y_T - diff_y_C ## approx. $-12k
+```
+
+- An important shortcoming in using simple averages (and their differences) is that we cannot
+  know whether this estimate is different from zero? A regression would be better.
+
+- But, there are many possible regressions. How to choose the regression model?
+
+- Incorrect model 1:
+  $$
+  y=\alpha _{0}+\alpha _{1}d2+u \Rightarrow rprice = \alpha_0 + \alpha_1 y81 +u
+  $$
+
+- Incorrect model 2:
+  $$
+  y=\gamma _{0}+\gamma _{1}dT+u \Rightarrow rprice = \gamma_0 + \gamma_1 nearinc +u
+  $$
+
+- Incorrect model 3:
+  $$
+  y=\beta _{0}+\beta _{1}dT+\delta _{0}d2+u
+  \Rightarrow rprice = \beta_0 + \beta_1 nearinc + \delta_0 y81 +u
+  $$
+
+- Correct model:
+  $$
+  rprice = \beta_0+\delta_0 y81+\beta_1 nearinc + \delta_1 y81 \times nearinc +u
+  $$
+  - $\delta_0:$ diff. in house prices across the two periods for the *control group*.
+  - $\delta_0+\delta_1:$ diff. in house prices across the two periods for the *treatment group*.
+  - $\delta_1:$ DD estimate defined as above. This measures the change in housing values
+    due to the new incinerator, assuming **parallel trends**.
+
+```{r}
+#dd = lm(rprice ~ y81 + nearinc + nearinc:y81, data=kielmc)
+dd = lm(rprice ~ nearinc*y81, data=kielmc)
+coef(summary(dd))
+```
+
+While powerful, the basic DD approach can suffer from 2 major problems.
+
+1. First, there may be **compositional changes**:
+   houses selling near the incinerator in 1981 might have been systematically different than those selling in the same neighborhood in 1978. Ex. Houses near the incinerator in 1981 may be smaller compared to those in 1978.
+
+   - By adding more control variables we may
+     control for the change in average house attributes to some extent and better estimate $\hat \delta_1$.
+
+   - Even if the average house attributes remain the same, including house characteristics
+     can greatly reduce the error variance (thus, std. error of all parameters).
+
+     $$
+     rprice = \beta_0+\delta_0 y81+\beta_1 nearinc + \delta_1 y81 \times nearinc+
+     \mathbf{x}\gamma+u
+     $$
+
+```{r}
+#intst: dist. to interstate;  baths: number of bathrooms;
+#rooms: number of rooms
+dd_ctr=lm(rprice ~ nearinc*y81 + age + agesq + intst + rooms + baths,
+          data=kielmc)
+#coef(summary(dd_ctr))
+```
+
+   - Below Table shows that when we do not control for compositional changes the effect of garbage incinerator is not significant. But once we control for them it becomes significant.
+     **We conclude that there is evidence for the claim that
+     housing prices were adversely affected by the new incinerator.**
+
+   Comparing "basic DD" (`dd`) with "DD with covariates" (`dd_ctr`):
+
+```{r}
+#| echo: false
+#| results: asis
+stargazer(dd, dd_ctr, type = "html", summary=FALSE, float = FALSE, single.row=TRUE,
+           keep.stat=c("n","adj.rsq") )
+```
+
+2. Second, a potential problem with using only two periods is that
+   the control and treatment groups may be trending at different rates for reasons having
+   nothing to do with the intervention. There is a large literature on dealing with
+   violation of parallel trends assumption. This is beyond the scope of our course.
+
+   - If, for any reason, the treatment group has a different trend (ex. higher growth rate) in years before the treatment compared to the control group, $\beta_1$
+     accounts **ONLY for initial level differences** (not differential trends),
+     but the effect of the policy is measured by the difference in "change in means over time"
+     which reflects both existing differential trends and the effect of policy change. So
+     there is a risk for biased estimates...
+   - Only way
+     to solve this problem is get another control group or more years of data.
+
+## Continuous treatments in DD
+
+- Sometimes the policy intervention should interact with a
+  continuous variable. The standard DD analysis needs to be modified.
+
+- Consider the previous example about garbage incinerator. Here
+  we will use the distance variable. The treatment here will depend on distance a house
+  has to the garbage incinerator. So it is continuous. It makes sense that houses closer
+  to the site should be affected more than houses further away.
+
+- Let $dist$ be the distance (in feet), from a generic
+  house to the (eventual) site of the incinerator. Note $dist$ is defined
+  before and after the incinerator is built.
+
+- Construction of the incinerator began in 1981. Use 1978
+  as the base year, which is prior to any rumors about the
+  incinerator.
+
+- A constant elasticity model is
+  $$
+  lprice=\beta _{0}+\delta _{0}y81+\beta _{1}ldist+\delta _{1}y81\times ldist+u
+  $$
+  where $lprice=\log (price)$ and $ldist=\log (dist).$
+
+- The coefficient $\delta _{0}$ allows for price
+  inflation, or real appreciation in all housing prices.
+
+- The elasticity of price with respect to distance in 1978
+  is $\beta _{1}$. If the location of the incinerator was random we might expect
+  $\beta _{1}=0$. If the incinerator was built in a neighborhood with lower
+  values to begin with, we expect $\beta _{1}>0$.
+
+- $\delta _{1}$ is the parameter of most interest which
+  measures how the price response to distance changed after the siting of the
+  incinerator. We expect $\delta _{1}>0$ if being close to the incinerator is
+  a bad thing in the second period (in 1981).
+
+```{r}
+c1 <- lm(lrprice ~ ldist, data=subset(kielmc, year==1981))
+summary(c1)$coef
+```
+
+- But when nobody knew that the incinerator would be built there is no reason to
+  expect that houses close to the location of the incinerator have lower prices.
+  However, this is also the case before the construction of the incinerator:
+
+```{r}
+c2 <- lm(lrprice ~ ldist, data=subset(kielmc, year==1978))
+summary(c2)$coef
+```
+
+- Even before the incinerator was rumored, housing price increases with
+  distance from the site: a 10% increase in distance
+  is associated with about a `r sprintf("%.1f", 10 * coef(c2)[["ldist"]])`% increase in price, on average, which is
+  a pretty high elasticity. In the second period it was even higher, `r sprintf("%.1f", 10 * coef(c1)[["ldist"]])`%.
+
+- As we see above, even before the incinerator the houses located in that site are relatively cheaper.
+  And the effect of distance on house prices is stronger. The question is whether this difference is
+  significant. For this, we need a DD estimate
+
+```{r}
+#dd_c3 = lm(lrprice ~ y81 + ldist+ y81:ldist, data=dat)
+dd_c3 = lm(lrprice ~ y81*ldist, data=kielmc)
+summary(dd_c3)$coef
+```
+
+- $\hat \delta_1$ is positive as expected but relatively small and not statistically significant.
+  **Therefore, we cannot reject
+  the null hypothesis that building the incinerator has no effect on housing prices.**
+
+- There might again be compositional effects: houses on the market that are near the incinerator in 1981
+  may be different than those selling in the same neighborhood in 1978. Controlling for age:
+
+```{r}
+dd_c4 = lm(lrprice ~ y81*ldist + age + agesq, data=kielmc)
+summary(dd_c4)$coef
+```
+
+  - $\hat \delta_1$ is larger and the significance level is far better ($p$-value is `r sprintf("%.3f", summary(dd_c4)$coef["y81:ldist", "Pr(>|t|)"])`, higher than 5%)!
+
+  - R-squared increases markedly when age is controlled for
+
+```{r}
+summary(dd_c3)$r.squared
+summary(dd_c4)$r.squared
+```
+
+  - Note that, controlling for age of the house, there is no relationship between
+    price and distance in 1978 while there is in 1981!
+
+```{r}
+c1b <- lm(lrprice ~ ldist + age + agesq, data=subset(kielmc, year==1981))
+summary(c1b)$coef
+c2b <- lm(lrprice ~ ldist + age + agesq, data=subset(kielmc, year==1978))
+summary(c2b)$coef
+```
+
+- After controlling for other house characteristics:
+
+```{r}
+dd_c5 = lm(lrprice ~ y81*ldist + age + agesq + lintst + rooms + baths,
+           data=kielmc)
+summary(dd_c5)$coef
+```
+
+- Now the effect is smaller and not strongly significant.
+  **We conclude that there is no (or very weak) evidence for the claim that
+  housing prices were adversely affected by the new incinerator.**
+
+# Lab
+
+The exercises for this lecture are in `lab_r/lab_pooled.qmd`.

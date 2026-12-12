@@ -1,0 +1,256 @@
+\PassOptionsToPackage{svgnames}{xcolor}
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{ob}
+
+\begin{document}
+
+\title{İzlence \\ 
+RI203: Sosyal Bilimlerde İstatistik Yöntemleri}
+%\author{Prof. Ozan Bakış \\ Galatasaray Üniversitesi}
+\date{}
+
+\maketitle
+
+\section*{Ders Sorumlusu}
+\begin{itemize}
+    \item Prof. Ozan Bakış, \href{mailto:obakis@gsu.edu.tr}{obakis@gsu.edu.tr}
+    \item Web sayfası ve Özgeçmiş: \url{https://obakis.github.io/}
+    \item Ofis Yeri ve Saatleri: Saray Binası No: C314; Pazartesi 14:00–16:00 (veya randevu ile)
+\end{itemize}
+
+
+\section*{Ders Bilgileri}
+\begin{itemize}
+    \item Yıl / Dönem: 2026–2027 / 1. Dönem. % 05 Ocak 2026 Pazartesi-21 Mart 2026 Cumartesi
+    \item Derslik / Zaman: I224 / 11:00–13:00 (Perşembe)
+    \item Kredi / AKTS:  2/3 
+    \item Ders Türü: Zorunlu
+    \item AKTS Sayfası: \url{https://ects.gsu.edu.tr/tr/program/coursedetails/18765}
+\end{itemize}
+
+
+
+
+\section{Dersin Amacı}
+
+Bu ders, sosyal bilimler ve uluslararası ilişkiler alanında araştırma yapan öğrencilerin, karşılaştıkları belirsizlikleri yönetebilmeleri için gerekli istatistiksel düşünce yapısını kazanmalarını amaçlamaktadır. Programlama ön bilgisi gerektirmeyen ders, R yazılımı ile veri düzenleme, temizleme, dönüştürme ve modern grafik teknikleriyle görselleştirme becerilerinin kazandırılmasıyla başlar; R Markdown/Quarto üzerinden tekrarlanabilir analiz mantığı erken aşamada öğrencilere kazandırılır.
+
+İlerleyen haftalarda basit ve çoklu doğrusal regresyon modellerinin araştırma sorularına uygun biçimde kurulması ve yorumlanması, dummy değişkenler ve etkileşim terimleri aracılığıyla grup farklılıklarının ve koşullu ilişkilerin analiz edilmesi ele alınır. Dönemin sonunda, temel düzeyde nedensel çıkarım mantığı ve farkların farkı yaklaşımı tanıtılır; panel veri yapısı ve gözlemlenemeyen birim heterojenliğinin sabit etkiler, birinci farklar ve rassal etkiler yaklaşımlarıyla nasıl ele alındığı gösterilir. Ders boyunca öğrencilerin standart hata, güven aralığı, p-değeri ve etki büyüklüğü gibi istatistiksel çıkarım araçlarını eleştirel biçimde yorumlaması ve elde ettikleri sonuçları geçerli içgörülere ve ampirik kanıtlara dönüştürebilmesi hedeflenir.
+
+Bu derste öğrencilerin formül ezberlemesi değil; araştırma sorusuna uygun veriyi seçmesi, R ortamında analiz etmesi, sonuçları eleştirel biçimde yorumlaması, grup içinde ortak bir analiz süreci yürütmesi ve bu süreci tekrarlanabilir biçimde raporlaması hedeflenir. Öğrenciler kod yazımı, hata ayıklama ve yorum geliştirme süreçlerinde yapay zekâ araçlarından yararlanabilir; ancak kullandıkları her analiz adımını açıklamak ve savunmakla yükümlüdür.
+
+
+\section{İçerik}
+
+Ders, R/RStudio ve Quarto/R Markdown ortamında tekrarlanabilir veri analizi sürecinin kurulmasıyla başlar. Devamında veri yönetimi, betimleyici analiz ve ggplot2 ile görselleştirme ele alınır. Daha sonra basit ve çoklu doğrusal regresyon ile istatistiksel çıkarım anlatılır. Dönemin sonunda farkların farkı yaklaşımı ve panel veri analizi tanıtılır.
+
+
+\section{Dersin Öğrenme Çıktıları}
+
+Bu dersin başarı ile tamamlanması sonucunda öğrenci:
+
+\begin{enumerate}
+    \item R/RStudio ve R Markdown/Quarto ortamında tekrarlanabilir bir veri analizi süreci kurar; veri yükleme, temizleme, dönüştürme ve raporlama adımlarını bütünlüklü biçimde yürütür.
+    \item Gerçek bir sosyal bilim veri setini düzenler, betimleyici istatistikler ve ggplot2 grafikleriyle keşfeder, verideki temel örüntüleri bağlamsal olarak yorumlar.
+    \item Basit ve çoklu doğrusal regresyon modellerini kurar, katsayıları yorumlar, kontrol değişkenlerinin rolünü açıklar ve model çıktılarını değerlendirir.
+    \item  İstatistiksel çıkarım yapar ve hipotez testlerini uygular.
+    \item Dummy değişkenler ve etkileşim terimlerini kullanarak grup farklılıklarını ve koşullu ilişkileri regresyon çerçevesinde analiz eder; sonuçları grafiklerle destekleyerek yorumlar.
+    \item Temel farkların farkı yaklaşımını açıklar; tedavi ve kontrol grupları, öncesi-sonrası karşılaştırması ve paralel trend varsayımını tartışır.
+    \item Panel veri yapısını açıklar; gözlemlenemeyen birim heterojenliğini tartışır ve uygun bir veri setinde sabit etkiler, birinci farklar veya rassal etkiler yaklaşımlarından birini R ortamında uygulayarak bulguları bilimsel dille raporlar.
+    \item İkili grup çalışmalarında analiz sorumluluklarını katkı beyanında tanımlar, ortak rapor ve poster üretimine katkı verir ve gerektiğinde sözlü savunmada kendi katkısını açıklar.
+\end{enumerate}
+
+\section{Öğretim Yöntemleri}
+
+\begin{itemize}
+    \item Bilgisayar destekli uygulamalı anlatım: R/RStudio ile canlı veri analizi, veri temizleme, görselleştirme ve raporlama.
+    \item Kavramsal tartışma ve sezgisel öğrenme: formül ezberi yerine araştırma sorusu, yöntem seçimi ve yorum odaklı sınıf içi diyalog.
+    \item Gerçek dünya sosyal bilim veri setleri üzerinden vaka analizi: V-Dem, Dünya Bankası, UCDP, Gapminder, World Values Survey, European Social Survey vb.
+    \item Kısa, uygulamaya yönelik öğrenme aktiviteleri ve anlık geri bildirim; öğrencilerin analiz sürecinde yapay zekâdan yararlanabilmesi ancak kullanılan her adımı açıklayabilir ve savunabilir olması.
+    \item İkili grup çalışması: öğrencilerin veri hazırlama, analiz, raporlama ve poster sunumu süreçlerinde sorumluluk paylaşması; birbirlerinin kod, tablo, grafik ve yorumlarını eleştirel biçimde değerlendirmesi.
+\end{itemize}
+
+\section{Kaynaklar}
+
+\begin{enumerate}
+    \item Wickham, H., Çetinkaya-Rundel, M., \& Grolemund, G. (2023). \textit{R for Data Science (2nd ed.)}.  Açık erişimli, R ile veri yönetimi, temizlik, dönüşüm ve görselleştirme için temel kaynak. \\
+    \url{https://r4ds.hadley.nz/} (İngilizce) ve \url{https://tr.r4ds.hadley.nz/} (Türkçe)
+    
+    \item Wooldridge, J. M. (2020). Introductory Econometrics: A Modern Approach (7th ed.). Cengage Learning.
+
+Dersimiz açısından ilk 4 bölüm ile 6., 7., 13. ve 14. bölümlerin okunması yeterlidir. Kitapta kullanılan veri setleri ve R kodları için bkz. \\
+\url{https://justinmshea.github.io/wooldridge/}
+
+Kitaptaki sonuçları üreten R kodları için bkz. \\
+Heiss, F. (2020). \textit{Using R for Introductory Econometrics}, 2nd ed., \url{https://www.urfie.net/}
+
+%    \item Cunningham, S. \textit{Causal Inference: The Mixtape}. Farkların farkı, panel veri ve temel nedensel çıkarım mantığı için uygulamalı kaynak. \\
+%    \url{https://mixtape.scunning.com/}
+    
+
+    \item Ders boyunca kullanılacak bazı açık veri setleri ve R paketleri:
+    \begin{itemize}
+        \item V-Dem Institute:  \url{https://www.v-dem.net/data/},  R paketi:  \texttt{vdemdata}
+        \item World Bank Open Data:   \url{https://data.worldbank.org/},  R paketleri: \texttt{WDI}, \texttt{worldbank}.
+        \item UCDP/PRIO Armed Conflict Dataset: \url{https://www.prio.org/data/4}
+        \item Gapminder: R paketi:  \texttt{gapminder}
+        \item World Values Survey: \url{https://www.worldvaluessurvey.org/}
+        \item European Social Survey: \url{https://www.europeansocialsurvey.org/},  R paketi:  \texttt{essurvey/}
+        \item R paketleri aracılığıyla kolayca indirip inceleyebileceğiniz diğer veriler için bkz. \\
+\url{https://github.com/rOpenGov}
+    \end{itemize}
+    
+\end{enumerate}
+
+
+\section{Haftalık Ders Planı}
+
+\begin{enumerate}
+    \item R/RStudio ortamına giriş; R Markdown/Quarto ile dinamik döküman
+    \item dplyr ve tidyr ile veri dönüştürme / temizleme
+    \item Keşifsel veri analizi -- sayısal özetler
+    \item Keşifsel veri analizi -- ggplot2 ile görsel keşif 
+    \item ARA SINAV
+    \item Basit doğrusal regresyon: nedensellik, regresyon modeli, katsayı yorumu.
+    \item Çoklu doğrusal regresyon
+    \item İstatistiksel çıkarım: standart hatalar, güven aralıkları, t-istatistiği değerleri, p-değerleri.
+    \item Dummy değişkenler ve kategorik açıklayıcı değişkenler
+    \item Etkileşim terimleri (çarpım değişkenleri)
+    \item Temel farkların farkı yaklaşımı
+    \item Panel veri analizi
+    \item POSTER SUNUMLARI I
+    \item POSTER SUNUMLARI II
+\end{enumerate}
+
+\section{Değerlendirme Sistemi}
+
+Bu dersin başarı değerlendirmesi, ezberci yaklaşımlardan uzak, uygulamalı ve kavramsal derinliği ölçen bir yöntemle yapılacaktır. Dersin dönem projesi, öğrencilerin \textbf{dönem boyunca yürüteceği bir araştırma tasarımı projesi} olarak kurgulanmıştır. Bu proje kapsamında öğrenciler, Uluslararası İlişkiler ve Siyaset Bilimi alanlarından seçtikleri bir konuya ilişkin araştırma sorusunu ve kullanacakları veri setini \textbf{erken bir aşamada} belirleyecek, ardından bu tasarımı dönem sonunda poster, yazılı rapor ve sözlü sunum ile bütünleştireceklerdir. Proje iki kişilik gruplar halinde yürütülür. Poster, yazılı rapor ve katkı beyanı grup ortak ürünüdür.
+
+Gruplar en fazla iki kişiden oluşur. Grupların oluşturulması ve onaylanması dersin ilk haftalarında tamamlanır. Öğretim elemanının onayı olmadan grup değişikliği yapılmaz. Zorunlu hallerde tek kalan öğrenciler öğretim elemanının kararıyla bir gruba dahil edilir veya bireysel çalışabilir.
+
+\subsection{Yarıyıl İçi Değerlendirmesi (\%40)}
+
+\subsubsection{Ara Sınav: Araştırma Tasarımı Projesi (Ara Teslim)}
+
+Ara sınav, dönem boyunca yürütülen araştırma tasarımı projesinin \textbf{ara teslimidir}. Öğrenciler, Uluslararası İlişkiler ve Siyaset Bilimi alanlarından seçtikleri bir konuya ilişkin araştırma sorularını ve kullanacakları veri setini belirleyeceklerdir. Ara sınav iki bileşenden oluşur:
+
+
+\begin{enumerate}
+    \item \textbf{Araştırma tasarımı raporu (2--3 sayfa):} Quarto/R Markdown ile hazırlanmış rapor çıktısı. Çıktısı alınan rapor, \textbf{sunum günü, sunum başlamadan hemen önce} dersin hocasına elden teslim edilir. Bu raporda aşağıdaki başlıklar yer almalıdır:
+    \begin{itemize}
+        \item Başlık ve araştırma sorusu
+        \item Veri kaynakları (kapsam ve dönem belirtilmeli)
+        \item Veriye ilk bakış: bir özet tablo ve bir grafik
+        \item Kullanılması düşünülen değişkenler
+        \item Planlanan yöntem
+        \item Katkı beyanı ve sonraki adımlar (Raporun başında yazar isimleriyle birlikte, her öğrencinin o aşamaya kadarki veri hazırlama ve analiz katkılarını belirten kısa bir not eklenmelidir).
+    \end{itemize}
+
+    \item \textbf{Sunum ve sözlü savunma (5 dakika):} Her grup, araştırma tasarımı için kısa bir sunum yapar. Sunum, rapordaki başlıkları izleyen en fazla 6 slayt ile yapılır. Sunumda her öğrencinin ayrıca konuşması zorunlu değildir; grubu temsilen bir öğrenci sunumu yapabilir. 
+\end{enumerate}
+
+Veriye ilk bakış bölümünde öğrencilerin ilk dört haftada öğrendikleri veri yönetimi ve betimleyici analiz araçlarını kullanmaları beklenir; regresyon veya nedensel analiz beklenmez. Veriye ilk bakış için kullanılan kısa R kodları raporda veya eklerde yer almalıdır.
+
+Ara sınav notu, teslim edilen yazılı rapor ve sözlü savunma birlikte değerlendirilerek oluşturulur. \textit{Bu değerlendirme, öğrencilerin grup içinde bir araştırma sürecini kurgulama, uygun veriyi seçme ve istatistiksel araçları bağlamsal olarak gerekçelendirme becerilerini ölçer.} Ara sınavda tespit edilecek yöntemsel veya veriye dayalı eksiklikler, öğrencilere geri bildirim olarak iletilerek final projesi öncesinde düzeltme imkânı tanınacaktır.
+
+
+\subsection{ Yarıyıl Sonu Değerlendirmesi (\%60)}
+
+\subsubsection{Final Sınavı: Poster Sunumu ve Sözlü Savunma}
+
+Final sınavı üç bileşenden oluşur:
+
+\begin{enumerate}
+    \item \textbf{Yazılı rapor (en fazla 10 sayfa):} Quarto/R Markdown ile hazırlanmış, R kodlarını ve bulguları içeren detaylı analiz raporu.
+    
+    \item \textbf{Poster çıktısı:} Dönem projesinin bulgularını özetleyen akademik poster.
+    
+    \item \textbf{Poster sunumu ve sözlü savunma (10 dakika):} Her grup, dönem projesinin bulgularını sınıfa sunar. Sunum sırasında her öğrenci, katkı beyanında üstlendiği bölümleri bizzat sunar. Öğrenciler, öğretim elemanı ve sınıf arkadaşlarının veri, yöntem ve bulgulara ilişkin sorularına cevaplayarak  sözlü savunmayı gerçekleştirir.
+\end{enumerate}
+
+
+%\paragraph{Projede kullanılması beklenen yöntemler.}
+Öğrencilerin projede aşağıdaki yöntemlerden araştırma sorusuna ve veri yapısına uygun olanları kullanması beklenir:
+
+\begin{itemize}
+    \item Basit veya çoklu doğrusal regresyon,
+    \item Dummy değişkenler,
+    \item Etkileşim terimleri,
+    \item Temel farkların farkı analizi,
+    \item Panel veri analizi: sabit etkiler, birinci farklar ve uygun olduğunda rassal etkiler.
+\end{itemize}
+
+%\paragraph{Sözlü savunma.}
+Sözlü savunmada öğrencilerin kullandıkları yöntemi, model varsayımlarını, bulgularını, sınırlılıklarını ve yapay zekâ araçlarını hangi aşamalarda kullandıklarını açıklamaları beklenir.
+
+%\paragraph{Ara sınav geri bildirimi.}
+Ara sınavda verilen geri bildirimler final projesinde dikkate alınmalıdır. Final raporunda, ara sınav geri bildirimi sonrasında yapılan değişikliklerin kısaca açıklanması beklenir.
+
+
+\subsubsection{Poster Sunum Esasları}
+{
+\renewcommand{\theenumi}{\alph{enumi}}
+\renewcommand{\labelenumi}{\theenumi.}
+\begin{enumerate}
+    \item Poster boyutları aşağıdaki seçeneklerden biri olmalıdır:  A1 ($60 \times 84$ cm) veya A2 ($42 \times 60$ cm).
+    \item Poster dili İngilizce veya Türkçe olabilir.
+    \item Poster içeriği; Başlık ve Yazarlar (Katkı Beyanı ile birlikte), Giriş, Veri ve Yöntem, Sonuç ve Tartışma, Referanslar bölümlerini içermelidir. \textbf{Katkı beyanı}; yazar isimlerinin hemen altında veya posterin alt kısmında bir dipnot olarak, her öğrencinin üstlendiği spesifik analiz ve yazım görevlerini (örneğin; veri temizleme, model kurma, literatür) açıkça gösterecek şekilde eklenmelidir.    
+    \item Posterlerde metin yoğunluğundan kaçınılmalı; şekil, tablo, diyagram ve akış şemalarıyla görsel anlatım tercih edilmelidir. Poster çıktısının okunaklı ve anlaşılır olması için posterdeki görsellerin yüksek çözünürlükte olması gerekmektedir.
+    \item Poster sunumları, son iki hafta içinde, ders hocasının ilan edeceği sıra ile dersin yapıldığı sınıfta gerçekleştirilecektir.
+    \item Sunum sırasında öğrencilerin bilgisayarları yanlarında bulunacaktır. Dersin hocası gerekli gördüğü durumlarda proje raporunu, raporda ve eklerinde yer alan R kodlarını, analiz çıktıları ve veriyi inceleyebilir; öğrencilerden kodun belirli bir bölümünü açıklamasını veya küçük bir değişiklik yaparak sonucu yorumlamasını isteyebilir.
+\item Öğrenciler posteri istedikleri programı kullanarak hazırlayabilirler. R'de poster hazırlamak için kullanabileceğiniz bazı paketler mevcuttur:\\
+\url{https://github.com/gerkelab/betterposter}\\
+\url{https://odeleongt.github.io/postr/}\\
+\url{https://github.com/brentthorne/posterdown}
+
+\end{enumerate}
+}
+
+\subsubsection{Final Teslim Belgeleri}
+
+Gruplar finalde aşağıdaki belgeleri \textit{sunum günü, sunumları başlamadan hemen önce} ders hocasına elden teslim eder:
+
+\begin{enumerate}
+    \item Poster çıktısı. Poster üzerinde başlık ve yazar isimlerinin hemen altında veya sayfa sonunda bir not/dipnot olarak, her grup üyesinin projedeki spesifik görevlerini belirten \textbf{katkı beyanı} yer almalıdır.
+    \item Quarto/R Markdown ile hazırlanmış 5--7 sayfalık rapor çıktısı. Raporda kullanılan R kodları açıkça yer almalıdır. Tablo, grafik ve regresyon gibi kısa kodlar metin içinde; veri hazırlama ve dönüştürme gibi daha uzun kodlar raporun ekinde yer almalıdır. Raporun kapak sayfasında yazar isimleriyle birlikte \textbf{katkı beyanı} da bulunmalıdır.
+\end{enumerate}
+
+Final notu; teslim edilen poster, rapor ve sözlü savunma performansı birlikte değerlendirilerek oluşturulur.
+
+
+
+\subsection*{Değerlendirme Tablosu}
+
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{@{}l X r@{}}
+\toprule
+\textbf{Değerlendirme} & \textbf{Bileşenler} & \textbf{Ağırlık} \\
+\midrule
+Ara sınav & Yazılı araştırma tasarımı raporu  & \%20 \\
+          & Sözlü savunma & \%20 \\
+          & \textbf{Toplam} & \textbf{\%40} \\
+\addlinespace[0.4em]
+Final & Yazılı final raporu ve poster  & \%40 \\
+      & Sözlü savunma & \%20 \\
+      & \textbf{Toplam} & \textbf{\%60} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+Poster ve yazılı rapor gibi grup teslimleri ortak bir dosya üzerinden değerlendirilir. Bununla birlikte bireysel performans, sözlü savunma ve katkı beyanı dikkate alınarak öğrencilerin nihai notlarına yansıtılır. Öğretim elemanı, grup teslimindeki bireysel katkıyı netleştirmek amacıyla sözlü savunma sırasında ek soru sorabilir veya öğrenciden belirli bir analiz adımını açıklamasını isteyebilir.
+
+\section{Yapay Zekâ Kullanımı}
+
+Bu derste yapay zekâ araçlarının kullanımı serbesttir; ancak öğrenci, teslim ettiği her kod parçasını, tabloyu, grafiği, analiz adımını ve yorumu açıklamak, doğrulamak ve sözlü savunmada gerekçelendirmekle yükümlüdür. Öğrenci, yapay zekâ tarafından üretilen kodların, kaynakların veya metinlerin doğruluğunu kontrol etmekten sorumludur. Yapay zekâ araçlarına kişisel veri, kısıtlı veri, telifli veri veya araştırma etiği açısından hassas veri yüklenemez. Yapay zekâ ile veri üretmek, eksik veriyi uydurmak, kaynak uydurmak veya analiz sonucunu olduğundan farklı göstermek akademik dürüstlük ihlali sayılır.
+
+\section{Mazeret Durumu}
+
+Belgelenmiş haklı bir nedenle ara sınav proje teslimine veya final sunumuna katılamayan öğrenciler için,  aynı yarıyıl içerisinde öğretim elemanı tarafından belirlenecek alternatif bir tarihte mazeret hakkı tanınacaktır.
+
+Grup üyelerinden biri belgelenmiş mazeret nedeniyle final poster sunumuna katılamazsa, diğer öğrenci poster sunumunu gerçekleştirir. Mazeretli öğrencinin sözlü savunması, öğretim elemanının uygun göreceği bir tarihte ayrıca planlanabilir.
+
+\end{document}

@@ -1,0 +1,51 @@
+# Quarto
+/.quarto/
+/_site/
+
+# Editor
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# LaTeX (syllabus build output; the .tex and .pdf are committed)
+*.aux
+*.log
+*.out
+*.synctex.gz
+
+# R
+Rplots.pdf
+.Rhistory
+.RData
+
+# Solution files (never published)
+solutions_r/
+
+# Lab build specs
+_lab_build/
+
+# Copyrighted references (link only)
+references/
+
+# Raw material, old scripts and notes (not published)
+drafts/
+R/
+my_notes/
+figure/
+RI203_old.pdf
+*.docx
+
+# Management files
+_create.sh
+_update.sh
+_prompt_*.txt
+CLAUDE.md
+.claude/
+
+# Grades (never published)
+sinav/
+
+**/*.quarto_ipynb

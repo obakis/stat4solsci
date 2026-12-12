@@ -1,0 +1,161 @@
+---
+title: "Lab (R): Statistical inference"
+format:
+  html:
+    embed-resources: true
+execute:
+  warning: false
+---
+
+No data files are needed: all datasets come from the `wooldridge` package. Write your code in the
+empty chunks and run them in order; render the whole file with
+`quarto render lab_inference_short.qmd`.
+
+```{r}
+#| label: setup
+library(wooldridge)
+library(car) # linearHypothesis
+```
+
+## Task 0: Load the data
+
+Load `wage1`, `rdchem`, `mlb1` and `hprice1` with `data()`.
+
+```{r}
+
+```
+
+# Part 1: Normal distribution by simulation
+
+**1.1** Run `set.seed(529)`, then draw samples of size 10, 100, 1000 and 10000 from a normal
+distribution with mean 70 and sd 4 (`rnorm()`). For each sample, compute the share of draws
+between 62 and 78.
+
+```{r}
+
+```
+
+**1.2** For the sample of size 10000, compute the share of draws within 1 sd and within 1.96 sd of
+the mean. Compare with the exact probabilities from `pnorm()`.
+
+```{r}
+
+```
+
+# Part 2: $t$ tests (wage1)
+
+**2.1** Estimate `lwage ~ educ + exper + tenure` and store it in `reg1`.
+
+```{r}
+
+```
+
+**2.2** Compute the $t$ statistics by hand (estimates / standard errors, from `summary(reg1)$coef`)
+and compare them with the column `t value`.
+
+```{r}
+
+```
+
+**2.3** Compute the two-sided critical values at the 5% and 1% levels. Which coefficients are
+significant at each level?
+
+```{r}
+
+```
+
+**2.4** Compute the two-sided $p$-values by hand with `pt(..., lower.tail = FALSE)` and compare
+them with the column `Pr(>|t|)`.
+
+```{r}
+
+```
+
+**2.5** Test $H_0:\beta_{exper}=0$ against the one-sided alternative $H_1:\beta_{exper}>0$ at the
+1% level: compute the critical value and the one-sided $p$-value. Compare with the two-sided
+result.
+
+```{r}
+
+```
+
+# Part 3: Confidence intervals (rdchem)
+
+**3.1** Estimate `log(rd) ~ log(sales) + profmarg` and store it in `reg`.
+
+```{r}
+
+```
+
+**3.2** Compute the 95% CIs for all coefficients by hand and compare them with `confint(reg)`.
+
+```{r}
+
+```
+
+**3.3** Compute the 90% and 99% CIs. At which of the levels 10%, 5% and 1% can you reject
+$H_0:\beta_{profmarg}=0$?
+
+```{r}
+
+```
+
+**3.4** Using the 95% CI, can you reject $H_0:\beta_{\log(sales)}=1$? Check your answer with
+`linearHypothesis(reg, "log(sales) = 1")`.
+
+```{r}
+
+```
+
+# Part 4: $F$ test by hand (mlb1)
+
+**4.1** Estimate the unrestricted model `log(salary) ~ years + gamesyr + bavg + hrunsyr + rbisyr`
+and the restricted model `log(salary) ~ years + gamesyr`. Check that both use the same number of
+observations (`nobs()`).
+
+```{r}
+
+```
+
+**4.2** Compute the $F$ statistic in SSR form (`deviance()` gives the SSR) and in R-squared form
+(`summary()$r.squared`). Use $q=3$.
+
+```{r}
+
+```
+
+**4.3** Compute the $p$-value with `pf(..., lower.tail = FALSE)` and compare your results with
+`linearHypothesis()`.
+
+```{r}
+
+```
+
+# Part 5: General linear restrictions (hprice1)
+
+**5.1** Estimate `lprice ~ lassess + llotsize + lsqrft + bdrms` and store it in `reg_ur`.
+
+```{r}
+
+```
+
+**5.2** Under $H_0: \beta_1=1, \beta_2=0, \beta_3=0, \beta_4=0$ the model becomes
+$lprice - lassess = \beta_0 + u$. Estimate this restricted model (`lm(I(lprice - lassess) ~ 1)`).
+Why can we not use the R-squared form of the $F$ statistic here?
+
+```{r}
+
+```
+
+**5.3** Compute the $F$ statistic (SSR form, $q=4$) and its $p$-value. Compare with
+`linearHypothesis()`.
+
+```{r}
+
+```
+
+# Final question
+
+Summarize your results from Parts 2-5 in a few sentences: which hypotheses are rejected and at
+which significance level? For the hypotheses you cannot reject, why do we say "we fail to reject
+$H_0$" instead of "we accept $H_0$"?
