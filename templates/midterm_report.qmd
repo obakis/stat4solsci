@@ -1,0 +1,113 @@
+---
+title: "Your research question as the title"
+author:
+  - First Student
+  - Second Student
+date: today
+format:
+  pdf:
+    number-sections: true
+    fontsize: 11pt
+    geometry: margin=2.5cm
+  docx:
+    number-sections: true
+  html:
+    toc: true
+    number-sections: true
+execute:
+  echo: false
+  warning: false
+---
+
+<!--
+RI203 midterm: research design report (2-3 pages). Write it in English or
+in Turkish (for Turkish, add "lang: tr" to the header above).
+Keep this file in your course folder and your data in its data/ subfolder.
+Render:  quarto render midterm_report.qmd          (PDF; needs: quarto install tinytex)
+         quarto render midterm_report.qmd --to docx
+The example code uses the gapminder package; replace it with your data.
+Only descriptive tools of weeks 1-4: no regression or causal analysis.
+-->
+
+**Contribution statement.** First Student: data download and cleaning, ...
+Second Student: descriptive statistics, figures, ... Both: research question,
+text.
+
+```{r}
+#| label: setup
+#| message: false
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(gapminder)
+
+theme_set(theme_minimal())
+
+df <- gapminder   # replace with your data, e.g. read.csv("data/my_data.csv")
+```
+
+# Title and research question
+
+State the question in one or two sentences. Why does it matter for
+international relations or political science? What would an answer look like?
+
+# Data sources
+
+For each data set: institution, name of the data set, link, period
+(scope and years), unit of observation (country, country-year, respondent),
+units of the variables, and how you obtained it (download, R package).
+
+# First look at the data
+
+```{r}
+#| label: tbl-summary
+#| tbl-cap: "Summary statistics (replace with your variables)."
+df |>
+  filter(year == 2007) |>
+  select(lifeExp, gdpPercap) |>
+  pivot_longer(everything(), names_to = "variable") |>
+  group_by(variable) |>
+  summarise(count = sum(!is.na(value)), mean = mean(value, na.rm = TRUE),
+            sd = sd(value, na.rm = TRUE), min = min(value, na.rm = TRUE),
+            median = median(value, na.rm = TRUE), max = max(value, na.rm = TRUE)) |>
+  knitr::kable(digits = 2, format.args = list(scientific = FALSE))
+```
+
+```{r}
+#| label: fig-first
+#| fig-cap: "A first figure (replace with yours)."
+#| fig-width: 6
+#| fig-height: 3
+df |>
+  filter(year == 2007) |>
+  ggplot(aes(gdpPercap, lifeExp, colour = continent)) +
+  geom_point() +
+  scale_x_log10() +
+  labs(x = "GDP per capita (US$, log scale)", y = "Life expectancy (years)")
+```
+
+Describe what @tbl-summary and @fig-first show, in two or three sentences.
+
+# Variables
+
+List the variables you will use: name, definition, unit, source. Which one is
+the outcome, which ones describe the units or the groups you compare?
+
+# Planned method
+
+Which comparisons, tables, figures and models (from the list in the syllabus)
+will answer the question? Which data steps (cleaning, merging, reshaping) are
+still needed?
+
+# Next steps
+
+What remains to be done until the final report, and who does what.
+
+# Appendix: code {.appendix}
+
+```{r}
+#| echo: true
+#| eval: false
+# Put the longer data-preparation code here (echo: true shows it, eval: false
+# does not run it a second time), or copy the code of your cleaning script.
+```

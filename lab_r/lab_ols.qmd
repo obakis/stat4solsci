@@ -1,0 +1,74 @@
+---
+title: "Lab (R): Regression analysis"
+format:
+  html:
+    embed-resources: true
+execute:
+  warning: false
+---
+
+No data files are needed: the datasets come from the `wooldridge` package. Write your code in the
+empty chunks and run them in order; render the whole file with `quarto render lab_ols.qmd`.
+
+```{r}
+#| label: setup
+library(dplyr)
+library(wooldridge)
+```
+
+## Task 0: Load the data
+
+Load `wage1`, `gpa1` and `ceosal1` with `data()`.
+
+```{r}
+
+```
+
+# Part 1: Functional forms (ceosal1)
+
+**1.1** Estimate the level-level, log-level, level-log and log-log models of CEO salary (`salary`)
+on firm sales (`sales`). Interpret the slope of each model in one sentence.
+
+```{r}
+
+```
+
+# Part 2: A quadratic in experience (wage1)
+
+**2.1** Estimate `wage ~ exper + I(exper^2)`. Compute the turning point
+$exper^*=|\hat\beta_1/(2\hat\beta_2)|$ and the number of people in the sample with more experience
+than that.
+
+```{r}
+
+```
+
+**2.2** Compute the marginal effect of experience at `exper` = 1, 10 and 20 years.
+
+```{r}
+
+```
+
+# Part 3: Gender gap and education (wage1)
+
+**3.1** With dplyr, compute mean `educ` for men and women. Then estimate `wage ~ female` and
+`wage ~ female + educ`. Use the omitted variable bias formula to explain the change in the
+coefficient on `female`.
+
+```{r}
+
+```
+
+# Part 4: Goodness of fit (gpa1)
+
+**4.1** Add `skipped` (lectures missed per week) to `colGPA ~ hsGPA + ACT`. How do the
+coefficients and $R^2$ change?
+
+```{r}
+
+```
+
+# Final question
+
+Can $R^2$ decrease when we add a regressor? Why does a low $R^2$ not mean that the estimates of
+the $\beta$s are useless?

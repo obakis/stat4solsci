@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Ozan Bakış">
+
+<title>Statistical inference (R) – RI203</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-6f893ef82d37a47c9571b0fdc519196a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">RI203</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Ana sayfa</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures_r/intro.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures_r/inference_short.html">Statistical inference (R)</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Ders notları</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to R Programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/data_loading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Dynamic Documents and Data Loading (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/dplyr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data transformation with dplyr and tidyr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/descriptives.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Descriptive statistics with R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/graphs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Graphics (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/ols.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Regression analysis (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/inference_short.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Statistical inference (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/dummy_inter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Regression analysis with dummy variables and interaction terms (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/pooled.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DiD with pooled cross-sections (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/panel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Panel data methods (R)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#sampling-distributions-of-the-ols-estimators" id="toc-sampling-distributions-of-the-ols-estimators" class="nav-link active" data-scroll-target="#sampling-distributions-of-the-ols-estimators"><span class="header-section-number">1</span> Sampling distributions of the OLS estimators</a>
+  <ul class="collapse">
+  <li><a href="#normality-assumption" id="toc-normality-assumption" class="nav-link" data-scroll-target="#normality-assumption"><span class="header-section-number">1.1</span> Normality assumption</a></li>
+  <li><a href="#normal-sampling-distributions" id="toc-normal-sampling-distributions" class="nav-link" data-scroll-target="#normal-sampling-distributions"><span class="header-section-number">1.2</span> Normal sampling distributions</a></li>
+  </ul></li>
+  <li><a href="#hypothesis-testing-about-a-single-parameter" id="toc-hypothesis-testing-about-a-single-parameter" class="nav-link" data-scroll-target="#hypothesis-testing-about-a-single-parameter"><span class="header-section-number">2</span> Hypothesis testing about a single parameter</a>
+  <ul class="collapse">
+  <li><a href="#t-test" id="toc-t-test" class="nav-link" data-scroll-target="#t-test"><span class="header-section-number">2.1</span> <span class="math inline">\(t\)</span> test</a></li>
+  <li><a href="#t-test-a-simulation" id="toc-t-test-a-simulation" class="nav-link" data-scroll-target="#t-test-a-simulation"><span class="header-section-number">2.2</span> <span class="math inline">\(t\)</span> test: a simulation</a></li>
+  <li><a href="#t-test-critical-values" id="toc-t-test-critical-values" class="nav-link" data-scroll-target="#t-test-critical-values"><span class="header-section-number">2.3</span> <span class="math inline">\(t\)</span> test: critical values</a></li>
+  <li><a href="#two-sided-alternative-example" id="toc-two-sided-alternative-example" class="nav-link" data-scroll-target="#two-sided-alternative-example"><span class="header-section-number">2.4</span> Two-sided alternative: example</a></li>
+  <li><a href="#some-remarks-on-testing" id="toc-some-remarks-on-testing" class="nav-link" data-scroll-target="#some-remarks-on-testing"><span class="header-section-number">2.5</span> Some remarks on testing</a></li>
+  <li><a href="#two-sided-alternative-rejection-rule" id="toc-two-sided-alternative-rejection-rule" class="nav-link" data-scroll-target="#two-sided-alternative-rejection-rule"><span class="header-section-number">2.6</span> Two-sided alternative: rejection rule</a></li>
+  <li><a href="#p-value" id="toc-p-value" class="nav-link" data-scroll-target="#p-value"><span class="header-section-number">2.7</span> <span class="math inline">\(p\)</span>-value</a></li>
+  <li><a href="#p-value-example" id="toc-p-value-example" class="nav-link" data-scroll-target="#p-value-example"><span class="header-section-number">2.8</span> <span class="math inline">\(p\)</span>-value: example</a></li>
+  </ul></li>
+  <li><a href="#confidence-intervals" id="toc-confidence-intervals" class="nav-link" data-scroll-target="#confidence-intervals"><span class="header-section-number">3</span> Confidence intervals</a>
+  <ul class="collapse">
+  <li><a href="#confidence-intervals-1" id="toc-confidence-intervals-1" class="nav-link" data-scroll-target="#confidence-intervals-1"><span class="header-section-number">3.1</span> Confidence intervals</a></li>
+  <li><a href="#some-remarks-on-ci" id="toc-some-remarks-on-ci" class="nav-link" data-scroll-target="#some-remarks-on-ci"><span class="header-section-number">3.2</span> Some remarks on CI</a></li>
+  </ul></li>
+  <li><a href="#testing-multiple-linear-restrictions-the-f-test" id="toc-testing-multiple-linear-restrictions-the-f-test" class="nav-link" data-scroll-target="#testing-multiple-linear-restrictions-the-f-test"><span class="header-section-number">4</span> Testing multiple linear restrictions: the <span class="math inline">\(F\)</span> test</a>
+  <ul class="collapse">
+  <li><a href="#f-test-exclusion-restrictions" id="toc-f-test-exclusion-restrictions" class="nav-link" data-scroll-target="#f-test-exclusion-restrictions"><span class="header-section-number">4.1</span> <span class="math inline">\(F\)</span> test: exclusion restrictions</a></li>
+  <li><a href="#f-test-general-linear-restrictions" id="toc-f-test-general-linear-restrictions" class="nav-link" data-scroll-target="#f-test-general-linear-restrictions"><span class="header-section-number">4.2</span> <span class="math inline">\(F\)</span> test: general linear restrictions</a></li>
+  </ul></li>
+  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab"><span class="header-section-number">5</span> Lab</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures_r/intro.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures_r/inference_short.html">Statistical inference (R)</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Statistical inference (R)</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Ozan Bakış </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(wooldridge)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lmtest)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(car)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The slides with the same content are in <code>slides/R_inference_short.pdf</code>.</p>
+<section id="sampling-distributions-of-the-ols-estimators" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Sampling distributions of the OLS estimators</h1>
+<section id="normality-assumption" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="normality-assumption"><span class="header-section-number">1.1</span> Normality assumption</h2>
+<ul>
+<li><p>Up to here, we showed that the OLS estimators are BLUE. This is useful in describing the precision (mean and variance) of the OLS estimators but not sufficient for <strong>statistical inference</strong> which requires the full sampling distribution.</p></li>
+<li><p>Gauss-Markov assumptions do not imply a distribution for the OLS estimators. The shape of the distribution of the OLS estimators is determined by the distribution of the error term, <span class="math inline">\(u\)</span>.</p></li>
+<li><p><strong>Assumption 6</strong>: We assume that the unobserved error is <strong>normally distributed</strong></p></li>
+<li><p>The error is independent of independent variables and is normally distributed with zero mean and variance <span class="math inline">\(\sigma^2\)</span>: <span class="math inline">\(u\sim \mathrm{Normal}(0,\sigma^2)\)</span></p></li>
+<li><p>Assumption 6 (normality) is much stronger than our previous assumptions. It implies also assumption 4 (zero conditional mean) and assumption 5 (homoskedasticity).</p></li>
+<li><p>For cross-sectional data, Assumptions 1-6 are called <strong>the classical linear model (CLM) assumptions</strong>.</p></li>
+<li><p>Gauss-Markov assumptions <span class="math inline">\(+\)</span> normality <span class="math inline">\(=\)</span> CLM</p></li>
+<li><p>How is it justifiable to assume normality for <span class="math inline">\(u\)</span>?</p>
+<ul>
+<li><strong>central limit theorem:</strong> the arithmetic mean of a sufficiently large number of independent random variables, each with a well-defined (finite) expected value and finite variance, will be approximately normally distributed, regardless of the underlying distribution.</li>
+<li>Since <span class="math inline">\(u\)</span> is the sum of many factors affecting <span class="math inline">\(y\)</span>, one may conclude that <span class="math inline">\(u\)</span> should have an approximate normal distribution.</li>
+<li>The central limit theorem suggests that each component of <span class="math inline">\(u\)</span> affects <span class="math inline">\(y\)</span> in an additive fashion. This may not be true in practice.</li>
+<li>Normality of <span class="math inline">\(u\)</span> is an empirical matter: using <span class="math inline">\(wage\)</span> vs <span class="math inline">\(\log(wage)\)</span> and other transformations where necessary.</li>
+<li>When we have large samples, nonnormality of the errors may not be a serious problem (asymptotic normality !!!).</li>
+</ul></li>
+<li><p>Normality is about the distribution of <span class="math inline">\(u\)</span> not <span class="math inline">\(y\)</span> or <span class="math inline">\(x\)</span>. In general neither <span class="math inline">\(y\)</span>, nor <span class="math inline">\(x\)</span> would be normally distributed in practice. But it is OK to say that conditional on <span class="math inline">\(x\)</span>, <span class="math inline">\(y\)</span> has a normal distribution.</p></li>
+</ul>
+<p><img src="../graphs/fig4_1.JPG" class="img-fluid" style="width:60.0%"></p>
+</section>
+<section id="normal-sampling-distributions" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="normal-sampling-distributions"><span class="header-section-number">1.2</span> Normal sampling distributions</h2>
+<p><strong>Theorem (Normal sampling distributions):</strong> <span class="math display">\[
+\hat \beta_j\sim \mathrm{Normal}[\beta_j,\mathrm{Var}(\hat\beta_j)]
+\quad \Rightarrow
+\frac{\hat\beta_j-\beta_j}{\mathrm{sd}(\hat\beta_j)}\sim \mathrm{Normal}(0,1)
+\]</span></p>
+<ul>
+<li><p>The standardized estimator makes use of <span class="math inline">\(\mathrm{sd}\)</span> which relies on the unknown constant <span class="math inline">\(\sigma\)</span>. When we use the estimate <span class="math inline">\(\hat \sigma\)</span>, we get the <span class="math inline">\(t\)</span> distribution with <span class="math inline">\(n-(k+1)\)</span> degrees of freedom (<span class="math inline">\(df\)</span>) instead of standard normal distribution (SND) <span class="math display">\[
+\frac{\hat\beta_j-\beta_j}{\mathrm{se}(\hat\beta_j)}\sim t_{n-k-1}
+\]</span> A <span class="math inline">\(t\)</span> distribution is similar to a SND, it is heavier in the tails, flatter near the center, and its exact dispersion is dictated by <span class="math inline">\(df\)</span>. When the number of observations is large (<span class="math inline">\(n\ge 40\)</span>) the <span class="math inline">\(t\)</span> distribution is well approximated by the SND.</p></li>
+<li><p>What does it mean “normally distributed” with a given mean and sd? Ex. What is the probability that a number we draw from a random process with <span class="math inline">\(mean = 70\)</span> and <span class="math inline">\(sd = 4\)</span> is between <span class="math inline">\(62\)</span> and <span class="math inline">\(78\)</span> (within 2 standard deviations of the mean) ?</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1279</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>x<span class="ot">=</span><span class="fu">rnorm</span>(<span class="at">n=</span><span class="dv">10</span>, <span class="at">mean=</span><span class="dv">70</span>,<span class="at">sd=</span><span class="dv">4</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(x,<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] 70.1 68.3 65.2 67.0 67.0 70.8 66.8 69.2 59.5 67.2</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(x <span class="sc">&gt;=</span> <span class="dv">62</span> <span class="sc">&amp;</span> x <span class="sc">&lt;=</span> <span class="dv">78</span>)<span class="sc">/</span><span class="dv">10</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.9</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>x2<span class="ot">=</span><span class="fu">rnorm</span>(<span class="at">n=</span><span class="dv">20</span>, <span class="at">mean=</span><span class="dv">70</span>,<span class="at">sd=</span><span class="dv">4</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co">#round(x2,1)</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(x2 <span class="sc">&gt;=</span> <span class="dv">62</span> <span class="sc">&amp;</span> x2 <span class="sc">&lt;=</span> <span class="dv">78</span>)<span class="sc">/</span><span class="dv">20</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>x3<span class="ot">=</span><span class="fu">rnorm</span>(<span class="at">n=</span><span class="dv">50</span>, <span class="at">mean=</span><span class="dv">70</span>,<span class="at">sd=</span><span class="dv">4</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(x3 <span class="sc">&gt;=</span> <span class="dv">62</span> <span class="sc">&amp;</span> x3 <span class="sc">&lt;=</span> <span class="dv">78</span>)<span class="sc">/</span><span class="dv">50</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.94</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>x4<span class="ot">=</span><span class="fu">rnorm</span>(<span class="at">n=</span><span class="dv">1000</span>, <span class="at">mean=</span><span class="dv">70</span>,<span class="at">sd=</span><span class="dv">4</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(x4 <span class="sc">&gt;=</span> <span class="dv">62</span> <span class="sc">&amp;</span> x4 <span class="sc">&lt;=</span> <span class="dv">78</span>)<span class="sc">/</span><span class="dv">1000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.949</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(x4,<span class="at">col=</span><span class="st">"darkturquoise"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="inference_short_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Standardization is just a rescaling:</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>val <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">62</span>,<span class="dv">70</span>,<span class="dv">78</span>) <span class="co"># mean=70,sd=4</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>vals <span class="ot">=</span> (val<span class="dv">-70</span>)<span class="sc">/</span><span class="dv">4</span> <span class="co"># mean=0,sd=1</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>vals <span class="co"># How many std deviation each number is far from the mean?</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -2  0  2</code></pre>
+</div>
+</div>
+<ul>
+<li><p>The probability that a number drawn from a normal distribution lies within <span class="math inline">\(2\)</span> standard deviations of the mean is approximately 95%. This is always true, whether the random variable is standardized or not does not matter.</p></li>
+<li><p>For <span class="math inline">\(x\)</span> these values are <span class="math inline">\(mean = 70\)</span> and <span class="math inline">\(sd = 4\)</span>. So, the boundary values are <span class="math inline">\(62=70-2\times 4\)</span> and <span class="math inline">\(78=70+2\times 4\)</span>. For standardized <span class="math inline">\(x\)</span> these values are <span class="math inline">\(mean = 0\)</span> and <span class="math inline">\(sd = 1\)</span>. And the boundary values are <span class="math inline">\(-2=0-2\times 1\)</span> and <span class="math inline">\(2=0+2\times 1\)</span>. <span class="math display">\[
+P(62\le x \le 78) = P\left(-2\le \frac{x-\mu}{\sigma} \le 2\right)\approx 0.95
+\]</span></p>
+<p>If we use a continuous density function we get the following:</p></li>
+</ul>
+<p><img src="../graphs/standardisation.png" class="img-fluid" style="width:60.0%"></p>
+</section>
+</section>
+<section id="hypothesis-testing-about-a-single-parameter" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Hypothesis testing about a single parameter</h1>
+<section id="t-test" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="t-test"><span class="header-section-number">2.1</span> <span class="math inline">\(t\)</span> test</h2>
+<ul>
+<li><p>It is important to remember that we do not observe <span class="math inline">\(\beta\)</span>, we compute <span class="math inline">\(\hat \beta\)</span> under Gauss-Markov assumptions and we would like to <strong>infer</strong> the value of <span class="math inline">\(\beta\)</span> using our estimate <span class="math inline">\(\hat \beta\)</span>. Since knowing the exact value of <span class="math inline">\(\beta\)</span> would be difficult we try to assess, at least, the likelihood of particular values such as <span class="math inline">\(H_0:\beta_j=a\)</span>.</p></li>
+<li><p>Imagine for a moment we know <span class="math inline">\(\beta_j\)</span> (the unknown population parameter). Even if we know <span class="math inline">\(\beta_j\)</span> it is rarely the case that we get <strong>exactly</strong> <span class="math inline">\(\hat \beta_j=\beta_j\)</span> because of <strong>sampling distribution</strong>. We will have a distribution for <span class="math inline">\(\hat \beta_j\)</span>: <span class="math inline">\(\hat \beta_j\sim \mathrm{Normal}[\beta_j,\mathrm{Var}(\hat\beta_j)]\)</span></p></li>
+<li><p>And usually, in practice, <span class="math inline">\(\hat \beta_j\neq \beta_j\)</span>. But we know that approximately 95% of the time <span class="math inline">\(\hat \beta_j\)</span> will be between <span class="math inline">\(\beta_j -2 \times se(\hat \beta_j)\)</span> and <span class="math inline">\(\beta_j +2 \times se(\hat \beta_j)\)</span>, or equivalently, <span class="math inline">\(\frac{\hat\beta_j-\beta_j}{\mathrm{sd}(\hat\beta_j)}\)</span> is between <span class="math inline">\(-2\)</span> and <span class="math inline">\(2\)</span> <span class="math display">\[
+P\left(-2\le \frac{\hat \beta_j-\beta_j}{se(\hat \beta_j)} \le 2\right) \approx 0.95
+\]</span></p></li>
+<li><p>The problem is that we do not know <span class="math inline">\(\beta_j\)</span> !!! One idea is to assume a given value for it, <span class="math inline">\(H_0:\beta_j=a\)</span>, and then decide whether the observed <span class="math inline">\(\hat \beta_j\)</span> is consistent with <span class="math inline">\(H_0:\beta_j=a\)</span> or not. Thus, we are inferring the value of unobserved parameter <span class="math inline">\(\beta_j\)</span> from the observed estimate <span class="math inline">\(\hat \beta_j\)</span>.</p></li>
+<li><p>This is where <strong><span class="math inline">\(t\)</span> statistic</strong> intervenes. It measures how many standard errors <span class="math inline">\(\hat \beta_j\)</span> is away from <span class="math inline">\(a\)</span>, the “hypothesized value” of the unknown parameter. <span class="math display">\[
+t_{\hat \beta_j}=\frac{\hat\beta_j-a}{\mathrm{se}(\hat\beta_j)}
+\]</span></p></li>
+<li><p>If <span class="math inline">\(H_0:\beta_j=a\)</span> is true, then the <strong>expected value</strong> for the <span class="math inline">\(t\)</span> statistic would be zero and 95% of the time the <span class="math inline">\(t\)</span> statistic will be between <span class="math inline">\(-2\)</span> and <span class="math inline">\(2\)</span>. This means that we are confident in <span class="math inline">\(H_0\)</span>.</p></li>
+<li><p>If <span class="math inline">\(H_0\)</span> is wrong (<span class="math inline">\(\beta_j\neq a\)</span>) then <span class="math inline">\(t\)</span> statistic will move away from zero. The farther the <span class="math inline">\(t\)</span> statistic is from the zero the less confident we are that <span class="math inline">\(H_0\)</span> is likely to be true. <strong>The question is how far?</strong></p></li>
+</ul>
+<p><img src="../graphs/norm_dist_2s.png" class="img-fluid" style="width:60.0%"></p>
+<ul>
+<li><p>We need such a rule: if observed <span class="math inline">\(t\)</span> statistic is higher than <span class="math inline">\(c\)</span> in absolute value, <span class="math inline">\(|t|&gt;c\)</span>, we reject <span class="math inline">\(H_0\)</span>. In practice, one frequently used value for <span class="math inline">\(c\)</span> is <span class="math inline">\(2\)</span> which corresponds to a 5% significance level</p></li>
+<li><p>Actually by deciding on a critical value, we also decide on <strong>significance level</strong>. Even if we reject <span class="math inline">\(H_0\)</span> (because <span class="math inline">\(|t|&gt;c\)</span>), it is still possible that <span class="math inline">\(H_0\)</span> is true. This probability is equal to the significance level we use.</p></li>
+<li><p>Thus, the <strong>significance level</strong> is <strong>the probability of rejecting <span class="math inline">\(H_0:\beta_j=a\)</span> when it is in fact true.</strong> <span class="math inline">\(\Rightarrow\)</span> The risk we are taking in rejecting <span class="math inline">\(H_0\)</span> when it is in fact true!</p></li>
+<li><p><strong>Remark:</strong> By default, <span class="math inline">\(a=0\)</span> and the reported <span class="math inline">\(t\)</span> statistic is equal to <span class="math inline">\(\frac{\hat\beta_j}{\mathrm{se}(\hat\beta_j)}\)</span>, in all(?) modern econometrics software programs.</p></li>
+</ul>
+</section>
+<section id="t-test-a-simulation" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="t-test-a-simulation"><span class="header-section-number">2.2</span> <span class="math inline">\(t\)</span> test: a simulation</h2>
+<ul>
+<li><strong>Example:</strong> Assume that there is a normally distributed random series with <span class="math inline">\(mean=4\)</span> and <span class="math inline">\(sd=1.5\)</span></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1270</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>x<span class="ot">=</span><span class="fu">rnorm</span>(<span class="at">n=</span><span class="dv">1000</span>, <span class="at">mean=</span><span class="dv">4</span>, <span class="at">sd=</span><span class="fl">1.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>We assume that the true mean is unknown to us (econometrician). We want to infer the true mean through the usual <span class="math inline">\(t\)</span> statistic. We try two different values for <span class="math inline">\(a\)</span>: <span class="math inline">\(H_0:\; \text{mean} =3.5\)</span> and <span class="math inline">\(H_0:\; \text{mean} =0\)</span>.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>t1 <span class="ot">=</span> (x<span class="fl">-3.5</span>)<span class="sc">/</span><span class="fl">1.5</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(t1) <span class="do">## mean of t1, should be close to 0 if null is true</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.397705</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(t1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.9743118</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>t2 <span class="ot">=</span> (x<span class="dv">-0</span>)<span class="sc">/</span><span class="fl">1.5</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(t2) <span class="do">## mean of t2, should be close to 0 if null is true</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2.731038</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(t2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.9743118</code></pre>
+</div>
+</div>
+<ul>
+<li><p><strong>Remark:</strong> In reality, we do not have as many <span class="math inline">\(t\)</span> statistics as above. We have only an estimate and a <span class="math inline">\(t\)</span> statistic for it. We can think that we draw randomly 1 <span class="math inline">\(t\)</span> statistic from both <span class="math inline">\(t_1\)</span> and <span class="math inline">\(t_2\)</span>, this would be our “observed <span class="math inline">\(t\)</span> statistic”.</p></li>
+<li><p>When <span class="math inline">\(H_0:\; \text{mean} =3.5\)</span> (case of <span class="math inline">\(t_1\)</span>) most realizations of <span class="math inline">\(t\)</span> statistics are centered around 0.40 (close to zero; the theoretical value is <span class="math inline">\((4-3.5)/1.5\approx 0.33\)</span>), this is why we are likely to observe a <span class="math inline">\(t\)</span> statistic between <span class="math inline">\(-2\)</span> and <span class="math inline">\(2\)</span> (95%). Thus, we are confident in <span class="math inline">\(H_0:\; \text{mean} =3.5\)</span>.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(t1 <span class="sc">&gt;=</span> <span class="sc">-</span><span class="fl">2.0</span> <span class="sc">&amp;</span> t1 <span class="sc">&lt;=</span> <span class="fl">2.0</span>)<span class="sc">/</span><span class="dv">1000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.942</code></pre>
+</div>
+</div>
+<ul>
+<li>But when <span class="math inline">\(H_0:\; \text{mean} =0\)</span> (case of <span class="math inline">\(t_2\)</span>) most realizations of <span class="math inline">\(t\)</span> statistics are centered around 2.73 (theoretical value <span class="math inline">\(4/1.5\approx 2.7\)</span>), which should not happen if <span class="math inline">\(H_0\)</span> is true. So, we will most likely reject <span class="math inline">\(H_0:\; \text{mean} =0\)</span> because only a small part of “observed <span class="math inline">\(t\)</span> statistic” values between <span class="math inline">\(-2\)</span> and <span class="math inline">\(2\)</span> (22%; theoretical value <span class="math inline">\(\approx\)</span> 25%).</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(t2 <span class="sc">&gt;=</span> <span class="sc">-</span><span class="fl">2.0</span> <span class="sc">&amp;</span> t2 <span class="sc">&lt;=</span> <span class="fl">2.0</span>)<span class="sc">/</span><span class="dv">1000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.223</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>( t2 <span class="sc">&gt;=</span> <span class="fl">2.0</span>)<span class="sc">/</span><span class="dv">1000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.777</code></pre>
+</div>
+</div>
+<ul>
+<li>As a result, we reject easily <span class="math inline">\(H_0:\; \text{mean} =0\)</span> while <span class="math inline">\(H_0:\; \text{mean} =3.5\)</span> cannot be rejected.</li>
+<li>Graphs for <span class="math inline">\(t_1\)</span> and <span class="math inline">\(t_2\)</span></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(t2, <span class="at">col=</span><span class="fu">rgb</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">0</span>,<span class="fl">0.5</span>), <span class="at">xlim=</span><span class="fu">c</span>(<span class="sc">-</span><span class="dv">3</span>,<span class="dv">6</span>), <span class="at">xlab=</span><span class="st">""</span>, <span class="at">main =</span> <span class="st">""</span>)</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(t1, <span class="at">col=</span><span class="fu">rgb</span>(<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">1</span>,<span class="fl">0.5</span>), <span class="at">add=</span><span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="inference_short_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="t-test-critical-values" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="t-test-critical-values"><span class="header-section-number">2.3</span> <span class="math inline">\(t\)</span> test: critical values</h2>
+<ul>
+<li><p>In practice, we use 10% or 5% or 1% as <strong>significance level</strong> (<span class="math inline">\(\alpha\)</span>). Most studies prefer 5%, which means choosing to mistakenly reject <span class="math inline">\(H_0\)</span>, when it is true, 5% of the time.</p></li>
+<li><p>2 factors that will determine the precise rejection rule are the alternative hypothesis and the chosen <strong>significance level</strong> of the test.</p></li>
+<li><p>The widely used alternative hypothesis is <span class="math inline">\(H_1:\beta_j\neq 0\)</span> (2-sided alternative), but <span class="math inline">\(H_1:\beta_j &gt; 0\)</span> and <span class="math inline">\(H_1:\beta_j &lt; 0\)</span> are used as well (1-sided alternative).</p></li>
+<li><p>Say, our alternative hypothesis is two-sided, <span class="math inline">\(H_1:\beta_j\neq 0\)</span> and we choose 5% as significance level (<span class="math inline">\(\alpha\)</span>). This <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(H_1\)</span> imply a critical value <span class="math inline">\(c\)</span>, given df. Then we reject <span class="math inline">\(H_0\)</span> only if <span class="math inline">\(|t_{\hat \beta_j}| &gt; c\)</span>.</p></li>
+<li><p>The values of <span class="math inline">\(c\)</span> are traditionally published in statistical tables.</p></li>
+<li><p>In modern times, all we need is a call to <code>qt()</code> function in R.</p></li>
+<li><p>We want to know for which positive number <span class="math inline">\(c\)</span> the area under the <strong><span class="math inline">\(t\)</span> distribution</strong> between <span class="math inline">\(-c\)</span> and <span class="math inline">\(c\)</span> is <span class="math inline">\(0.95\)</span>, <span class="math inline">\(P(-c \le X\le c)=0.95\)</span>.</p>
+<ul>
+<li><p>If 95% of the area lies between <span class="math inline">\(-c\)</span> and <span class="math inline">\(c\)</span>, then 5% of the area must lie outside of this range. Given that the <span class="math inline">\(t\)</span> distribution is symmetric, half of this amount, 2.5%, must lie before <span class="math inline">\(-c\)</span>. Then the area under the curve before <span class="math inline">\(c\)</span> must be: <span class="math inline">\(0.025+0.95=0.975\)</span>, thus <span class="math inline">\(P(X\le c)=0.975\)</span>.</p></li>
+<li><p>The boundary value that gives an area of 97.5%, under the <span class="math inline">\(t\)</span> distribution, is <span class="math inline">\(1.98\)</span> (we assume <span class="math inline">\(df=120\)</span>)</p></li>
+</ul></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co">#qt(0.975, df=120) #qnorm(0.975,mean=0,sd=1)</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>alfa <span class="ot">=</span> <span class="dv">5</span><span class="sc">/</span><span class="dv">100</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="fu">qt</span>(<span class="dv">1</span><span class="sc">-</span> alfa<span class="sc">/</span><span class="dv">2</span>, <span class="at">df=</span><span class="dv">120</span>) <span class="co">#qnorm(0.975,mean=0,sd=1)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1.97993</code></pre>
+</div>
+</div>
+</section>
+<section id="two-sided-alternative-example" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="two-sided-alternative-example"><span class="header-section-number">2.4</span> Two-sided alternative: example</h2>
+<p>Econometric model: <span class="math inline">\(\log(wage) = \beta_0 +\beta_1 educ +\beta_2 exper +\beta_3 tenure +u\)</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run once if not already installed:</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"wooldridge"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"wage1"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>reg1 <span class="ot">=</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> tenure, <span class="at">data=</span>wage1)</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = lwage ~ educ + exper + tenure, data = wage1)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-2.05802 -0.29645 -0.03265  0.28788  1.42809 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept) 0.284360   0.104190   2.729  0.00656 ** 
+educ        0.092029   0.007330  12.555  &lt; 2e-16 ***
+exper       0.004121   0.001723   2.391  0.01714 *  
+tenure      0.022067   0.003094   7.133 3.29e-12 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.4409 on 522 degrees of freedom
+Multiple R-squared:  0.316, Adjusted R-squared:  0.3121 
+F-statistic: 80.39 on 3 and 522 DF,  p-value: &lt; 2.2e-16</code></pre>
+</div>
+</div>
+<ul>
+<li><span class="math inline">\(n-(k+1)= 526 - (3+1)=522\)</span>;</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>df_ex1 <span class="ot">=</span> <span class="fu">df.residual</span>(reg1)</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>df_ex1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 522</code></pre>
+</div>
+</div>
+<ul>
+<li>5% significance level: <span class="math inline">\(c=\)</span> 1.96;</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>alfa <span class="ot">=</span> <span class="fl">0.05</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="co"># alfa/ 2 for 2-sided, alfa for 1-sided</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>c_ex1<span class="ot">=</span><span class="fu">qt</span>(<span class="dv">1</span><span class="sc">-</span>alfa<span class="sc">/</span><span class="dv">2</span>, <span class="at">df=</span>df_ex1)</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>c_ex1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1.964519</code></pre>
+</div>
+</div>
+<ul>
+<li><span class="math inline">\(t_{exper} =\)</span> 0.0041 / 0.0017 <span class="math inline">\(\cong\)</span> 2.4 <span class="math inline">\(&gt; 1.96\)</span>, etc.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>t_ex1 <span class="ot">=</span> <span class="fu">summary</span>(reg1)<span class="sc">$</span>coef[,<span class="dv">3</span>]</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>t_ex1 <span class="sc">&gt;</span> c_ex1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>(Intercept)        educ       exper      tenure 
+       TRUE        TRUE        TRUE        TRUE </code></pre>
+</div>
+</div>
+<ul>
+<li>Thus, <span class="math inline">\(H_0:\beta_{j}=0\)</span> is rejected at the 5% significance level for all covariates and constant.</li>
+<li>Interpretation: <span class="math inline">\(exper\)</span> (or <span class="math inline">\(\hat \beta_{exper}\)</span>) is <strong>statistically significant at the 5% significance level</strong></li>
+<li><strong>Remark:</strong> <span class="math inline">\(n-(k+1)\ge 120\)</span>, which implies that we can use Normal distribution instead of <span class="math inline">\(t\)</span> distribution.</li>
+</ul>
+</section>
+<section id="some-remarks-on-testing" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="some-remarks-on-testing"><span class="header-section-number">2.5</span> Some remarks on testing</h2>
+<ol type="1">
+<li><p>Either we reject <span class="math inline">\(H_0\)</span> or fail to reject it. We never “accept” <span class="math inline">\(H_0\)</span>. When we cannot reject <span class="math inline">\(H_0:\beta=0\)</span>, it is unlikely that we can reject <span class="math inline">\(H_0:\beta=\epsilon\)</span> where <span class="math inline">\(\epsilon\)</span> is an arbitrary small number. Since all of these non-rejected values of <span class="math inline">\(\epsilon\)</span> cannot be true at the same time, we say “we fail to reject <span class="math inline">\(H_0\)</span>” instead of “we accept <span class="math inline">\(H_0\)</span>”.</p></li>
+<li><p>Only <strong>UNDER</strong> <span class="math inline">\(H_0\)</span>, the <span class="math inline">\(t\)</span> statistic has a <span class="math inline">\(t\)</span> distribution with <span class="math inline">\(n-(k+1)\)</span> <span class="math inline">\(df\)</span>. We never know what the true distribution of <span class="math inline">\(\hat \beta\)</span> under <span class="math inline">\(H_1\)</span> !!!</p></li>
+<li><p>When we have large number of observations (in practice this means <span class="math inline">\(\ge 40\)</span>) <span class="math inline">\(t\)</span> distribution converges to a std. normal distr. whose <span class="math inline">\(97.5^{th}\)</span> percentile is very close to 2 so that we use the following simple rule of thumb <span class="math inline">\(|t_{\hat \beta_j}| \ge2\)</span> for <span class="math inline">\(t\)</span> tests.</p></li>
+<li><p><span class="math inline">\(H_0:\hat \beta_j=0\)</span> is not meaningful. Why? Because hypotheses are about the population parameter <span class="math inline">\(\beta_j\)</span>, not about the sample estimate <span class="math inline">\(\hat\beta_j\)</span> (which varies across samples).</p></li>
+<li><p>If we cannot reject <span class="math inline">\(H_0\)</span>, we say: <span class="math inline">\(x_j\)</span> has no partial (ceteris paribus) effect on <span class="math inline">\(y\)</span>.</p></li>
+</ol>
+</section>
+<section id="two-sided-alternative-rejection-rule" class="level2" data-number="2.6">
+<h2 data-number="2.6" class="anchored" data-anchor-id="two-sided-alternative-rejection-rule"><span class="header-section-number">2.6</span> Two-sided alternative: rejection rule</h2>
+<p>Two-sided alternative: if <span class="math inline">\(|t_{\hat \beta_j}| &gt; 2.06\)</span> we reject <span class="math inline">\(H_0\)</span> in favor of <span class="math inline">\(H_1\)</span> at the 5% level, when <span class="math inline">\(df=25\)</span>.</p>
+<p><img src="../graphs/fig4_4.JPG" class="img-fluid" style="width:60.0%"></p>
+</section>
+<section id="p-value" class="level2" data-number="2.7">
+<h2 data-number="2.7" class="anchored" data-anchor-id="p-value"><span class="header-section-number">2.7</span> <span class="math inline">\(p\)</span>-value</h2>
+<ul>
+<li><p>Remember that for two-sided alternative and for a chosen significance level we reject <span class="math inline">\(H_0\)</span> only if <span class="math inline">\(|t_{\hat \beta_j}| &gt; c\)</span>.</p></li>
+<li><p>It is evident that the lower is <span class="math inline">\(c\)</span>, the higher is the probability of rejection for <span class="math inline">\(H_0\)</span>.</p></li>
+<li><p>The value of <span class="math inline">\(c\)</span> is inversely correlated with significance level, for instance <span class="math display">\[
+c_{10\%} &lt; c_{5\%} &lt; c_{1\%}
+\]</span></p></li>
+<li><p>Then one could choose a relatively high significance level (say 10%) and low <span class="math inline">\(c\)</span> values for increasing the chances of rejection.</p></li>
+<li><p>Assume that we reject <span class="math inline">\(H_0\)</span> at the 10% level. Again assume that we cannot reject <span class="math inline">\(H_0\)</span> at the 1% level. Can we say anything about values between 1% and 10%?</p></li>
+<li><p>An interesting question is: <strong>What is the lowest significance level at which we can reject <span class="math inline">\(H_0\)</span>?</strong> This is what <span class="math inline">\(p\)</span>-value does.</p></li>
+<li><p><span class="math inline">\(0\le p \le 1\)</span> because <span class="math inline">\(p\)</span>-value is a probability rate.</p></li>
+<li><p>One interpretation: the <span class="math inline">\(p\)</span>-value is the probability of observing a <span class="math inline">\(t\)</span> statistic as extreme as we did if the null hypothesis is true.</p></li>
+<li><p>As a result, we reject <span class="math inline">\(H_0\)</span> if <span class="math inline">\(p&lt;\alpha\)</span>, where <span class="math inline">\(\alpha\)</span> is the significance level we want to use.</p></li>
+<li><p>Ex. <span class="math inline">\(p=0.5\)</span> means that we would observe a value of the <span class="math inline">\(t\)</span> statistic as extreme as we did in 50% of all random samples when the null hypothesis is true; this is pretty weak evidence against <span class="math inline">\(H_0\)</span>.</p></li>
+<li><p>Mathematically, for 2-sided alternative, <span class="math inline">\(p\)</span>-value is defined as <span class="math inline">\(P(|X| &gt; |t|)\)</span> where <span class="math inline">\(X\)</span> is a random variable following a <span class="math inline">\(t\)</span> distribution with <span class="math inline">\(n-(k+1)\)</span> df; <span class="math inline">\(t\)</span> is the value of the <span class="math inline">\(t\)</span> statistic. Say <span class="math inline">\(t=2\)</span>, since there are two tails, the above is <span class="math inline">\(P(X &gt; 2)+P(X &lt; -2)\)</span>.</p></li>
+<li><p>Small <span class="math inline">\(p\)</span>-values provide evidence against <span class="math inline">\(H_0\)</span> while large <span class="math inline">\(p\)</span>-values provide little evidence against it.</p></li>
+<li><p>Econometric software reports <span class="math inline">\(p\)</span>-values for two-sided alternatives by default. For one-sided alternatives we need to divide the <span class="math inline">\(p\)</span>-value by 2.</p></li>
+</ul>
+</section>
+<section id="p-value-example" class="level2" data-number="2.8">
+<h2 data-number="2.8" class="anchored" data-anchor-id="p-value-example"><span class="header-section-number">2.8</span> <span class="math inline">\(p\)</span>-value: example</h2>
+<p><img src="../graphs/fig4_6.jpg" class="img-fluid" style="width:60.0%"></p>
+<p><strong>Note:</strong> <span class="math inline">\(p\)</span>-value<span class="math inline">\(=P(|X| &gt; 1.85)=2\,P(X &gt; 1.85)=
+2\times 0.036\cong 0.072\)</span>. The probability of observing a <span class="math inline">\(t\)</span> statistic at least as extreme as <span class="math inline">\(1.85\)</span> is 7.2% if <span class="math inline">\(H_0\)</span> is true. So, one can reject <span class="math inline">\(H_0\)</span> at the 10% level but not at the 5%.</p>
+</section>
+</section>
+<section id="confidence-intervals" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Confidence intervals</h1>
+<section id="confidence-intervals-1" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="confidence-intervals-1"><span class="header-section-number">3.1</span> Confidence intervals</h2>
+<ul>
+<li><p>If we repeat the process and get a fairly large number of estimates for <span class="math inline">\(\beta_j\)</span> we could construct a confidence interval (CI) for the <strong>unknown population parameter</strong> <span class="math inline">\(\beta_j\)</span> directly. But we have only one sample !</p></li>
+<li><p>Once we compute <span class="math inline">\(\hat \sigma\)</span> (an estimate for error variance), we know that <span class="math inline">\((\hat\beta_j-\beta_j)/\mathrm{se}(\hat\beta_j)\)</span> has a <span class="math inline">\(t\)</span> distribution with <span class="math inline">\(n-(k+1)\)</span> df. This means that 95% of the time <span class="math inline">\((\hat\beta_j-\beta_j)/\mathrm{se}(\hat\beta_j)\)</span> will be between <span class="math inline">\(-c\)</span> and <span class="math inline">\(c\)</span> (for large samples <span class="math inline">\(c\approx 2\)</span>). Using this we get 95% CI for <span class="math inline">\(\beta_j\)</span> as: <span class="math display">\[
+\begin{aligned}
+0.95 &amp;=P\Big(-c\le \frac{\hat \beta_j-\beta_j}{se(\hat \beta_j)} \le c\Big) =
+P\big(-c\times se(\hat \beta_j) \le \hat \beta_j-\beta_j \le c\times se(\hat \beta_j)\big) \\
+&amp;=P\big(\hat \beta_j -c \times se(\hat \beta_j)\le \beta_j \le \hat \beta_j +c \times se(\hat \beta_j)\big)
+\end{aligned}
+\]</span> where <span class="math inline">\(c\)</span> is determined by the specified significance level.</p></li>
+<li><p>If we want a CI of 95%, we need to find <span class="math inline">\(c\)</span> that corresponds to the <span class="math inline">\(97.5^{th}\)</span> percentile in a <span class="math inline">\(t\)</span> distribution with <span class="math inline">\(n-(k+1)\)</span> df.</p></li>
+<li><p>For the standard normal distribution the <span class="math inline">\(97.5^{th}\)</span> percentile is <span class="math inline">\(1.96\)</span> which is very close to 2. For <span class="math inline">\(t\)</span> distribution it depends on <strong>degrees of freedom</strong>, <span class="math inline">\(df=n-k-1\)</span>, but when <span class="math inline">\(df\ge 40\)</span> the <span class="math inline">\(t\)</span> distribution is close to the standard normal distribution so that for a CI of 95% we use the following simple rule of thumb <span class="math display">\[
+\begin{aligned}
+\underline{\beta}_j &amp; \equiv \hat\beta - 2 \times se(\hat\beta)\\
+\overline{\beta}_j &amp;\equiv \hat\beta + 2 \times se(\hat\beta)
+\end{aligned}
+\]</span> to find the lower and upper bounds of the CI in practice.</p></li>
+</ul>
+<p><img src="../graphs/norm_dist_196s.png" class="img-fluid" style="width:60.0%"></p>
+<p>the <span class="math inline">\(97.5^{th}\)</span> percentile in a normal distribution is <span class="math inline">\(1.96\)</span>.</p>
+<ul>
+<li><p>How to interpret CI? Think as follows: we draw 100 random samples from population, estimate <span class="math inline">\(\hat\beta_j\)</span> and compute the CI <span class="math inline">\((\underline{\beta}_j,\overline{\beta}_j)\)</span> 100 times. About 95 of these 100 intervals will contain the unknown parameter <span class="math inline">\(\beta_j\)</span>.</p></li>
+<li><p>Of course, the above is the interpretation. In reality we compute CI from the unique sample we have using our estimate and residuals. Can we be sure that this unique sample is part of the above 95%? <strong>Unfortunately NO</strong>!</p></li>
+<li><p>Once we have our CI, we can test for <span class="math inline">\(H_0:\beta_j=a\)</span> in favor of <span class="math inline">\(H_1:\beta_j\neq a\)</span>. If <span class="math inline">\(a\)</span> lies in the CI we fail to reject <span class="math inline">\(H_0\)</span>, but reject it whenever <span class="math inline">\(a\)</span> is not in the CI.</p></li>
+<li><p>Consider the following model <span class="math display">\[\log{RD}=\beta_0+\beta_1\log(sales)+\beta_2profmarg+u\]</span> where we are explaining R&amp;D expenditures by sales and profit margin (ratio of profits to sales)</p></li>
+<li><p>Can we reject <span class="math inline">\(H_0:\beta_0=0\)</span> or <span class="math inline">\(H_0:\beta_1=1\)</span> or <span class="math inline">\(H_0:\beta_2=0\)</span>?</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"rdchem"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(rd) <span class="sc">~</span> <span class="fu">log</span>(sales)<span class="sc">+</span>profmarg, <span class="at">data=</span>rdchem)</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coeftest</span>(reg)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+t test of coefficients:
+
+             Estimate Std. Error t value  Pr(&gt;|t|)    
+(Intercept) -4.378273   0.468018 -9.3549  2.93e-10 ***
+log(sales)   1.084220   0.060195 18.0118 &lt; 2.2e-16 ***
+profmarg     0.021656   0.012783  1.6941     0.101    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<ul>
+<li><p>With <span class="math inline">\(n-(k+1)= 32 -3=29\)</span> df we have <span class="math inline">\(c=\)</span> 2.045 at the 5% significance level (95% confidence level). The CI for <span class="math inline">\(\log(sales)\)</span> is computed as (<span class="math inline">\(\hat\beta_1=\)</span> 1.084 <span class="math inline">\(\mp\)</span> 2.045 <span class="math inline">\(\times\)</span> 0.06) <span class="math inline">\(\equiv\)</span> (0.961, 1.21).</p></li>
+<li><p>Since zero does not lie in the CI for <span class="math inline">\(\log(sales)\)</span> we can safely reject <span class="math inline">\(H_0:\beta_1=0\)</span> at 5% level.</p></li>
+<li><p>Please remark that we cannot reject, for instance, <span class="math inline">\(H_0:\beta_1=1\)</span> or <span class="math inline">\(H_0:\beta_1=1.1\)</span>, or <span class="math inline">\(H_0:\beta_1=0.98\)</span>, at 5% level for the variable <span class="math inline">\(\log(sales)\)</span>.</p></li>
+<li><p>Following the same steps, we can show that the CI for variable <span class="math inline">\(profmarg\)</span> is given by (-0.0045, 0.0478). Given that zero is included in the 95% confidence interval, we fail to reject <span class="math inline">\(H_0:\beta_2=0\)</span> at the 5% level.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(reg) <span class="co"># by default, CI=0.95</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                   2.5 %     97.5 %
+(Intercept) -5.335478450 -3.4210681
+log(sales)   0.961107256  1.2073325
+profmarg    -0.004487722  0.0477991</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(reg, <span class="at">level=</span><span class="fl">0.99</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                  0.5 %      99.5 %
+(Intercept) -5.66831270 -3.08823382
+log(sales)   0.91829920  1.25014054
+profmarg    -0.01357817  0.05688955</code></pre>
+</div>
+</div>
+</section>
+<section id="some-remarks-on-ci" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="some-remarks-on-ci"><span class="header-section-number">3.2</span> Some remarks on CI</h2>
+<p>A confidence interval is only as good as the underlying assumptions used to construct it. The most important ones to remember are:</p>
+<ol type="1">
+<li>Zero conditional mean assumption for unbiased estimates.</li>
+<li>Homoskedasticity for minimum variance. This will lose its importance when we can use heteroskedasticity-robust methods for regression.</li>
+<li>Normal distribution of error for <span class="math inline">\(t\)</span> tests and CI. This will lose its importance if we have large samples with hundreds of observations.</li>
+</ol>
+</section>
+</section>
+<section id="testing-multiple-linear-restrictions-the-f-test" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Testing multiple linear restrictions: the <span class="math inline">\(F\)</span> test</h1>
+<section id="f-test-exclusion-restrictions" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="f-test-exclusion-restrictions"><span class="header-section-number">4.1</span> <span class="math inline">\(F\)</span> test: exclusion restrictions</h2>
+<ul>
+<li><p>Consider the following <strong>unrestricted model</strong> <span class="math display">\[
+\log(salary) = \beta_0+\beta_1 years +\beta_2 gamesyr+\beta_3 bavg+\beta_4 hrunsyr+\beta_5 rbisyr+u
+\]</span> where <span class="math inline">\(salary\)</span> is the 1993 total salary, <span class="math inline">\(years\)</span> is years in the league, <span class="math inline">\(gamesyr\)</span> is average games played per year, <span class="math inline">\(bavg\)</span> is career batting average, <span class="math inline">\(hrunsyr\)</span> is home runs per year, and <span class="math inline">\(rbisyr\)</span> is runs batted in per year.</p></li>
+<li><p>We want to test <span class="math inline">\(H_0:\beta_3 =0, \beta_4=0,\beta_5=0\)</span>. The null hypothesis we test is that, once years in the league and games per year have been controlled for, the statistics measuring performance (bavg, hrunsyr, and rbisyr) have no effect on salary.</p></li>
+<li><p>These are called <strong>exclusion restrictions</strong>. There are 3 such restrictions in the null (<span class="math inline">\(q=3\)</span>). Imposing them, we get the <strong>restricted model</strong>.</p></li>
+<li><p>The above exclusion restrictions are an example of a set of <strong>multiple restrictions</strong> because we are putting more than one restriction on parameters.</p></li>
+<li><p>A test of multiple restrictions is called a <strong>multiple hypotheses test</strong> or a <strong>joint hypotheses test</strong>.</p></li>
+<li><p><span class="math inline">\(F\)</span> statistic is given by <span class="math display">\[
+F=\frac{(SSR_{r} - SSR_{ur})/q}{SSR_{ur}/(n-k-1)}
+=\frac{(R^2_{ur} - R^2_r)/q}{(1-R^2_{ur})/(n-k-1)}
+\]</span></p></li>
+<li><p>Since R-squared from unrestricted will be at least as high as R-squared from restricted regression, <span class="math inline">\(F\)</span> statistic is always positive !</p></li>
+<li><p><span class="math inline">\(F\)</span> statistic follows an F distribution with <span class="math inline">\(q\)</span> degrees of freedom in the numerator and <span class="math inline">\(n-(k+1)\)</span> degrees of freedom in the denominator, under the null hypothesis, and assuming that the CLM assumptions hold.</p></li>
+<li><p>When computing the <span class="math inline">\(F\)</span> statistic, make sure that both unrestricted and restricted models are using the same set of observations. Any observation with missing covariates should be discarded. Pay attention to missing values! The formula treats <span class="math inline">\(SSR_r\)</span> and <span class="math inline">\(SSR_{ur}\)</span> (or <span class="math inline">\(R^2_r\)</span> and <span class="math inline">\(R^2_{ur}\)</span>) as if they were computed on the same <span class="math inline">\(n\)</span>.</p></li>
+<li><p><strong>SSR</strong> vs.&nbsp;<strong>R-squared</strong> form: When the dependent variable is the same in restricted and unrestricted models we can use both forms. When it is not, we have to use the <strong>SSR form</strong> of the <span class="math inline">\(F\)</span> statistic. Happily, the <code>car</code> package handles all of this through <code>linearHypothesis()</code>, so we do not have to bother with constructing a restricted model, computing <span class="math inline">\(SSR\)</span>s manually, or checking whether the two models share the same dependent variable.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"mlb1"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(salary) <span class="sc">~</span> years<span class="sc">+</span>gamesyr<span class="sc">+</span>bavg<span class="sc">+</span>hrunsyr<span class="sc">+</span>rbisyr, <span class="at">data=</span>mlb1)</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coeftest</span>(reg)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+t test of coefficients:
+
+              Estimate Std. Error t value  Pr(&gt;|t|)    
+(Intercept) 11.1924183  0.2888229 38.7518 &lt; 2.2e-16 ***
+years        0.0688626  0.0121145  5.6843 2.788e-08 ***
+gamesyr      0.0125521  0.0026468  4.7424 3.089e-06 ***
+bavg         0.0009786  0.0011035  0.8868    0.3758    
+hrunsyr      0.0144295  0.0160570  0.8986    0.3695    
+rbisyr       0.0107657  0.0071750  1.5005    0.1344    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<p>Using “car” package, <span class="math inline">\(F\)</span> testing is as simple as:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">linearHypothesis</span>(reg, <span class="fu">c</span>(<span class="st">"bavg=0"</span>,<span class="st">"hrunsyr=0"</span>,<span class="st">"rbisyr=0"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Linear hypothesis test:
+bavg = 0
+hrunsyr = 0
+rbisyr = 0
+
+Model 1: restricted model
+Model 2: log(salary) ~ years + gamesyr + bavg + hrunsyr + rbisyr
+
+  Res.Df    RSS Df Sum of Sq      F    Pr(&gt;F)    
+1    350 198.31                                  
+2    347 183.19  3    15.125 9.5503 4.474e-06 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<p>So, we reject <span class="math inline">\(H_0\)</span> at the 1% level.</p>
+</section>
+<section id="f-test-general-linear-restrictions" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="f-test-general-linear-restrictions"><span class="header-section-number">4.2</span> <span class="math inline">\(F\)</span> test: general linear restrictions</h2>
+<p>It is also possible to test for general linear restrictions apart from exclusion restrictions.</p>
+<ul>
+<li><p>Consider the following example <span class="math display">\[
+\log(price) = \beta_0+\beta_1\log(assess)+\beta_2\log(lotsize)+\beta_3\log(sqrft)+\beta_4\, bdrms+u
+\]</span> where <span class="math inline">\(price\)</span> is house price, <span class="math inline">\(assess\)</span> is the assessed housing value (before the house was sold), <span class="math inline">\(lotsize\)</span> is size of the lot, in feet, <span class="math inline">\(sqrft\)</span> is square footage and finally <span class="math inline">\(bdrms\)</span> number of bedrooms.</p></li>
+<li><p>Suppose we would like to test whether the assessed housing price is a rational valuation. If this is the case, then a 1% change in <span class="math inline">\(assess\)</span> should be associated with a 1% change in <span class="math inline">\(price\)</span> and all other factors should be not related with house price, once the assessed value has been controlled for. The rationality assumption would be <span class="math display">\[
+H_0: \beta_1=1,\quad \beta_2=0,\quad \beta_3=0,\quad \beta_4=0
+\]</span></p></li>
+<li><p>The last 3 are exclusion restrictions while <span class="math inline">\(\beta_1=1\)</span> is a linear restriction different from exclusion restrictions.</p></li>
+<li><p>The simplest way is using the car package</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"hprice1"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">&lt;-</span> <span class="fu">lm</span>(lprice <span class="sc">~</span> lassess<span class="sc">+</span>llotsize<span class="sc">+</span>lsqrft<span class="sc">+</span>bdrms, <span class="at">data=</span>hprice1)</span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coeftest</span>(reg)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+t test of coefficients:
+
+              Estimate Std. Error t value  Pr(&gt;|t|)    
+(Intercept)  0.2637430  0.5696647  0.4630    0.6446    
+lassess      1.0430654  0.1514460  6.8874 1.012e-09 ***
+llotsize     0.0074379  0.0385615  0.1929    0.8475    
+lsqrft      -0.1032384  0.1384305 -0.7458    0.4579    
+bdrms        0.0338392  0.0220983  1.5313    0.1295    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="fu">linearHypothesis</span>(reg, <span class="fu">c</span>(<span class="st">"lassess=1"</span>, <span class="st">"llotsize=0"</span>, <span class="st">"lsqrft=0"</span>, <span class="st">"bdrms=0"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Linear hypothesis test:
+lassess = 1
+llotsize = 0
+lsqrft = 0
+bdrms = 0
+
+Model 1: restricted model
+Model 2: lprice ~ lassess + llotsize + lsqrft + bdrms
+
+  Res.Df    RSS Df Sum of Sq      F Pr(&gt;F)
+1     87 1.8801                           
+2     83 1.8215  4   0.05862 0.6678 0.6162</code></pre>
+</div>
+</div>
+<p>So we fail to reject <span class="math inline">\(H_0\)</span> at the 5% level.</p>
+</section>
+</section>
+<section id="lab" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Lab</h1>
+<p>The exercises for this lecture are in <code>lab_r/lab_inference_short.qmd</code>.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Ozan Bakış">
+
+<title>Regression analysis with dummy variables and interaction terms (R) – RI203</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-6f893ef82d37a47c9571b0fdc519196a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">RI203</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Ana sayfa</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures_r/intro.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures_r/dummy_inter.html">Regression analysis with dummy variables and interaction terms (R)</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Ders notları</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to R Programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/data_loading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Dynamic Documents and Data Loading (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/dplyr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data transformation with dplyr and tidyr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/descriptives.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Descriptive statistics with R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/graphs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Graphics (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/ols.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Regression analysis (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/inference_short.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Statistical inference (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/dummy_inter.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Regression analysis with dummy variables and interaction terms (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/pooled.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DiD with pooled cross-sections (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/panel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Panel data methods (R)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#using-dummy-variables" id="toc-using-dummy-variables" class="nav-link active" data-scroll-target="#using-dummy-variables"><span class="header-section-number">1</span> Using dummy variables</a>
+  <ul class="collapse">
+  <li><a href="#describing-qualitative-information" id="toc-describing-qualitative-information" class="nav-link" data-scroll-target="#describing-qualitative-information"><span class="header-section-number">1.1</span> Describing Qualitative Information</a></li>
+  <li><a href="#using-dummy-variables-1" id="toc-using-dummy-variables-1" class="nav-link" data-scroll-target="#using-dummy-variables-1"><span class="header-section-number">1.2</span> Using dummy variables</a></li>
+  <li><a href="#dummy-variables-with-multiple-categories" id="toc-dummy-variables-with-multiple-categories" class="nav-link" data-scroll-target="#dummy-variables-with-multiple-categories"><span class="header-section-number">1.3</span> Dummy variables with multiple categories</a></li>
+  <li><a href="#factor-variables" id="toc-factor-variables" class="nav-link" data-scroll-target="#factor-variables"><span class="header-section-number">1.4</span> Factor variables</a></li>
+  </ul></li>
+  <li><a href="#interaction-terms" id="toc-interaction-terms" class="nav-link" data-scroll-target="#interaction-terms"><span class="header-section-number">2</span> Interaction terms</a>
+  <ul class="collapse">
+  <li><a href="#why-interaction-terms" id="toc-why-interaction-terms" class="nav-link" data-scroll-target="#why-interaction-terms"><span class="header-section-number">2.1</span> Why interaction terms?</a></li>
+  <li><a href="#interaction-terms-with-one-categorical-and-one-continuous-variable" id="toc-interaction-terms-with-one-categorical-and-one-continuous-variable" class="nav-link" data-scroll-target="#interaction-terms-with-one-categorical-and-one-continuous-variable"><span class="header-section-number">2.2</span> Interaction terms with one categorical and one continuous variable</a></li>
+  <li><a href="#interactions-involving-2-dummy-variables" id="toc-interactions-involving-2-dummy-variables" class="nav-link" data-scroll-target="#interactions-involving-2-dummy-variables"><span class="header-section-number">2.3</span> Interactions involving 2 dummy variables</a></li>
+  <li><a href="#interactions-involving-2-continuous-variables" id="toc-interactions-involving-2-continuous-variables" class="nav-link" data-scroll-target="#interactions-involving-2-continuous-variables"><span class="header-section-number">2.4</span> Interactions involving 2 continuous variables</a></li>
+  </ul></li>
+  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab"><span class="header-section-number">3</span> Lab</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures_r/intro.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures_r/dummy_inter.html">Regression analysis with dummy variables and interaction terms (R)</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Regression analysis with dummy variables and interaction terms (R)</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Ozan Bakış </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(wooldridge)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(car)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The slides with the same content are in <code>slides/R_dummy_inter.pdf</code>.</p>
+<section id="using-dummy-variables" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Using dummy variables</h1>
+<section id="describing-qualitative-information" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="describing-qualitative-information"><span class="header-section-number">1.1</span> Describing Qualitative Information</h2>
+<p>There are 4 measurement scales (data type):</p>
+<ul>
+<li><strong>categorical (or nominal)</strong>: when a variable has at least 2 categories without an intrinsic ordering between categories. Ex. variable “gender” has two categories: “male” and “female” with no intrinsic ordering between them.</li>
+<li><strong>ordinal</strong>: when a variable has at least 2 categories with an intrinsic ordering between categories. Ex. Different education levels: below HS, HS, College and above. we cannot say the spacing between the values is the same across the levels of the variables. So, taking average or computing ratios does not make sense.</li>
+<li><strong>interval</strong>: similar to an ordinal variable, but with the important addition that the spacing between the values (interval) is the same across the levels of the interval variables. Ex. Celsius temperature. The problem is that even if the difference between 4 and 6 is the same as the difference between 6 and 8 (2 degrees Celsius in each) but we cannot say 8 degrees Celsius is twice as hot as 4 degree Celsius. The reason is that there is no meaningful (unique and non-arbitrary) zero value. As a result we can compute averages but not ratios with interval variables.</li>
+<li><strong>ratio</strong>: similar to interval variables with additional property of a meaningful (unique and non-arbitrary) zero value. This allows us to construct a meaningful fraction (or ratio) with ratio variables. Ex. weight, length, duration, income, saving, expenditures, etc.</li>
+</ul>
+</section>
+<section id="using-dummy-variables-1" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="using-dummy-variables-1"><span class="header-section-number">1.2</span> Using dummy variables</h2>
+<ul>
+<li>One of the frequent uses of categorical variables is when we have a binary information: a person is female or male. Such variables can be transformed into <strong>binary variables</strong> or (<strong>dummy variables</strong>).</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run once if not already installed:</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"wooldridge"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"wage1"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">#head(wage1)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>Consider the following MRM: <span class="math display">\[
+wage = \beta_0+\delta_0 female+\beta_1 educ+u
+\]</span></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">=</span> <span class="fu">lm</span>(wage <span class="sc">~</span> female<span class="sc">+</span>educ, <span class="at">data=</span>wage1)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>              Estimate Std. Error    t value     Pr(&gt;|t|)
+(Intercept)  0.6228168 0.67253341  0.9260756 3.548338e-01
+female      -2.2733619 0.27904439 -8.1469542 2.764151e-15
+educ         0.5064521 0.05039064 10.0505201 7.564342e-22</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="dummy_inter_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><p>The intercept for males is <span class="math inline">\(\beta_0\)</span> (which is also the overall intercept) and intercept for females is <span class="math inline">\(\beta_0+\delta_0\)</span>.</p></li>
+<li><p>There is a difference in hourly wage between males and females which does not depend on education. This is an example of “intercept shift” so that wage-education profiles for women and men remain parallel.</p></li>
+<li><p>Why not including a dummy variable for males in the model so that we have <span class="math display">\[
+wage = \beta_0+\delta_0 female+\delta_1 male+\beta_1 educ+u
+\]</span> The reason is that this model would violate our “no perfect collinearity” assumption. By construction we have <span class="math inline">\(female + male = 1\)</span>, so that we can write <span class="math inline">\(female\)</span> as a linear combination of <span class="math inline">\(male\)</span> and vice versa.</p></li>
+<li><p>Such situations are called <strong>dummy variable trap</strong>. The only way to use both and avoid this “trap” is dropping the overall intercept <span class="math inline">\(\beta_0\)</span>. But this is usually not the preferred way since testing for a difference in the intercepts is more difficult, and there is no generally agreed upon way to compute R-squared in regressions without an intercept.</p></li>
+<li><p>When we use an overall intercept along with a female dummy the <strong>base group</strong> (or reference/benchmark group), is males. We compare each group/category with the base group. <span class="math inline">\(\beta_0\)</span> is the intercept for males (reference group) and <span class="math inline">\(\delta_0\)</span> is the <strong>difference</strong> in intercepts between females and males.</p></li>
+</ul>
+<p>Interpreting dummy variable coefficients when dep. var. is <span class="math inline">\(\log(y)\)</span>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># lwage = log(wage)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">=</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> female<span class="sc">+</span>educ<span class="sc">+</span>exper<span class="sc">+</span>tenure, <span class="at">data=</span>wage1)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                Estimate  Std. Error   t value     Pr(&gt;|t|)
+(Intercept)  0.501347968 0.101902385  4.919885 1.163167e-06
+female      -0.301145873 0.037245572 -8.085414 4.365613e-15
+educ         0.087462324 0.006938903 12.604632 5.552365e-32
+exper        0.004629381 0.001627149  2.845087 4.614652e-03
+tenure       0.017366965 0.002976224  5.835235 9.446006e-09</code></pre>
+</div>
+</div>
+<ul>
+<li>We see that the coefficient on <span class="math inline">\(female\)</span> is approximately -0.3 which means <span class="math inline">\(\widehat{\log(wage)}_{M} - \widehat{\log(wage)}_{F}\)</span> = 0.3.</li>
+<li>Using the simple approximation for <span class="math inline">\(log\)</span> we conclude that a man earns <span class="math inline">\(30 = 100\times 0.3\)</span> percent more than a woman who has the same levels of <span class="math inline">\(educ\)</span>, <span class="math inline">\(exper\)</span>, and <span class="math inline">\(tenure\)</span>.</li>
+<li>Actually, the exact difference is <span class="math inline">\(\exp(-0.3)-1 \approx -0.26 = 26\%\)</span>. Here the reference group is males.</li>
+<li>If the question is “what is the percentage by which a man’s wage exceeds a comparable woman’s wage?” then we need to compute <span class="math inline">\(\exp(0.3)-1 \approx 0.35 = 35\%\)</span>.</li>
+<li>The simple approximation (<span class="math inline">\(100\times |\beta_{female}|=30\%\)</span>) has the advantage of being a sort of average between the estimates using males and females as the base group.</li>
+<li>If we do not want to specify the base group, it is better to use the simple approximation and say: “the difference in predicted wages between men and women is about 30%”.</li>
+</ul>
+</section>
+<section id="dummy-variables-with-multiple-categories" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="dummy-variables-with-multiple-categories"><span class="header-section-number">1.3</span> Dummy variables with multiple categories</h2>
+<ul>
+<li>Say, now we want to use a <strong>married</strong> dummy in the above wage regression as well.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">=</span> <span class="fu">lm</span>(wage <span class="sc">~</span> female<span class="sc">+</span>educ<span class="sc">+</span>exper<span class="sc">+</span>tenure<span class="sc">+</span>married, <span class="at">data=</span>wage1)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>               Estimate Std. Error   t value     Pr(&gt;|t|)
+(Intercept) -1.61815161 0.72305076 -2.237950 2.564689e-02
+female      -1.74139684 0.26648714 -6.534637 1.522716e-10
+educ         0.55568376 0.04986466 11.143840 5.198341e-26
+exper        0.01874494 0.01202892  1.558323 1.197650e-01
+tenure       0.13878160 0.02113515  6.566389 1.251178e-10
+married      0.55924027 0.28594831  1.955739 5.103098e-02</code></pre>
+</div>
+</div>
+<p>We see that married workers earn, on average, more than single ones (the coefficient is in dollars, not percent). - Unfortunately this formulation does not differentiate between males and females. But it is possible that “marriage premium” is not the same for males and females. - For this we need to create an exhaustive set of groups so that each observation is only in one group. This is actually a 2 by 2 matrix: married males, married females, single males and single females. - In R we can create these dummy variables manually as follows:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>wage1 <span class="ot">=</span> wage1 <span class="sc">|&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">marmal =</span> <span class="fu">if_else</span>(married <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> female <span class="sc">==</span> <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>),</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">marfem =</span> <span class="fu">if_else</span>(married <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> female <span class="sc">==</span> <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>),</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">sinfem =</span> <span class="fu">if_else</span>(married <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;</span> female <span class="sc">==</span> <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>),</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">sinmal =</span> <span class="fu">if_else</span>(married <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;</span> female <span class="sc">==</span> <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>Then we choose one group as base group (say, <span class="math inline">\(sinmal\)</span>) which means that we need to use 3 dummy variables (<span class="math inline">\(marmal\)</span>, <span class="math inline">\(marfem\)</span> and <span class="math inline">\(sinfem\)</span>) in our model.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">=</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> expersq <span class="sc">+</span> tenure <span class="sc">+</span> tenursq</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>                 <span class="sc">+</span> marmal <span class="sc">+</span> marfem <span class="sc">+</span> sinfem, <span class="at">data=</span>wage1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>coef4 <span class="ot">=</span> <span class="fu">summary</span>(reg)<span class="sc">$</span>coef <span class="co"># save for later use</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 Estimate   Std. Error   t value     Pr(&gt;|t|)
+(Intercept)  0.3213780821 0.1000089920  3.213492 1.393117e-03
+educ         0.0789102828 0.0066944983 11.787333 1.434376e-28
+exper        0.0268005695 0.0052428474  5.111835 4.499247e-07
+expersq     -0.0005352452 0.0001104258 -4.847105 1.659160e-06
+tenure       0.0290875209 0.0067620028  4.301613 2.027896e-05
+tenursq     -0.0005331425 0.0002312429 -2.305552 2.153062e-02
+marmal       0.2126756804 0.0553571784  3.841881 1.372701e-04
+marfem      -0.1982676043 0.0578354619 -3.428132 6.562292e-04
+sinfem      -0.1103502119 0.0557420533 -1.979658 4.827187e-02</code></pre>
+</div>
+</div>
+<ul>
+<li>All coefficients are significant.</li>
+<li>When interpreting the coefficients on the dummy variables, we must keep in mind that the base group is single males. As a result the coefficient on these dummy variables measure the proportionate difference in wages compared to single males.</li>
+<li>For example, married men are predicted to earn about 21.3% more, compared to single men, holding levels of education, experience, and tenure fixed.</li>
+<li>Even though the coefficients on dummies measure the proportionate difference in wages compared to single males for each group, we can use them also for obtaining the difference between any two groups. For instance, to learn the predicted wage difference between a single women and a married women we use -0.110 <span class="math inline">\(-\)</span> (-0.198) <span class="math inline">\(\approx\)</span> 0.09 = 9%. Single women earn about 9% more than married women in this sample. In R:</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>b <span class="ot">=</span> <span class="fu">coef</span>(reg)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>b[[<span class="st">"sinfem"</span>]] <span class="sc">-</span> b[[<span class="st">"marfem"</span>]]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.08791739</code></pre>
+</div>
+</div>
+<ul>
+<li>A limitation of the above approach is that we can not say whether this difference is statistically significant. We already saw that knowing the standard error of two coefficients is not enough for statistical significance testing.</li>
+<li>One way is to change the base group as either married females or single females. Let it be married females.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">=</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> expersq <span class="sc">+</span> tenure <span class="sc">+</span> tenursq</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>                 <span class="sc">+</span> marmal <span class="sc">+</span> sinmal <span class="sc">+</span> sinfem, <span class="at">data=</span>wage1)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 Estimate   Std. Error   t value     Pr(&gt;|t|)
+(Intercept)  0.1231104778 0.1057936804  1.163685 2.450886e-01
+educ         0.0789102828 0.0066944983 11.787333 1.434376e-28
+exper        0.0268005695 0.0052428474  5.111835 4.499247e-07
+expersq     -0.0005352452 0.0001104258 -4.847105 1.659160e-06
+tenure       0.0290875209 0.0067620028  4.301613 2.027896e-05
+tenursq     -0.0005331425 0.0002312429 -2.305552 2.153062e-02
+marmal       0.4109432847 0.0457709105  8.978263 5.107729e-18
+sinmal       0.1982676043 0.0578354619  3.428132 6.562292e-04
+sinfem       0.0879173924 0.0523481412  1.679475 9.366368e-02</code></pre>
+</div>
+</div>
+<ul>
+<li>The coefficient on <span class="math inline">\(sinfem\)</span> gives us the estimated proportionate difference between single and married women. Moreover, we get also its standard error.</li>
+<li>The null hypothesis is that <span class="math inline">\(\beta_{sinfem}=0\)</span> so that there is no difference between single and married women. We see that the <span class="math inline">\(t\)</span> statistic is 1.68 and the <span class="math inline">\(p\)</span>-value is 0.09 so that we fail to reject the null at the 5% level.</li>
+</ul>
+</section>
+<section id="factor-variables" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="factor-variables"><span class="header-section-number">1.4</span> Factor variables</h2>
+<ul>
+<li><strong>The easier way: factor variables.</strong> The manual creation in the previous frame works, but R can build the same set of group dummies from a single factor variable:</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>wage1<span class="sc">$</span>ms_gen_ <span class="ot">=</span> <span class="fu">factor</span>(<span class="fu">paste</span>(wage1<span class="sc">$</span>married, wage1<span class="sc">$</span>female),</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>                       <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"0 0"</span>,<span class="st">"0 1"</span>,<span class="st">"1 0"</span>,<span class="st">"1 1"</span>),</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>                       <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"sinmal"</span>,<span class="st">"sinfem"</span>,<span class="st">"marmal"</span>,<span class="st">"marfem"</span>))</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>reg_f <span class="ot">=</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> expersq <span class="sc">+</span> tenure <span class="sc">+</span> tenursq <span class="sc">+</span> ms_gen_,</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">data =</span> wage1)</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg_f)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                   Estimate   Std. Error   t value     Pr(&gt;|t|)
+(Intercept)    0.3213780821 0.1000089920  3.213492 1.393117e-03
+educ           0.0789102828 0.0066944983 11.787333 1.434376e-28
+exper          0.0268005695 0.0052428474  5.111835 4.499247e-07
+expersq       -0.0005352452 0.0001104258 -4.847105 1.659160e-06
+tenure         0.0290875209 0.0067620028  4.301613 2.027896e-05
+tenursq       -0.0005331425 0.0002312429 -2.305552 2.153062e-02
+ms_gen_sinfem -0.1103502119 0.0557420533 -1.979658 4.827187e-02
+ms_gen_marmal  0.2126756804 0.0553571784  3.841881 1.372701e-04
+ms_gen_marfem -0.1982676043 0.0578354619 -3.428132 6.562292e-04</code></pre>
+</div>
+</div>
+<p>The coefficients are identical to the manual-dummy regression above; R just creates the dummies for us.</p>
+<ul>
+<li><strong>More generally</strong>, <code>factor()</code> handles any categorical variable. The other direction is <em>collapsing</em> a fine-grained ordinal variable into a coarser categorical one. Our <code>wage1</code> dataset has <code>educ</code> only as years of schooling, but the <code>hls</code> dataset has <code>educ</code> as 6 distinct values (<span class="math inline">\(0, 2, 5, 8, 11, 15\)</span>) that can be collapsed into 3 groups (below HS, HS, above HS).</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>hls <span class="ot">=</span> hls<span class="sc">|&gt;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">educ_gr =</span> <span class="fu">factor</span>(educ, <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">8</span>, <span class="dv">11</span>, <span class="dv">15</span>),</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>                          <span class="at">labels=</span><span class="fu">c</span>(<span class="st">"belHS"</span>,<span class="st">"belHS"</span>,<span class="st">"belHS"</span>,<span class="st">"belHS"</span>,<span class="st">"HS"</span>,<span class="st">"aboHS"</span>)))</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">=</span> <span class="fu">lm</span>(<span class="fu">log</span>(hwage) <span class="sc">~</span> educ_gr <span class="sc">+</span> female <span class="sc">+</span> exper, <span class="at">data=</span>hls)</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                Estimate  Std. Error   t value      Pr(&gt;|t|)
+(Intercept)   0.97412555 0.044583501 21.849463  1.947556e-82
+educ_grHS     0.31486232 0.058332946  5.397676  9.039930e-08
+educ_graboHS  1.06588359 0.042652789 24.989775 5.626982e-101
+female       -0.08862541 0.045450616 -1.949928  5.155357e-02
+exper         0.01235025 0.001685473  7.327469  6.023883e-13</code></pre>
+</div>
+</div>
+<p>where <code>HS</code> graduates are the base group.</p>
+<ul>
+<li>The <code>lm()</code> command relies on <code>model.matrix()</code> for the creation of dummy variables given factor variables.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>dummy <span class="ot">=</span> <span class="fu">factor</span>(LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>])</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">model.matrix</span>( <span class="sc">~</span> dummy)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  (Intercept) dummyB dummyC dummyD
+1           1      0      0      0
+2           1      1      0      0
+3           1      0      1      0
+4           1      0      0      1
+attr(,"assign")
+[1] 0 1 1 1
+attr(,"contrasts")
+attr(,"contrasts")$dummy
+[1] "contr.treatment"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># in our case above</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">model.matrix</span>( <span class="sc">~</span> educ_gr, hls) <span class="sc">|&gt;</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  (Intercept) educ_grHS educ_graboHS
+1           1         0            0
+2           1         0            0
+3           1         0            0
+4           1         0            1
+5           1         0            0
+6           1         0            0</code></pre>
+</div>
+</div>
+<ul>
+<li>To change the base level of a factor variable we can use the <code>relevel</code> function:</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(hls<span class="sc">$</span>educ_gr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+belHS    HS aboHS 
+  434    91   237 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">levels</span>(hls<span class="sc">$</span>educ_gr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "belHS" "HS"    "aboHS"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">contrasts</span>(hls<span class="sc">$</span>educ_gr) <span class="co"># belHS is base level</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      HS aboHS
+belHS  0     0
+HS     1     0
+aboHS  0     1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">=</span> <span class="fu">lm</span>(<span class="fu">log</span>(hwage) <span class="sc">~</span> educ_gr <span class="sc">+</span> female <span class="sc">+</span> exper, <span class="at">data=</span>hls)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                Estimate  Std. Error   t value      Pr(&gt;|t|)
+(Intercept)   0.97412555 0.044583501 21.849463  1.947556e-82
+educ_grHS     0.31486232 0.058332946  5.397676  9.039930e-08
+educ_graboHS  1.06588359 0.042652789 24.989775 5.626982e-101
+female       -0.08862541 0.045450616 -1.949928  5.155357e-02
+exper         0.01235025 0.001685473  7.327469  6.023883e-13</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>hls<span class="sc">$</span>educ_gr <span class="ot">=</span> <span class="fu">relevel</span>(hls<span class="sc">$</span>educ_gr, <span class="at">ref =</span> <span class="st">"HS"</span>)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>reg_upd <span class="ot">=</span> <span class="fu">update</span>(reg, <span class="at">formula =</span> . <span class="sc">~</span> .) <span class="do">## refit with new base level</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(reg_upd))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                Estimate  Std. Error   t value     Pr(&gt;|t|)
+(Intercept)   1.28898787 0.060179716 21.418976 6.224783e-80
+educ_grbelHS -0.31486232 0.058332946 -5.397676 9.039930e-08
+educ_graboHS  0.75102127 0.062635712 11.990305 1.882174e-30
+female       -0.08862541 0.045450616 -1.949928 5.155357e-02
+exper         0.01235025 0.001685473  7.327469 6.023883e-13</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="interaction-terms" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Interaction terms</h1>
+<section id="why-interaction-terms" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="why-interaction-terms"><span class="header-section-number">2.1</span> Why interaction terms?</h2>
+<ul>
+<li><p>In the models we have seen so far, the partial effect of <span class="math inline">\(x_j\)</span> on <span class="math inline">\(y\)</span> is <strong>constant</strong>: <span class="math inline">\(\hat\beta_j\)</span>, the same for everyone and independent of the values of the other covariates. For instance, in <span class="math display">\[
+wage=\beta_0+\beta_1 educ+\beta_2 exper+u
+\]</span> the return to one more year of education is <span class="math inline">\(\beta_1\)</span>, the same for all workers, regardless of their experience, gender, etc.</p></li>
+<li><p>In many applications this is too restrictive. We suspect that the effect of <span class="math inline">\(x\)</span> <strong>depends on</strong> another variable <span class="math inline">\(z\)</span>. Examples:</p>
+<ul>
+<li>the return to education differs between men and women;</li>
+<li>the return to experience depends on years of education;</li>
+<li>the effect of a policy depends on the size of the region.</li>
+</ul></li>
+<li><p>We can allow for this by <strong>interacting</strong> <span class="math inline">\(x\)</span> and <span class="math inline">\(z\)</span>: <span class="math display">\[
+y=\beta_0+\beta_1 x+\beta_2 z+\beta_3(x\times z)+u
+\]</span> Now the partial effect of <span class="math inline">\(x\)</span> on <span class="math inline">\(y\)</span> is <span class="math display">\[
+\frac{\Delta y}{\Delta x}=\beta_1+\beta_3 z,
+\]</span> which is <em>not</em> constant: it changes with <span class="math inline">\(z\)</span>. <span class="math inline">\(\beta_3\)</span> measures how much the effect of <span class="math inline">\(x\)</span> on <span class="math inline">\(y\)</span> changes when <span class="math inline">\(z\)</span> increases by one unit.</p></li>
+<li><p>Equivalently, we can rewrite the model as <span class="math display">\[
+y=\beta_0+\beta_1 x+(\beta_2+\beta_3 x)\, z+u,
+\]</span> which shows that the partial effect of <span class="math inline">\(z\)</span> on <span class="math inline">\(y\)</span> is likewise <span class="math inline">\(\beta_2+\beta_3 x\)</span> and depends on <span class="math inline">\(x\)</span>. The <strong>same</strong> interaction term captures the mutual dependence of the two partial effects.</p></li>
+<li><p>The simplest and most common case is <span class="math inline">\(z\)</span> being a dummy variable, e.g.&nbsp;<span class="math inline">\(z=female\)</span>. Then <span class="math display">\[
+\frac{\Delta y}{\Delta x}=\beta_1+\beta_3 female=
+\begin{cases}
+\beta_1 &amp; \text{for men ($female=0$)}\\
+\beta_1+\beta_3 &amp; \text{for women ($female=1$)}
+\end{cases}
+\]</span> so the return to <span class="math inline">\(x\)</span> differs by gender. This is the case we will see first below.</p></li>
+<li><p>In R, the interaction term is written with <code>:</code> in a formula (e.g.&nbsp;<code>female:educ</code>), or with <code>*</code> to include the main effects as well (<code>female*educ</code> expands to <code>female + educ + female:educ</code>).</p></li>
+<li><p><strong>Roadmap.</strong> We will see three concrete cases in turn:</p>
+<ol type="1">
+<li>one <em>continuous</em> variable interacted with one <em>dummy</em> variable (return to education varies by gender);</li>
+<li>two <em>dummy</em> variables interacted (marriage premium varies by gender);</li>
+<li>two <em>continuous</em> variables interacted (return to experience varies with education).</li>
+</ol></li>
+</ul>
+</section>
+<section id="interaction-terms-with-one-categorical-and-one-continuous-variable" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="interaction-terms-with-one-categorical-and-one-continuous-variable"><span class="header-section-number">2.2</span> Interaction terms with one categorical and one continuous variable</h2>
+<ul>
+<li><p>We already saw that the model <span class="math display">\[
+wage = \beta_0+\delta_0 female+\beta_1 educ+\dots +u
+\]</span> controls for education when analyzing the gender wage gap.</p></li>
+<li><p>But this model assumes that the returns to education are the same for men and women. What if this is not the case? This implies that the return to education depends on gender. In such cases, we must include an interaction term: <span class="math display">\[
+wage = \beta_0+\delta_0 female+\beta_1 educ+\delta_1 female\times educ +\dots +u
+\]</span></p></li>
+<li><p>If <span class="math inline">\(\hat\delta_1 \neq 0\)</span>, we say there is an <strong>interaction effect</strong> between education and gender.</p></li>
+<li><p>The partial effect of <span class="math inline">\(female\)</span> on <span class="math inline">\(wage\)</span> is <span class="math display">\[
+\frac{\Delta \widehat{wage}}{\Delta female}=\hat \delta_0+\hat\delta_1\, educ,
+\]</span> so the “gender gap” is not a single number — it changes with the level of education. This raises two related questions:</p>
+<ol type="1">
+<li>Is the gender gap zero <em>at every</em> education level? (a strong claim, requiring a joint test)</li>
+<li>Is the gender gap zero <em>at a specific, meaningful</em> education level, such as the mean? (a weaker claim, requiring a single linear restriction)</li>
+</ol>
+<p>The two questions use the same <code>linearHypothesis</code> function, but with different null hypotheses.</p></li>
+<li><p><strong>Question 1: Is gender irrelevant at <em>all</em> education levels?</strong> The relevant null is <span class="math display">\[
+H_0: \delta_0 = 0 \text{ and } \delta_1 = 0.
+\]</span> If both are zero, then <span class="math inline">\(\delta_0 + \delta_1\,educ = 0\)</span> for every <span class="math inline">\(educ\)</span>, i.e., men and women have identical wage profiles. This is a joint hypothesis with <strong>2 restrictions</strong>, so we need an <span class="math inline">\(F\)</span>-test:</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">=</span> <span class="fu">lm</span>(<span class="fu">log</span>(hwage) <span class="sc">~</span> female<span class="sc">*</span>educ <span class="sc">+</span> emp_sect, <span class="at">data =</span> hls)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 Estimate  Std. Error    t value     Pr(&gt;|t|)
+(Intercept)   0.745067687 0.163068814  4.5690385 5.720567e-06
+female       -0.052164124 0.102925009 -0.5068168 6.124312e-01
+educ          0.059441440 0.004808629 12.3614121 4.229728e-32
+emp_sectpriv  0.090884176 0.158757713  0.5724709 5.671732e-01
+emp_sectpub   0.840217720 0.163568528  5.1367933 3.559548e-07
+female:educ  -0.003926592 0.009005697 -0.4360120 6.629525e-01</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">linearHypothesis</span>(reg, <span class="fu">c</span>(<span class="st">"female=0"</span>,<span class="st">"female:educ=0"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Linear hypothesis test:
+female = 0
+female:educ = 0
+
+Model 1: restricted model
+Model 2: log(hwage) ~ female * educ + emp_sect
+
+  Res.Df    RSS Df Sum of Sq      F  Pr(&gt;F)  
+1    758 163.43                              
+2    756 162.32  2    1.1092 2.5829 0.07622 .
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<p>We reject <span class="math inline">\(H_0\)</span>. So gender matters <em>somewhere</em>, even if we cannot yet say where.</p>
+<ul>
+<li><p><strong>A puzzle.</strong> Neither <span class="math inline">\(\hat\delta_0\)</span> (the gap at <span class="math inline">\(educ=0\)</span>) nor <span class="math inline">\(\hat\delta_1\)</span> (the slope difference) is individually significant in the regression output. Yet the joint test rejects. This is a classic symptom of high correlation between <code>female</code> and <code>female:educ</code>: each coefficient is imprecisely estimated on its own, but jointly they carry information.</p></li>
+<li><p>The root of the problem is that there are very few observations with <span class="math inline">\(educ = 0\)</span>, so <span class="math inline">\(\hat\delta_0\)</span> is imprecise <em>and</em> economically uninteresting. The joint test gets around this by not asking about any single point.</p></li>
+<li><p><strong>Question 2: Is the gender gap zero <em>at a specific point</em>?</strong> The joint test tells us gender matters somewhere, but not where. A more useful question is whether the gap is significant at a specific, meaningful education level — the sample mean, <span class="math inline">\(educ = \mu_{educ}\)</span>: <span class="math display">\[
+H_0: \delta_0 + \mu_{educ}\,\delta_1 = 0.
+\]</span> This is a <strong>single</strong> linear restriction, tested with the same function:</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>mu_edu <span class="ot">=</span> <span class="fu">mean</span>(hls<span class="sc">$</span>educ)</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>mu_edu</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 9.259843</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">linearHypothesis</span>(reg, <span class="fu">paste0</span>(<span class="st">"female + "</span>, <span class="fu">round</span>(mu_edu, <span class="dv">4</span>), <span class="st">" * female:educ = 0"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Linear hypothesis test:
+female  + 9.2598 female:educ = 0
+
+Model 1: restricted model
+Model 2: log(hwage) ~ female * educ + emp_sect
+
+  Res.Df    RSS Df Sum of Sq      F Pr(&gt;F)  
+1    757 163.23                             
+2    756 162.32  1   0.90516 4.2157 0.0404 *
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<p>Note how the syntax differs: two separate strings (joined by a comma) for the joint test, one string for the linear combination.</p>
+<ul>
+<li><p><strong>How the two tests differ.</strong></p>
+<ul>
+<li><em>Joint test</em> (<span class="math inline">\(H_0: \delta_0 = \delta_1 = 0\)</span>): “Is the gender gap zero <em>everywhere</em>?” A strong claim. Uses 2 restrictions. Omnibus test.</li>
+<li><em>Linear combination test</em> (<span class="math inline">\(H_0: \delta_0 + \mu_{educ}\,\delta_1 = 0\)</span>): “Is the gender gap zero <em>at the mean education level</em>?” A weaker, pointwise claim. Uses 1 restriction.</li>
+</ul>
+<p>The two nulls are nested: if <span class="math inline">\(\delta_0 = \delta_1 = 0\)</span>, then any linear combination is also zero. So rejecting the joint null does <em>not</em> imply rejecting the linear combination null. A student reading only one of them misses half the story.</p></li>
+<li><p><strong>Why we prefer the mean-education test for reporting.</strong> It answers the economically meaningful question, uses the data where it is richest (smallest SE), and gives a directly reportable number: “the gender gap at the average education level is X, and it is statistically significant.”</p></li>
+<li><p><strong>Getting the SE directly via reparameterization.</strong> The manual computation <span class="math inline">\(\hat\delta_0 + \mu_{educ}\,\hat\delta_1\)</span> gives a point estimate but no standard error. We can get both by reparameterizing the model, replacing <span class="math inline">\(female \times educ\)</span> with <span class="math inline">\(female \times (educ - \mu_{educ})\)</span>: <span class="math display">\[
+\widehat{wage} =\hat \alpha_0 + \hat \alpha_1\,female +\hat \alpha_2 \,educ
++\hat \alpha_3 female\times (educ - \mu_{educ}) +\dots
+\]</span> Now <span class="math inline">\(\hat\alpha_1 = \hat\delta_0 + \hat\delta_1 \mu_{educ}\)</span> is the gap at the mean, and its SE is reported directly:</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>reg2 <span class="ot">=</span> <span class="fu">lm</span>(<span class="fu">log</span>(hwage) <span class="sc">~</span> female <span class="sc">+</span> educ <span class="sc">+</span> female<span class="sc">:</span><span class="fu">I</span>(educ<span class="sc">-</span>mu_edu)</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>          <span class="sc">+</span> emp_sect, <span class="at">data =</span> hls)</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">summary</span>(reg2)),<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                        Estimate Std. Error t value Pr(&gt;|t|)
+(Intercept)                0.745      0.163   4.569    0.000
+female                    -0.089      0.043  -2.053    0.040
+educ                       0.059      0.005  12.361    0.000
+emp_sectpriv               0.091      0.159   0.572    0.567
+emp_sectpub                0.840      0.164   5.137    0.000
+female:I(educ - mu_edu)   -0.004      0.009  -0.436    0.663</code></pre>
+</div>
+</div>
+<p>The coefficient on <code>female</code> is now the gender gap at the mean education level, with its own <span class="math inline">\(t\)</span>-statistic. This is the same number we tested above with <code>linearHypothesis</code>, and the same number we computed by hand — three equivalent ways to reach the same answer.</p>
+<ul>
+<li>This reparameterization is the same idea we used in the migrant wage gap example in the previous lecture.</li>
+</ul>
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="dummy_inter_files/figure-html/unnamed-chunk-19-1.png" class="img-fluid" width="432"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="dummy_inter_files/figure-html/unnamed-chunk-19-2.png" class="img-fluid" width="432"></p>
+</div>
+</div>
+</div>
+</section>
+<section id="interactions-involving-2-dummy-variables" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="interactions-involving-2-dummy-variables"><span class="header-section-number">2.3</span> Interactions involving 2 dummy variables</h2>
+<ul>
+<li>Now consider the case where <em>both</em> variables are dummies. Remember our previous example with <span class="math inline">\(married\)</span> and <span class="math inline">\(female\)</span> dummies where we used 4 groups (married males, married females, single males and single females) to study whether the marriage premium differs by gender. Let us remember the estimates:</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>coef4</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 Estimate   Std. Error   t value     Pr(&gt;|t|)
+(Intercept)  0.3213780821 0.1000089920  3.213492 1.393117e-03
+educ         0.0789102828 0.0066944983 11.787333 1.434376e-28
+exper        0.0268005695 0.0052428474  5.111835 4.499247e-07
+expersq     -0.0005352452 0.0001104258 -4.847105 1.659160e-06
+tenure       0.0290875209 0.0067620028  4.301613 2.027896e-05
+tenursq     -0.0005331425 0.0002312429 -2.305552 2.153062e-02
+marmal       0.2126756804 0.0553571784  3.841881 1.372701e-04
+marfem      -0.1982676043 0.0578354619 -3.428132 6.562292e-04
+sinfem      -0.1103502119 0.0557420533 -1.979658 4.827187e-02</code></pre>
+</div>
+</div>
+<ul>
+<li>An interaction term can be used for the same goal ( we need to use <span class="math inline">\(married\)</span>, <span class="math inline">\(female\)</span> dummies along with <span class="math inline">\(female\times married\)</span> interaction term):</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="do">## female * married = female + married + female:married</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">=</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> expersq <span class="sc">+</span> tenure <span class="sc">+</span> tenursq</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>                 <span class="sc">+</span> female <span class="sc">*</span> married, <span class="at">data=</span>wage1)</span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                    Estimate   Std. Error   t value     Pr(&gt;|t|)
+(Intercept)     0.3213780821 0.1000089920  3.213492 1.393117e-03
+educ            0.0789102828 0.0066944983 11.787333 1.434376e-28
+exper           0.0268005695 0.0052428474  5.111835 4.499247e-07
+expersq        -0.0005352452 0.0001104258 -4.847105 1.659160e-06
+tenure          0.0290875209 0.0067620028  4.301613 2.027896e-05
+tenursq        -0.0005331425 0.0002312429 -2.305552 2.153062e-02
+female         -0.1103502119 0.0557420533 -1.979658 4.827187e-02
+married         0.2126756804 0.0553571784  3.841881 1.372701e-04
+female:married -0.3005930728 0.0717669506 -4.188461 3.302085e-05</code></pre>
+</div>
+</div>
+<p>Again, we can compute the proportional wage difference between single and married females as follows</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Reminder: b[["sinfem"]] - b[["marfem"]] = 0.08791739</span></span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>b <span class="ot">=</span> <span class="fu">coef</span>(reg)</span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a><span class="co"># single fem. - (married female)</span></span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>b[[<span class="st">"female"</span>]] <span class="sc">-</span> (b[[<span class="st">"female"</span>]] <span class="sc">+</span> b[[<span class="st">"married"</span>]] <span class="sc">+</span> b[[<span class="st">"female:married"</span>]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.08791739</code></pre>
+</div>
+</div>
+<ul>
+<li>So far this looks like a cosmetic rewrite of the 4-dummy approach. But it is more than that. In the interaction model the coefficient on <span class="math inline">\(female:married\)</span> is <em>exactly</em> the answer to “does the marriage premium differ by gender?” (equivalently, “does the gender gap differ by marital status?”). And its standard error is reported directly — we do <em>not</em> have to change the base group and re-estimate.</li>
+<li>The three interaction coefficients also have a clean reading:
+<ul>
+<li><span class="math inline">\(\hat\beta_{female}\)</span>: gender gap among <em>single</em> workers.</li>
+<li><span class="math inline">\(\hat\beta_{married}\)</span>: marriage premium among <em>men</em>.</li>
+<li><span class="math inline">\(\hat\beta_{female:married}\)</span>: extra effect of being married <em>and</em> female — the difference-in-differences.</li>
+</ul></li>
+<li>This also scales up more easily. If we wanted to interact <span class="math inline">\(female \times married \times educ\)</span>, the manual-dummy approach would need <span class="math inline">\(2\times 2\times (\text{educ groups})\)</span> dummies. With interactions, R builds all of them from one formula term.</li>
+</ul>
+</section>
+<section id="interactions-involving-2-continuous-variables" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="interactions-involving-2-continuous-variables"><span class="header-section-number">2.4</span> Interactions involving 2 continuous variables</h2>
+<ul>
+<li><p>Now consider the case where both <span class="math inline">\(x\)</span> and <span class="math inline">\(z\)</span> are continuous. Here the partial effect of one variable depends on the <em>level</em> of the other in a smooth way, rather than through discrete groups.</p></li>
+<li><p>Ex. Original model <span class="math inline">\(\widehat{wage} =\hat \beta_0 + \hat \beta_1\,educ+\hat \beta_2 \,exper+\hat \beta_3 \, educ \times exper\)</span></p></li>
+<li><p>partial effect of experience: <span class="math display">\[
+\Delta \widehat{wage}=(\hat \beta_2+\hat\beta_3\, educ)\Delta exper\Rightarrow
+\frac{\Delta \widehat{wage}}{\Delta exper}=\hat \beta_2+\hat\beta_3\, educ
+\]</span></p></li>
+<li><p>If <span class="math inline">\(\hat\beta_3&gt;0\)</span> the partial effect of experience on wage depends on (and increases with) years of schooling. We say there is an <strong>interaction effect</strong> between education and experience.</p></li>
+<li><p>How to interpret <span class="math inline">\(\hat \beta_2\)</span>? the partial effect of experience when <span class="math inline">\(educ=0\)</span>. Usually this is not interesting because the average worker has more than zero years of schooling.</p></li>
+<li><p>It is useful to compute the effect of experience on wage for interesting values of years of schooling such as mean, median, min or max. For this, there are two ways</p></li>
+<li><p>The first one is to calculate the partial effect of experience at the mean value as <span class="math display">\[
+\left . \frac{\Delta \widehat{wage}}{\Delta exper} \right |_{educ=\mu_{educ}} = \hat \beta_2+\hat\beta_3\,\mu_{educ}
+\]</span> but we cannot know whether the above is significant or not easily, because we lack a <span class="math inline">\(t\)</span> statistic for this expression.</p></li>
+<li><p>The second way is to reparameterize the model so that the coefficients on the original variables have an interesting meaning (same idea as in the categorical <span class="math inline">\(\times\)</span> continuous case above). Ex. Reparameterized model using the mean values of education and experience <span class="math display">\[
+\widehat{wage} =\hat \alpha_0 + \hat \alpha_1\,educ+\hat \alpha_2 \,exper
++\hat \beta_3 \,(educ - \mu_{educ})\times (exper-\mu_{exper})
+\]</span> where <span class="math inline">\(\mu_{educ}\)</span> and <span class="math inline">\(\mu_{exper}\)</span> are average years of schooling and experience in the sample.</p></li>
+<li><p>The partial effect of <span class="math inline">\(exper\)</span> on <span class="math inline">\(wage\)</span> is given by <span class="math display">\[
+\frac{\Delta \widehat{wage}}{\Delta exper} = \hat \alpha_2 + \hat \beta_3 \,(educ - \mu_{educ})
+\]</span> Evaluating this at the mean value of education we get <span class="math display">\[
+\left . \frac{\Delta \widehat{wage}}{\Delta exper}\right |_{educ=\mu_{educ}} = \hat \alpha_2
+=\hat \beta_2+\hat\beta_3 \mu_{educ}
+\]</span> where the second equality is the partial effect of experience at the mean value of education from the regular model.</p></li>
+<li><p>Thus, the coefficient on <span class="math inline">\(exper\)</span> in the reparameterized model, <span class="math inline">\(\hat \alpha_2\)</span>, is the partial effect of experience at the mean value of education, <span class="math inline">\(educ= \mu_{educ}\)</span>. We can use associated <span class="math inline">\(t\)</span> statistic (or <span class="math inline">\(p\)</span>-value) to decide whether it is significant or not.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"wage1"</span>)</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">=</span> wage1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">=</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> educ<span class="sc">+</span>exper<span class="sc">+</span>educ<span class="sc">:</span>exper, <span class="at">data=</span>dat)</span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">summary</span>(reg)<span class="sc">$</span>coef,<span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            Estimate Std. Error t value Pr(&gt;|t|)
+(Intercept)   0.1532     0.1673  0.9157   0.3603
+educ          0.1030     0.0127  8.0897   0.0000
+exper         0.0133     0.0060  2.1970   0.0285
+educ:exper   -0.0002     0.0005 -0.5001   0.6172</code></pre>
+</div>
+</div>
+<ul>
+<li>If we simply look at the coefficient on <span class="math inline">\(exper\)</span>, we may conclude wrongly that it is not significant at the 1% level. But this coefficient supposedly measures the effect when <span class="math inline">\(educ= 0\)</span>, which is not interesting.</li>
+<li>One way to compute the partial effect of <span class="math inline">\(exper\)</span> on wage at the mean value of <span class="math inline">\(educ\)</span> is using directly the formula <span class="math inline">\(\hat \alpha_2=\hat \beta_2+\hat\beta_3\mu_{educ}\)</span></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>mu_educ <span class="ot">=</span> <span class="fu">mean</span>(dat<span class="sc">$</span>educ)</span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>mu_educ</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 12.56274</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">coef</span>(reg)</span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>b</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  (Intercept)          educ         exper    educ:exper 
+ 0.1532232104  0.1030364634  0.0132641231 -0.0002473115 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>b[[<span class="st">"exper"</span>]] <span class="sc">+</span> mu_educ<span class="sc">*</span>b[[<span class="st">"educ:exper"</span>]]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.01015721</code></pre>
+</div>
+</div>
+<ul>
+<li>But this does not give us the standard error of this new estimate. How can we tell whether the estimate 0.0102 is statistically different from zero? We need to rerun the regression, where we replace the interaction term with “demeaned” interaction term.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>mu_educ <span class="ot">=</span> <span class="fu">mean</span>(dat<span class="sc">$</span>educ)</span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>mu_exper <span class="ot">=</span> <span class="fu">mean</span>(dat<span class="sc">$</span>exper)</span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a>mu_educ</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 12.56274</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>mu_exper</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 17.01711</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">=</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> <span class="fu">I</span>(educ<span class="sc">-</span>mu_educ)<span class="sc">:</span><span class="fu">I</span>(exper<span class="sc">-</span>mu_exper), <span class="at">data=</span>dat)</span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a><span class="co">#reg = lm(lwage ~ educ + exper + I(educ-mu_educ):exper, data=dat) #demeaning educ only</span></span>
+<span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">summary</span>(reg)<span class="sc">$</span>coef,<span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                                      Estimate Std. Error t value Pr(&gt;|t|)
+(Intercept)                             0.2061     0.1108  1.8603   0.0634
+educ                                    0.0988     0.0078 12.6156   0.0000
+exper                                   0.0102     0.0016  6.3410   0.0000
+I(educ - mu_educ):I(exper - mu_exper)  -0.0002     0.0005 -0.5001   0.6172</code></pre>
+</div>
+</div>
+<ul>
+<li><p>We see that the associated <span class="math inline">\(t\)</span> statistic with <span class="math inline">\(\hat \alpha_2\)</span> = 0.0102 is 6.34 which means that it is highly significant.</p></li>
+<li><p>The same result can be obtained using car package in a simpler way</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">=</span> <span class="fu">lm</span>(lwage <span class="sc">~</span> educ<span class="sc">+</span>exper<span class="sc">+</span>educ<span class="sc">:</span>exper, <span class="at">data=</span>dat)</span>
+<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a><span class="fu">linearHypothesis</span>(reg, <span class="fu">paste0</span>(<span class="st">"exper + "</span>, <span class="fu">round</span>(mu_educ, <span class="dv">4</span>), <span class="st">" * educ:exper = 0"</span>)) <span class="co">#b_2 + b_3*mu_educ</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Linear hypothesis test:
+exper  + 12.5627 educ:exper = 0
+
+Model 1: restricted model
+Model 2: lwage ~ educ + exper + educ:exper
+
+  Res.Df    RSS Df Sum of Sq      F    Pr(&gt;F)    
+1    523 119.86                                  
+2    522 111.29  1    8.5725 40.208 4.947e-10 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<ul>
+<li>A more complicated example quadratic terms and interaction effects: We try to explain the standardized outcome on a final exam (<span class="math inline">\(stndfnl\)</span>) in terms of percentage of classes attended, prior college grade point average, and ACT score <span class="math display">\[
+\begin{aligned}
+stndfnl &amp;=\beta_0 + \beta_1atndrte + \beta_2priGPA+ \beta_3ACT+
+\beta_4priGPA^2\\
+&amp;+ \beta_5ACT^2+ \beta_6priGPA\times atndrte+u
+\end{aligned}
+\]</span></li>
+<li>Our hypothesis is that the partial effect of class attendance on final exam depends on the past student performance, as measured by <span class="math inline">\(priGPA\)</span>. This is computed as <span class="math display">\[
+\frac{\Delta stndfnl}{\Delta atndrte}=\hat \beta_1+\hat\beta_6 priGPA
+\]</span></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"attend"</span>)</span>
+<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">=</span> attend</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a>reg<span class="ot">&lt;-</span><span class="fu">lm</span>(stndfnl<span class="sc">~</span>atndrte<span class="sc">*</span>priGPA<span class="sc">+</span>ACT<span class="sc">+</span><span class="fu">I</span>(priGPA<span class="sc">^</span><span class="dv">2</span>)<span class="sc">+</span><span class="fu">I</span>(ACT<span class="sc">^</span><span class="dv">2</span>), <span class="at">data=</span>dat)</span>
+<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                   Estimate  Std. Error    t value     Pr(&gt;|t|)
+(Intercept)     2.050293076 1.360318780  1.5072152 0.1322247574
+atndrte        -0.006712928 0.010232074 -0.6560671 0.5120051731
+priGPA         -1.628539761 0.481002514 -3.3857199 0.0007511804
+ACT            -0.128039412 0.098492007 -1.2999980 0.1940467090
+I(priGPA^2)     0.295904567 0.101049468  2.9283140 0.0035232161
+I(ACT^2)        0.004533359 0.002176424  2.0829390 0.0376337418
+atndrte:priGPA  0.005585907 0.004317387  1.2938166 0.1961726087</code></pre>
+</div>
+</div>
+<ul>
+<li>If we simply look at the coefficient on atndrte, we will incorrectly conclude that attendance has a negative effect on final exam score. But this coefficient supposedly measures the effect when <span class="math inline">\(priGPA= 0\)</span>, which is not interesting (in this sample, the smallest prior GPA is about 0.86).</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(dat<span class="sc">$</span>priGPA)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2.586775</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">min</span>(dat<span class="sc">$</span>priGPA)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.857</code></pre>
+</div>
+</div>
+<p>Let us look at whether <span class="math inline">\(atndrte\)</span> and <span class="math inline">\(atndrte:priGPA\)</span> are jointly significant</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="co"># F test for joint hypothesis: beta_1=beta_6=0</span></span>
+<span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a><span class="fu">linearHypothesis</span>(reg,<span class="fu">c</span>(<span class="st">"atndrte=0"</span>, <span class="st">"atndrte:priGPA=0"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Linear hypothesis test:
+atndrte = 0
+atndrte:priGPA = 0
+
+Model 1: restricted model
+Model 2: stndfnl ~ atndrte * priGPA + ACT + I(priGPA^2) + I(ACT^2)
+
+  Res.Df    RSS Df Sum of Sq     F  Pr(&gt;F)  
+1    675 519.34                             
+2    673 512.76  2    6.5814 4.319 0.01368 *
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<ul>
+<li><p>So we reject the null hypothesis <span class="math inline">\(H_0:\beta_1=0,\beta_6=0\)</span> even if none of these variables is individually significant because <span class="math inline">\(p\)</span>-value is 0.014 which is below 5% for joint test.</p></li>
+<li><p>How to estimate the partial effect of <span class="math inline">\(atndrte\)</span> on <span class="math inline">\(stndfnl\)</span>? We must plug in interesting values of <span class="math inline">\(priGPA\)</span> to obtain the partial effect. For instance sample mean of <span class="math inline">\(priGPA\)</span>, <span class="math inline">\(priGPA\)</span> = 2.59.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a><span class="co"># reg&lt;-lm(stndfnl~atndrte*priGPA+ACT+I(priGPA^2)+I(ACT^2), data=dat)</span></span>
+<span id="cb78-2"><a href="#cb78-2" aria-hidden="true" tabindex="-1"></a><span class="co"># for computing the partial effect when priGPA=mean (2.59): beta_1+beta_6*2.59</span></span>
+<span id="cb78-3"><a href="#cb78-3" aria-hidden="true" tabindex="-1"></a>mu_gpa <span class="ot">=</span> <span class="fu">mean</span>(dat<span class="sc">$</span>priGPA)</span>
+<span id="cb78-4"><a href="#cb78-4" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">coef</span>(reg)</span>
+<span id="cb78-5"><a href="#cb78-5" aria-hidden="true" tabindex="-1"></a>b[[<span class="st">"atndrte"</span>]] <span class="sc">+</span> b[[<span class="st">"atndrte:priGPA"</span>]]<span class="sc">*</span>mu_gpa</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.007736558</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a><span class="co"># for significance test when priGPA=mean:</span></span>
+<span id="cb80-2"><a href="#cb80-2" aria-hidden="true" tabindex="-1"></a><span class="fu">linearHypothesis</span>(reg, <span class="fu">paste0</span>(<span class="st">"atndrte + "</span>, <span class="fu">round</span>(mu_gpa, <span class="dv">4</span>), <span class="st">" * atndrte:priGPA = 0"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Linear hypothesis test:
+atndrte  + 2.5868 atndrte:priGPA = 0
+
+Model 1: restricted model
+Model 2: stndfnl ~ atndrte * priGPA + ACT + I(priGPA^2) + I(ACT^2)
+
+  Res.Df    RSS Df Sum of Sq      F   Pr(&gt;F)   
+1    674 519.34                                
+2    673 512.76  1    6.5786 8.6344 0.003412 **
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="lab" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Lab</h1>
+<p>The exercises for this lecture are in <code>lab_r/lab_dummy_inter.qmd</code>.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

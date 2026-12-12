@@ -1,0 +1,81 @@
+---
+title: "Lab (R): Graphics"
+format:
+  html:
+    embed-resources: true
+execute:
+  warning: false
+---
+
+The data come with the `gapminder` package (no data file needed). Write your code in the empty
+chunks and run them in order; render the whole file with `quarto render lab_graphs.qmd`.
+
+```{r}
+#| label: setup
+library(gapminder)
+library(ggplot2)
+library(dplyr)
+```
+
+## Task 0: Load the data
+
+Copy `gapminder` into `gm` and rename the columns as in the lecture (`ctry`, `contin`, `yr`,
+`l_exp`, `pop`, `gdp_pc`).
+
+```{r}
+
+```
+
+# Part 1: Lines and points
+
+**1.1** Plot life expectancy over time (`yr`) for Turkey, Greece, Iran and Egypt, one colored line
+per country, with points.
+
+```{r}
+
+```
+
+**1.2** Same countries: plot GDP per capita over time on a log scale, and add a title with
+`labs(title = ...)`.
+
+```{r}
+
+```
+
+# Part 2: Summaries
+
+**2.1** With dplyr, compute the population-weighted mean life expectancy by continent and year.
+Plot it as one line per continent.
+
+```{r}
+
+```
+
+**2.2** For 1952 and 2007, draw box plots of life expectancy by continent side by side
+(`fill = factor(yr)` in `aes()`).
+
+```{r}
+
+```
+
+# Part 3: Facets and basic graphics
+
+**3.1** Scatter plot of `l_exp` against `gdp_pc` (log scale) for 1952, 1977 and 2007, one facet
+per year, colored by continent.
+
+```{r}
+
+```
+
+**3.2** With basic graphics, make a figure with two panels (`par(mfrow = c(1, 2))`): the
+histogram of `l_exp` in 1952 (left) and in 2007 (right), with the same x range. Save it as
+`lexp_hist.png` with `dev.copy(png, ...)` and `dev.off()`.
+
+```{r}
+
+```
+
+# Final question
+
+Which graph in this lab shows best how the gap in life expectancy between continents changed from
+1952 to 2007? Why?

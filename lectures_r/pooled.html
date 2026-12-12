@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Ozan Bakış">
+
+<title>DiD with pooled cross-sections (R) – RI203</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-6f893ef82d37a47c9571b0fdc519196a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">RI203</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Ana sayfa</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures_r/intro.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures_r/pooled.html">DiD with pooled cross-sections (R)</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Ders notları</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to R Programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/data_loading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Dynamic Documents and Data Loading (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/dplyr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data transformation with dplyr and tidyr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/descriptives.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Descriptive statistics with R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/graphs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Graphics (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/ols.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Regression analysis (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/inference_short.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Statistical inference (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/dummy_inter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Regression analysis with dummy variables and interaction terms (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/pooled.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">DiD with pooled cross-sections (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/panel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Panel data methods (R)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#dd-with-2-groups-and-2-time-periods" id="toc-dd-with-2-groups-and-2-time-periods" class="nav-link active" data-scroll-target="#dd-with-2-groups-and-2-time-periods"><span class="header-section-number">0.1</span> DD with 2 groups and 2 time periods</a></li>
+  <li><a href="#application-tanzim-satış" id="toc-application-tanzim-satış" class="nav-link" data-scroll-target="#application-tanzim-satış"><span class="header-section-number">0.2</span> Application: tanzim satış</a></li>
+  <li><a href="#application-garbage-incinerator-and-house-prices" id="toc-application-garbage-incinerator-and-house-prices" class="nav-link" data-scroll-target="#application-garbage-incinerator-and-house-prices"><span class="header-section-number">0.3</span> Application: garbage incinerator and house prices</a></li>
+  <li><a href="#continuous-treatments-in-dd" id="toc-continuous-treatments-in-dd" class="nav-link" data-scroll-target="#continuous-treatments-in-dd"><span class="header-section-number">0.4</span> Continuous treatments in DD</a></li>
+  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab"><span class="header-section-number">1</span> Lab</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures_r/intro.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures_r/pooled.html">DiD with pooled cross-sections (R)</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">DiD with pooled cross-sections (R)</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Ozan Bakış </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fixest)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(wooldridge)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stargazer) <span class="co"># for tables</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The slides with the same content are in <code>slides/R_pooled.pdf</code>.</p>
+<section id="dd-with-2-groups-and-2-time-periods" class="level2" data-number="0.1">
+<h2 data-number="0.1" class="anchored" data-anchor-id="dd-with-2-groups-and-2-time-periods"><span class="header-section-number">0.1</span> DD with 2 groups and 2 time periods</h2>
+<ul>
+<li><p>Useful to study the data coming from a <strong>natural experiment</strong> (or a quasi-experiment). This is called natural experiment because</p>
+<ul>
+<li><p>an exogenous and unexpected event (ex. change in a government policy) affects the conditions under which individuals / firms etc. operate.</p></li>
+<li><p>There are at least one control group (not affected by policy change) and one treatment group (affected by policy change).</p></li>
+</ul></li>
+<li><p>DD methodology is used widely to evaluate the consequences of <strong>policy changes</strong> considered as <strong>natural experiments</strong> (or quasi-experiments). There are 3 key requirements:</p>
+<ol type="1">
+<li>Outcomes are observed for two groups (treatment and control) over two time periods (before / first and after / second).</li>
+<li>Only treatment group is exposed to a treatment (or intervention) in the second period but not in the first period.</li>
+<li>The control group is not exposed to the treatment during either period.</li>
+</ol></li>
+<li><p>In the textbook version where we have 2 groups and 2 time periods. As a result, treating one of groups and time periods as reference, we need at least two dummy variables: 1 for the other group and 1 for the other time period.</p></li>
+<li><p>The key assumption is that, without treatment, we would observe parallel trends (common time effects) for both control and treatment groups.</p></li>
+</ul>
+<p><img src="../graphs/DDgraph.png" class="img-fluid" style="width:60.0%"></p>
+<ul>
+<li><p><strong>Ex.:</strong> Remember the famous minimum wage example: Card and Krueger (1994) studied the increase in the minimum wage in New Jersey from 4.25 USD to 5.05 USD. This change took effect on April 1, 1992. The minimum wage in Pennsylvania remained at 4.25 USD throughout this period.</p></li>
+<li><p>Card and Krueger collected data on employment at fast food restaurants in New Jersey and Pennsylvania (the neighboring state) in February (before) and in November (after).</p></li>
+<li><p>Here New Jersey is the “treatment state” and Pennsylvania is the “control state”. Without data from Pennsylvania, we cannot control for aggregate changes over time that affect employment in both states.</p></li>
+<li><p>Let <span class="math inline">\(A\)</span> be the control group and <span class="math inline">\(B\)</span> the treatment group. Let <span class="math inline">\(dT=1\)</span> for a unit in B, and <span class="math inline">\(dT=0\)</span> for a unit in A in both periods. Similarly, let <span class="math inline">\(d2=1\)</span> for a unit in the second time period and <span class="math inline">\(d2=0\)</span> for a unit in the first period for both states. A typical model would be: <span class="math display">\[
+y=\beta _{0}+\beta _{1}dT+\delta _{0}d2+\delta _{1}d2\cdot dT+u
+\]</span> where <span class="math inline">\(y\)</span> is the outcome of interest. What was missing in previous regression is the specificity of the second period for treatment group!</p></li>
+<li><p>Using <span class="math inline">\(E(u)=0\)</span> and <span class="math inline">\(dT=0,1\)</span> and <span class="math inline">\(d2=0,1\)</span> we get the following table:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Before (1)</th>
+<th>After (2)</th>
+<th>After <span class="math inline">\(-\)</span> Before</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Control (A)</td>
+<td><span class="math inline">\(\beta_{0}\)</span></td>
+<td><span class="math inline">\(\beta_{0}+\delta_{0}\)</span></td>
+<td><span class="math inline">\(\delta_{0}\)</span></td>
+</tr>
+<tr class="even">
+<td>Treatment (B)</td>
+<td><span class="math inline">\(\beta_{0}+\beta_{1}\)</span></td>
+<td><span class="math inline">\(\beta_{0}+\delta_{0}+\beta_{1}+\delta_{1}\)</span></td>
+<td><span class="math inline">\(\delta_{0}+\delta_{1}\)</span></td>
+</tr>
+<tr class="odd">
+<td>Treatment <span class="math inline">\(-\)</span> Control</td>
+<td></td>
+<td></td>
+<td><span class="math inline">\(\delta_{1}\)</span></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><span class="math inline">\(\beta_{0}:\)</span> average employment control group (PA) in the first period.</li>
+<li><span class="math inline">\(\beta_{1}:\)</span> difference between PA and NJ in the first period.</li>
+<li><span class="math inline">\(\delta_{0}:\)</span> change in employment across the two periods for the <em>control group</em>.</li>
+<li><span class="math inline">\(\beta_{1}+\delta_1:\)</span> difference between PA and NJ <em>after</em> the intervention.</li>
+<li><span class="math inline">\(\delta_{0}+\delta _{1}:\)</span> change in outcome across the two periods for the <em>treatment group</em>.</li>
+<li><span class="math inline">\(\delta_{1}\)</span> is the DD estimate.</li>
+</ul></li>
+</ul>
+<p><img src="../graphs/card_tab3.png" class="img-fluid" style="width:60.0%"></p>
+<ul>
+<li>While powerful, the basic DD approach can suffer from several problems.
+<ul>
+<li><p>First, there may be compositional effects. For example, when studying the effects of the intervention to reduce class size, it may be the case that the students in the two years are not comparable. Perhaps the smaller class sizes attracts new students to that district. This is the problem of <em>compositional changes</em>.</p>
+<p><span class="math inline">\(\Rightarrow\)</span> One can control for changes in composition to some extent by including observed covariates as controls. <span class="math display">\[
+y=\beta _{0}+\beta _{1}dT+\delta _{0}d2+\delta _{1}d2\cdot dT+\mathbf{x}\gamma+u
+\]</span></p></li>
+<li><p>Second, a potential problem with using only two periods is that the control and treatment groups may be trending at different rates having nothing to do with the intervention. There is a large literature on dealing with violation of parallel trends assumption.</p>
+<p><span class="math inline">\(\Rightarrow\)</span> Only way to solve this problem is get another control group or more years of data.</p></li>
+</ul></li>
+</ul>
+</section>
+<section id="application-tanzim-satış" class="level2" data-number="0.2">
+<h2 data-number="0.2" class="anchored" data-anchor-id="application-tanzim-satış"><span class="header-section-number">0.2</span> Application: tanzim satış</h2>
+<p>Effect of Direct Sale Points (“tanzim satış”) on inflation rate in Turkey</p>
+<ul>
+<li>On 11 February 2019, the government introduced Direct Sale Points (DSP). DSPs are municipality-led vegetable stalls which sell products at discounted prices (called “tanzim satış” in Turkish).</li>
+<li>Only 9 products have been sold at these DSP (tomatoes, potatoes, onions, green peppers and other vegetables). The data contains monthly inflation rate in February for these 9 products in all regions of Turkey in 2018 (before DSP) and in 2019 (after DSP).</li>
+<li>In February 2019 DSP were operated only in Istanbul and Ankara (called “tanzim regions”), later they were operated in other cities as well. Since there were only 65 DSP in Tanzim regions (50 in Istanbul and 15 in Ankara) but a large population (15 million in Istanbul and almost 6 million in Ankara) it is not obvious that there is an effect on inflation rates.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>tanzim <span class="ot">=</span> <span class="fu">read.csv</span>(<span class="st">"../data/tanzim_pooled.csv"</span>,</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">prod_id =</span> <span class="st">"character"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>A naive analyst would use data on tanzim regions and estimate a simple model where the year dummy on 2019 (y19) capture the effect of DSPs on inflation rate: <span class="math display">\[
+infl = \alpha_0 + \alpha_1 y19 +u
+\]</span></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>reg1 <span class="ot">=</span> <span class="fu">lm</span>(infl <span class="sc">~</span> y19, <span class="at">data=</span><span class="fu">subset</span>(tanzim, tanzim_reg<span class="sc">==</span><span class="dv">1</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(reg1))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>              Estimate Std. Error   t value    Pr(&gt;|t|)
+(Intercept)   5.672216   2.928973  1.936589 0.061142601
+y19         -12.105059   4.142193 -2.922379 0.006135782</code></pre>
+</div>
+</div>
+<ul>
+<li><p>Since this is a simple regression on a single dummy variable, the intercept is the average inflation rate in 2018 and the coefficient on <span class="math inline">\(y19\)</span> is the difference in the inflation rate from 2018 to 2019 in tanzim regions. Since one thing that changes is the introduction of DSPs, a naive approach would be to conclude that the effect of DSPs on inflation rate is -12.1 percentage points.</p></li>
+<li><p>Unfortunately, <span class="math inline">\(\hat \alpha_1\)</span> will have a causal interpretation only when Gauss-Markov assumptions are verified. Among them the most important one is zero-conditional mean: <span class="math inline">\(Cov(y19,u)=0\)</span>. For this to be true, we need that nothing in the error term changes from 2018 to 2019 except the introduction of tanzim sales.</p></li>
+<li><p>It is highly possible that some other things are changing over time along with the introduction of DSPs. Macro shocks are such an example. Indeed, if we run the same regression for other regions, we obtain</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>reg2 <span class="ot">=</span> <span class="fu">lm</span>(infl <span class="sc">~</span> y19, <span class="at">data=</span><span class="fu">subset</span>(tanzim, tanzim_reg<span class="sc">==</span><span class="dv">0</span>))</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(reg2))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>             Estimate Std. Error   t value     Pr(&gt;|t|)
+(Intercept)  6.591412  0.8098377  8.139176 4.332578e-15
+y19         -5.648014  1.1452835 -4.931543 1.167608e-06</code></pre>
+</div>
+</div>
+<ul>
+<li><p>Therefore, even in other regions without DSPs the inflation rate was lower in 2019 which supports the claim about macro shocks specific to 2019.</p></li>
+<li><p>If the estimate we get from the second regression using data from other regions can be thought as a proxy for macro shocks (or all other effects other than DSPs), then what would be the “true” effect of DSPS? Probably, -12.1 <span class="math inline">\(-\)</span> (-5.65) = -6.46. This is the answer to the question: how 2019 is different in tanzim regions compared to other regions?</p></li>
+<li><p>Another naive analyst could use data from 2019 and estimate a simple model where the coefficient on dummy variable tanzim<span class="math inline">\(\_\)</span>reg capture the effect of DSPs on inflation rate: <span class="math display">\[
+infl = \gamma_0 + \gamma_1 tanzim\_reg +u
+\]</span></p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>reg1 <span class="ot">=</span> <span class="fu">lm</span>(infl <span class="sc">~</span> tanzim_reg, <span class="at">data=</span><span class="fu">subset</span>(tanzim, year<span class="sc">==</span><span class="dv">2019</span>))</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(reg1))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>              Estimate Std. Error   t value    Pr(&gt;|t|)
+(Intercept)  0.9433978  0.6704964  1.407014 0.160761501
+tanzim_reg  -7.3762403  2.4175093 -3.051174 0.002544749</code></pre>
+</div>
+</div>
+<ul>
+<li><p>The intercept is the average inflation rate in other regions and the coefficient on tanzim<span class="math inline">\(\_\)</span>reg is the difference in the inflation rate between tanzim regions and the rest of Turkey.</p></li>
+<li><p>Unfortunately, <span class="math inline">\(\hat \gamma_1\)</span> will have a causal interpretation only when <span class="math inline">\(Cov(tanzim\_reg,u)=0\)</span>. For this to be true, we need that nothing in the error term changes between tanzim and other regions.</p></li>
+<li><p>But in reality there may be region-specific unobserved factors in the error term: tanzim regions may differ from other regions in other respects than tanzim sales. Indeed, if we run the same regression using data from 2018, we obtain</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>reg2 <span class="ot">=</span> <span class="fu">lm</span>(infl <span class="sc">~</span> tanzim_reg, <span class="at">data=</span><span class="fu">subset</span>(tanzim, year<span class="sc">==</span><span class="dv">2018</span>))</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(reg2))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>              Estimate Std. Error    t value     Pr(&gt;|t|)
+(Intercept)  6.5914120  0.9331482  7.0636283 1.874999e-11
+tanzim_reg  -0.9191955  3.3645137 -0.2732031 7.849401e-01</code></pre>
+</div>
+</div>
+<ul>
+<li><p>Therefore, even before the introduction of DSPs the inflation rate was lower in tanzim regions.</p></li>
+<li><p>If the estimate for region-specific unobserved factors is given by the second regression, then what would be the “true” effect of DSPS? Probably, -7.38 <span class="math inline">\(-\)</span> (-0.92) = -6.46. This is the answer to the question: how tanzim regions are different from other regions in 2019 compared to 2018 ?</p></li>
+<li><p>Yet another naive approach would use both region and year effects <span class="math display">\[
+infl = \gamma_0 + \gamma_1 tanzim\_reg + \gamma_2 y19 +u
+\]</span></p></li>
+<li><p>This regression allows us to know whether tanzim regions are different from other regions (in both periods) and whether <span class="math inline">\(2019\)</span> is different from <span class="math inline">\(2018\)</span> (for both groups). This modeling approach does not allow tanzim regions differ from other regions in 2018 and in 2019.</p></li>
+<li><p>However, we need to know whether <strong>tanzim regions have a different inflation rate in 2019</strong> (because of the DSP policy)</p></li>
+<li><p>For this, we need to estimate whether the distance / difference between regions changes over time between 2018 and 2019. This is only possible when we have an <strong>interaction term</strong> between <span class="math inline">\(y19\)</span> and <span class="math inline">\(tanzim\_reg\)</span>.</p></li>
+<li><p>This is known as the difference-in-differences (DD) estimator <span class="math display">\[
+infl = \beta_0+\delta_0\,y19+\beta_1\, tanzim\_reg + \delta_1 \, tanzim\_reg \cdot y19 +u
+\]</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\bar{y}\)</span> is equal to</th>
+<th>Before</th>
+<th>After</th>
+<th>After <span class="math inline">\(-\)</span> Before</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Control (other)</td>
+<td><span class="math inline">\(\beta_{0}\)</span></td>
+<td><span class="math inline">\(\beta_{0}+\delta_{0}\)</span></td>
+<td><span class="math inline">\(\delta_{0}\)</span></td>
+</tr>
+<tr class="even">
+<td>Treatment (tanzim)</td>
+<td><span class="math inline">\(\beta_{0}+\beta_{1}\)</span></td>
+<td><span class="math inline">\(\beta_{0}+\delta_{0}+\beta_{1}+\delta_{1}\)</span></td>
+<td><span class="math inline">\(\delta_{0}+\delta_{1}\)</span></td>
+</tr>
+<tr class="odd">
+<td>Treatment <span class="math inline">\(-\)</span> Control</td>
+<td></td>
+<td></td>
+<td><span class="math inline">\(\delta_{1}\)</span></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><span class="math inline">\(\beta_{0}\)</span>: average inflation in control group (other regions) in the first period; <span class="math inline">\(\beta_{1}\)</span>: difference between treatment (tanzim) and control (other) groups in the first period. Similar interpretation for “After” period …</li>
+<li><span class="math inline">\(\delta_{0}\)</span>: change in inflation rate across the two periods for the <em>control group</em>; <span class="math inline">\(\delta_{0}+\delta _{1}\)</span>: change in outcome across the two periods for the <em>treatment group</em>.</li>
+<li><span class="math inline">\(\delta_{1}\)</span> is the DD estimate.</li>
+</ul></li>
+<li><p>The above model assumes that “time effects” (here y19 effect) would be common for control and treatment groups in the absence of the DSP (this is <strong>parallel trends</strong> assumption). Thanks to that assumption it is possible to decompose (separately estimate) the treatment and time effects in each period.</p></li>
+<li><p>The name comes from the fact that <span class="math inline">\(\delta_1\)</span> can be expressed as <span class="math display">\[
+\hat{\delta}_{1}=(\bar{infl}_{19,t}-\bar{infl}_{18,t})-(\bar{infl}_{19,o}-\bar{infl}_{18,o})
+\]</span> or <span class="math display">\[
+\hat{\delta}_{1}=(\bar{infl}_{19,t}-\bar{infl}_{19,o})-(\bar{infl}_{18,t}-\bar{infl}_{18,o})
+\]</span> where <span class="math inline">\(o\)</span> means “other regions” and <span class="math inline">\(t\)</span> means “tanzim regions”. To calculate the effect of DSP using DD estimator</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>means <span class="ot">=</span> <span class="fu">aggregate</span>(infl <span class="sc">~</span> year <span class="sc">+</span> tanzim_reg, <span class="at">data=</span>tanzim, <span class="at">FUN=</span>mean)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>means</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  year tanzim_reg       infl
+1 2018          0  6.5914120
+2 2019          0  0.9433978
+3 2018          1  5.6722165
+4 2019          1 -6.4328426</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>dT <span class="ot">=</span> <span class="fu">with</span>(means, infl[year<span class="sc">==</span><span class="dv">2019</span> <span class="sc">&amp;</span> tanzim_reg<span class="sc">==</span><span class="dv">1</span>] <span class="sc">-</span> infl[year<span class="sc">==</span><span class="dv">2018</span> <span class="sc">&amp;</span> tanzim_reg<span class="sc">==</span><span class="dv">1</span>])</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>dT</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -12.10506</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>dC <span class="ot">=</span> <span class="fu">with</span>(means, infl[year<span class="sc">==</span><span class="dv">2019</span> <span class="sc">&amp;</span> tanzim_reg<span class="sc">==</span><span class="dv">0</span>] <span class="sc">-</span> infl[year<span class="sc">==</span><span class="dv">2018</span> <span class="sc">&amp;</span> tanzim_reg<span class="sc">==</span><span class="dv">0</span>])</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>dC</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -5.648014</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>dT <span class="sc">-</span> dC</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -6.457045</code></pre>
+</div>
+</div>
+<ul>
+<li><p>An important question is whether <span class="math inline">\(\hat{\delta}_{1}\)</span> is different from zero? For this, we need std. error of it. How can we compute a std. error for <span class="math inline">\(\hat\delta_1\)</span>?</p></li>
+<li><p>This is why we use a regression with an interaction term.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">#reg = lm(infl ~  y19 + tanzim_reg + y19:tanzim_reg, data=tanzim)</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">=</span> <span class="fu">lm</span>(infl <span class="sc">~</span>  y19<span class="sc">*</span>tanzim_reg, <span class="at">data=</span>tanzim)</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = infl ~ y19 * tanzim_reg, data = tanzim)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-24.578  -9.632  -1.898   8.252  40.018 
+
+Coefficients:
+               Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)      6.5914     0.8125   8.112 4.48e-15 ***
+y19             -5.6480     1.1491  -4.915 1.23e-06 ***
+tanzim_reg      -0.9192     2.9295  -0.314    0.754    
+y19:tanzim_reg  -6.4570     4.1430  -1.559    0.120    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 11.94 on 464 degrees of freedom
+Multiple R-squared:  0.07462,   Adjusted R-squared:  0.06864 
+F-statistic: 12.47 on 3 and 464 DF,  p-value: 7.4e-08</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="do">### A better model would allow for clustered std errors</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>reg2 <span class="ot">=</span> <span class="fu">feols</span>(infl <span class="sc">~</span> y19<span class="sc">*</span>tanzim_reg, <span class="at">data=</span>tanzim, <span class="at">cluster=</span><span class="st">"nuts2"</span>)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>OLS estimation, Dep. Var.: infl
+Observations: 468
+Standard-errors: Clustered (nuts2) 
+                Estimate Std. Error  t value   Pr(&gt;|t|)    
+(Intercept)     6.591412   0.538907 12.23106 4.7672e-12 ***
+y19            -5.648014   0.943411 -5.98680 2.9829e-06 ***
+tanzim_reg     -0.919196   0.860829 -1.06780 2.9581e-01    
+y19:tanzim_reg -6.457045   1.383143 -4.66839 8.8010e-05 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+RMSE: 11.9   Adj. R2: 0.068642</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="do">### Alternatively, we can avoid nuts2 and year fixed effects being printed.</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="co">#reg2 = feols(infl ~ tanzim_reg:y19 | nuts2+year,</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="co">#                data=tanzim, cluster="nuts2")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="application-garbage-incinerator-and-house-prices" class="level2" data-number="0.3">
+<h2 data-number="0.3" class="anchored" data-anchor-id="application-garbage-incinerator-and-house-prices"><span class="header-section-number">0.3</span> Application: garbage incinerator and house prices</h2>
+<ul>
+<li><p>We analyze the effect of a garbage incinerator’s location on housing prices in Massachusetts (USA).</p></li>
+<li><p>The rumor that a new incinerator would be built began after 1978, and construction began in 1981. We will use data on prices of houses that sold in 1978 and another sample on those that sold in 1981.</p></li>
+<li><p>Year dummy <span class="math inline">\(y81\)</span> (<span class="math inline">\(\equiv d2\)</span>) takes the value of 1 for year 1981 and 0 for 1978. <span class="math inline">\(nearinc\)</span> (<span class="math inline">\(\equiv dT\)</span>) is equal to 1 if a house is near (within three miles) the incinerator, 0 otherwise. <span class="math inline">\(rprice\)</span> is the house price in real terms.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(kielmc)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  year age agesq nbh  cbd intst lintst price rooms area  land baths  dist
+1 1978  48  2304   4 3000  1000 6.9078 60000     7 1660  4578     1 10700
+2 1978  83  6889   4 4000  1000 6.9078 40000     6 2612  8370     2 11000
+3 1978  58  3364   4 4000  1000 6.9078 34000     6 1144  5000     1 11500
+4 1978  11   121   4 4000  1000 6.9078 63900     5 1136 10000     1 11900
+5 1978  48  2304   4 4000  2000 7.6009 44000     5 1868 10000     1 12100
+6 1978  78  6084   4 3000  2000 7.6009 46000     6 1780  9500     3 10000
+     ldist wind   lprice y81    larea    lland y81ldist lintstsq nearinc
+1 9.277999    3 11.00210   0 7.414573 8.429017        0 47.71770       1
+2 9.305651    3 10.59663   0 7.867871 9.032409        0 47.71770       1
+3 9.350102    3 10.43412   0 7.042286 8.517193        0 47.71770       1
+4 9.384294    3 11.06507   0 7.035269 9.210340        0 47.71770       1
+5 9.400961    3 10.69195   0 7.532624 9.210340        0 57.77368       1
+6 9.210340    3 10.73640   0 7.484369 9.159047        0 57.77368       1
+  y81nrinc rprice  lrprice
+1        0  60000 11.00210
+2        0  40000 10.59663
+3        0  34000 10.43412
+4        0  63900 11.06507
+5        0  44000 10.69195
+6        0  46000 10.73640</code></pre>
+</div>
+</div>
+<ul>
+<li><p>Actually, instead of a regression model we can use simple averages as well.</p></li>
+<li><p>The difference-in-differences (DD) estimate can be obtained using sample averages of both groups in both periods: <span class="math display">\[
+\begin{aligned}
+\delta_{1}&amp;=(\bar{y}_{2}^T-\bar{y}_{1}^T)-(\bar{y}_{2}^C-\bar{y}_{1}^C) \\
+&amp;=\Delta \bar{y}^T-\Delta \bar{y}^C \quad \text{Diff Treatment - Diff Control}
+\end{aligned}
+\]</span> We compute the difference between “the change in means over time for the treatment group” and “the change in means over time for the control group”. This reflects the change in house prices due to garbage incinerator.</p></li>
+<li><p>In the garbage incinerator case the above equation becomes <span class="math display">\[
+\hat{\delta}_{1}=(\overline{rprice}_{81,nr}-\overline{rprice}_{78,nr})-
+(\overline{rprice}_{81,fr}-\overline{rprice}_{78,fr})
+\]</span> where <span class="math inline">\(fr\)</span> means “farther away from the incinerator site” and <span class="math inline">\(nr\)</span> means “near the incinerator site”. <span class="math inline">\(\hat\delta_1\)</span> is known as the difference-in-differences estimator: here, it is the change in house prices due to garbage incinerator.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>means <span class="ot">=</span> <span class="fu">aggregate</span>(rprice<span class="sc">~</span>year<span class="sc">+</span>nearinc, <span class="at">FUN=</span>mean, <span class="at">data=</span>kielmc)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>means</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  year nearinc    rprice
+1 1978       0  82517.23
+2 1981       0 101307.51
+3 1978       1  63692.86
+4 1981       1  70619.24</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>diff_y_T <span class="ot">=</span> <span class="fu">with</span>(means, rprice[year<span class="sc">==</span><span class="dv">1981</span> <span class="sc">&amp;</span> nearinc<span class="sc">==</span><span class="dv">1</span>] <span class="sc">-</span> rprice[year<span class="sc">==</span><span class="dv">1978</span> <span class="sc">&amp;</span> nearinc<span class="sc">==</span><span class="dv">1</span>]) <span class="co"># approx. $7k</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>diff_y_C <span class="ot">=</span> <span class="fu">with</span>(means, rprice[year<span class="sc">==</span><span class="dv">1981</span> <span class="sc">&amp;</span> nearinc<span class="sc">==</span><span class="dv">0</span>] <span class="sc">-</span> rprice[year<span class="sc">==</span><span class="dv">1978</span> <span class="sc">&amp;</span> nearinc<span class="sc">==</span><span class="dv">0</span>]) <span class="co"># approx. $19k</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>diff_y_T <span class="sc">-</span> diff_y_C <span class="do">## approx. $-12k</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -11863.9</code></pre>
+</div>
+</div>
+<ul>
+<li><p>An important shortcoming in using simple averages (and their differences) is that we cannot know whether this estimate is different from zero? A regression would be better.</p></li>
+<li><p>But, there are many possible regressions. How to choose the regression model?</p></li>
+<li><p>Incorrect model 1: <span class="math display">\[
+y=\alpha _{0}+\alpha _{1}d2+u \Rightarrow rprice = \alpha_0 + \alpha_1 y81 +u
+\]</span></p></li>
+<li><p>Incorrect model 2: <span class="math display">\[
+y=\gamma _{0}+\gamma _{1}dT+u \Rightarrow rprice = \gamma_0 + \gamma_1 nearinc +u
+\]</span></p></li>
+<li><p>Incorrect model 3: <span class="math display">\[
+y=\beta _{0}+\beta _{1}dT+\delta _{0}d2+u
+\Rightarrow rprice = \beta_0 + \beta_1 nearinc + \delta_0 y81 +u
+\]</span></p></li>
+<li><p>Correct model: <span class="math display">\[
+rprice = \beta_0+\delta_0 y81+\beta_1 nearinc + \delta_1 y81 \times nearinc +u
+\]</span></p>
+<ul>
+<li><span class="math inline">\(\delta_0:\)</span> diff. in house prices across the two periods for the <em>control group</em>.</li>
+<li><span class="math inline">\(\delta_0+\delta_1:\)</span> diff. in house prices across the two periods for the <em>treatment group</em>.</li>
+<li><span class="math inline">\(\delta_1:\)</span> DD estimate defined as above. This measures the change in housing values due to the new incinerator, assuming <strong>parallel trends</strong>.</li>
+</ul></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co">#dd = lm(rprice ~ y81 + nearinc + nearinc:y81, data=kielmc)</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>dd <span class="ot">=</span> <span class="fu">lm</span>(rprice <span class="sc">~</span> nearinc<span class="sc">*</span>y81, <span class="at">data=</span>kielmc)</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(dd))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>             Estimate Std. Error   t value     Pr(&gt;|t|)
+(Intercept)  82517.23   2726.910 30.260341 1.709246e-95
+nearinc     -18824.37   4875.322 -3.861154 1.368017e-04
+y81          18790.29   4050.065  4.639502 5.116892e-06
+nearinc:y81 -11863.90   7456.646 -1.591051 1.125948e-01</code></pre>
+</div>
+</div>
+<p>While powerful, the basic DD approach can suffer from 2 major problems.</p>
+<ol type="1">
+<li><p>First, there may be <strong>compositional changes</strong>: houses selling near the incinerator in 1981 might have been systematically different than those selling in the same neighborhood in 1978. Ex. Houses near the incinerator in 1981 may be smaller compared to those in 1978.</p>
+<ul>
+<li><p>By adding more control variables we may control for the change in average house attributes to some extent and better estimate <span class="math inline">\(\hat \delta_1\)</span>.</p></li>
+<li><p>Even if the average house attributes remain the same, including house characteristics can greatly reduce the error variance (thus, std. error of all parameters).</p>
+<p><span class="math display">\[
+rprice = \beta_0+\delta_0 y81+\beta_1 nearinc + \delta_1 y81 \times nearinc+
+\mathbf{x}\gamma+u
+\]</span></p></li>
+</ul></li>
+</ol>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co">#intst: dist. to interstate;  baths: number of bathrooms;</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="co">#rooms: number of rooms</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>dd_ctr<span class="ot">=</span><span class="fu">lm</span>(rprice <span class="sc">~</span> nearinc<span class="sc">*</span>y81 <span class="sc">+</span> age <span class="sc">+</span> agesq <span class="sc">+</span> intst <span class="sc">+</span> rooms <span class="sc">+</span> baths,</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>          <span class="at">data=</span>kielmc)</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="co">#coef(summary(dd_ctr))</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>Below Table shows that when we do not control for compositional changes the effect of garbage incinerator is not significant. But once we control for them it becomes significant. <strong>We conclude that there is evidence for the claim that housing prices were adversely affected by the new incinerator.</strong></li>
+</ul>
+<p>Comparing “basic DD” (<code>dd</code>) with “DD with covariates” (<code>dd_ctr</code>):</p>
+<table style="text-align:center">
+<tbody><tr>
+<td colspan="3" style="border-bottom: 1px solid black">
+</td>
+</tr>
+<tr>
+<td style="text-align:left">
+</td>
+<td colspan="2">
+<em>Dependent variable:</em>
+</td>
+</tr>
+<tr>
+<td>
+</td>
+<td colspan="2" style="border-bottom: 1px solid black">
+</td>
+</tr>
+<tr>
+<td style="text-align:left">
+</td>
+<td colspan="2">
+rprice
+</td>
+</tr>
+<tr>
+<td style="text-align:left">
+</td>
+<td>
+(1)
+</td>
+<td>
+(2)
+</td>
+</tr>
+<tr>
+<td colspan="3" style="border-bottom: 1px solid black">
+</td>
+</tr>
+<tr>
+<td style="text-align:left">
+nearinc
+</td>
+<td>
+-18,824.370<sup>***</sup> (4,875.322)
+</td>
+<td>
+7,516.370 (4,987.402)
+</td>
+</tr>
+<tr>
+<td style="text-align:left">
+y81
+</td>
+<td>
+18,790.290<sup>***</sup> (4,050.065)
+</td>
+<td>
+17,778.100<sup>***</sup> (3,062.107)
+</td>
+</tr>
+<tr>
+<td style="text-align:left">
+age
+</td>
+<td>
+</td>
+<td>
+-635.896<sup>***</sup> (147.213)
+</td>
+</tr>
+<tr>
+<td style="text-align:left">
+agesq
+</td>
+<td>
+</td>
+<td>
+3.365<sup>***</sup> (0.915)
+</td>
+</tr>
+<tr>
+<td style="text-align:left">
+intst
+</td>
+<td>
+</td>
+<td>
+-0.179 (0.210)
+</td>
+</tr>
+<tr>
+<td style="text-align:left">
+rooms
+</td>
+<td>
+</td>
+<td>
+5,739.990<sup>***</sup> (1,835.595)
+</td>
+</tr>
+<tr>
+<td style="text-align:left">
+baths
+</td>
+<td>
+</td>
+<td>
+18,483.960<sup>***</sup> (2,491.673)
+</td>
+</tr>
+<tr>
+<td style="text-align:left">
+nearinc:y81
+</td>
+<td>
+-11,863.900 (7,456.646)
+</td>
+<td>
+-14,443.260<sup>**</sup> (5,603.109)
+</td>
+</tr>
+<tr>
+<td style="text-align:left">
+Constant
+</td>
+<td>
+82,517.230<sup>***</sup> (2,726.910)
+</td>
+<td>
+4,106.847 (12,519.320)
+</td>
+</tr>
+<tr>
+<td colspan="3" style="border-bottom: 1px solid black">
+</td>
+</tr>
+<tr>
+<td style="text-align:left">
+Observations
+</td>
+<td>
+321
+</td>
+<td>
+321
+</td>
+</tr>
+<tr>
+<td style="text-align:left">
+Adjusted R<sup>2</sup>
+</td>
+<td>
+0.166
+</td>
+<td>
+0.554
+</td>
+</tr>
+<tr>
+<td colspan="3" style="border-bottom: 1px solid black">
+</td>
+</tr>
+<tr>
+<td style="text-align:left">
+<em>Note:</em>
+</td>
+<td colspan="2" style="text-align:right">
+<sup><em></em></sup><em>p&lt;0.1; <sup><strong></strong></sup><strong>p&lt;0.05; <sup></sup></strong></em>p&lt;0.01
+</td>
+</tr>
+</tbody></table>
+<ol start="2" type="1">
+<li><p>Second, a potential problem with using only two periods is that the control and treatment groups may be trending at different rates for reasons having nothing to do with the intervention. There is a large literature on dealing with violation of parallel trends assumption. This is beyond the scope of our course.</p>
+<ul>
+<li>If, for any reason, the treatment group has a different trend (ex. higher growth rate) in years before the treatment compared to the control group, <span class="math inline">\(\beta_1\)</span> accounts <strong>ONLY for initial level differences</strong> (not differential trends), but the effect of the policy is measured by the difference in “change in means over time” which reflects both existing differential trends and the effect of policy change. So there is a risk for biased estimates…</li>
+<li>Only way to solve this problem is get another control group or more years of data.</li>
+</ul></li>
+</ol>
+</section>
+<section id="continuous-treatments-in-dd" class="level2" data-number="0.4">
+<h2 data-number="0.4" class="anchored" data-anchor-id="continuous-treatments-in-dd"><span class="header-section-number">0.4</span> Continuous treatments in DD</h2>
+<ul>
+<li><p>Sometimes the policy intervention should interact with a continuous variable. The standard DD analysis needs to be modified.</p></li>
+<li><p>Consider the previous example about garbage incinerator. Here we will use the distance variable. The treatment here will depend on distance a house has to the garbage incinerator. So it is continuous. It makes sense that houses closer to the site should be affected more than houses further away.</p></li>
+<li><p>Let <span class="math inline">\(dist\)</span> be the distance (in feet), from a generic house to the (eventual) site of the incinerator. Note <span class="math inline">\(dist\)</span> is defined before and after the incinerator is built.</p></li>
+<li><p>Construction of the incinerator began in 1981. Use 1978 as the base year, which is prior to any rumors about the incinerator.</p></li>
+<li><p>A constant elasticity model is <span class="math display">\[
+lprice=\beta _{0}+\delta _{0}y81+\beta _{1}ldist+\delta _{1}y81\times ldist+u
+\]</span> where <span class="math inline">\(lprice=\log (price)\)</span> and <span class="math inline">\(ldist=\log (dist).\)</span></p></li>
+<li><p>The coefficient <span class="math inline">\(\delta _{0}\)</span> allows for price inflation, or real appreciation in all housing prices.</p></li>
+<li><p>The elasticity of price with respect to distance in 1978 is <span class="math inline">\(\beta _{1}\)</span>. If the location of the incinerator was random we might expect <span class="math inline">\(\beta _{1}=0\)</span>. If the incinerator was built in a neighborhood with lower values to begin with, we expect <span class="math inline">\(\beta _{1}&gt;0\)</span>.</p></li>
+<li><p><span class="math inline">\(\delta _{1}\)</span> is the parameter of most interest which measures how the price response to distance changed after the siting of the incinerator. We expect <span class="math inline">\(\delta _{1}&gt;0\)</span> if being close to the incinerator is a bad thing in the second period (in 1981).</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>c1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lrprice <span class="sc">~</span> ldist, <span class="at">data=</span><span class="fu">subset</span>(kielmc, year<span class="sc">==</span><span class="dv">1981</span>))</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(c1)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>             Estimate Std. Error   t value     Pr(&gt;|t|)
+(Intercept) 7.7832573 0.64624186 12.043877 2.269103e-23
+ldist       0.3648751 0.06576133  5.548475 1.395020e-07</code></pre>
+</div>
+</div>
+<ul>
+<li>But when nobody knew that the incinerator would be built there is no reason to expect that houses close to the location of the incinerator have lower prices. However, this is also the case before the construction of the incinerator:</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>c2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(lrprice <span class="sc">~</span> ldist, <span class="at">data=</span><span class="fu">subset</span>(kielmc, year<span class="sc">==</span><span class="dv">1978</span>))</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(c2)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            Estimate Std. Error   t value     Pr(&gt;|t|)
+(Intercept) 8.058468 0.49376848 16.320337 3.932277e-37
+ldist       0.316689 0.05004566  6.328002 1.974396e-09</code></pre>
+</div>
+</div>
+<ul>
+<li><p>Even before the incinerator was rumored, housing price increases with distance from the site: a 10% increase in distance is associated with about a 3.2% increase in price, on average, which is a pretty high elasticity. In the second period it was even higher, 3.6%.</p></li>
+<li><p>As we see above, even before the incinerator the houses located in that site are relatively cheaper. And the effect of distance on house prices is stronger. The question is whether this difference is significant. For this, we need a DD estimate</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co">#dd_c3 = lm(lrprice ~ y81 + ldist+ y81:ldist, data=dat)</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>dd_c3 <span class="ot">=</span> <span class="fu">lm</span>(lrprice <span class="sc">~</span> y81<span class="sc">*</span>ldist, <span class="at">data=</span>kielmc)</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(dd_c3)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>               Estimate Std. Error    t value     Pr(&gt;|t|)
+(Intercept)  8.05846783 0.50843581 15.8495285 4.519983e-42
+y81         -0.27521057 0.80506217 -0.3418501 7.326902e-01
+ldist        0.31668901 0.05153226  6.1454518 2.391655e-09
+y81:ldist    0.04818607 0.08179290  0.5891229 5.561984e-01</code></pre>
+</div>
+</div>
+<ul>
+<li><p><span class="math inline">\(\hat \delta_1\)</span> is positive as expected but relatively small and not statistically significant. <strong>Therefore, we cannot reject the null hypothesis that building the incinerator has no effect on housing prices.</strong></p></li>
+<li><p>There might again be compositional effects: houses on the market that are near the incinerator in 1981 may be different than those selling in the same neighborhood in 1978. Controlling for age:</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>dd_c4 <span class="ot">=</span> <span class="fu">lm</span>(lrprice <span class="sc">~</span> y81<span class="sc">*</span>ldist <span class="sc">+</span> age <span class="sc">+</span> agesq, <span class="at">data=</span>kielmc)</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(dd_c4)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 Estimate   Std. Error      t value     Pr(&gt;|t|)
+(Intercept) 11.3337464467 4.813817e-01  23.54419942 2.049998e-71
+y81         -1.0550681879 6.528157e-01  -1.61618087 1.070562e-01
+ldist        0.0041057762 4.801952e-02   0.08550224 9.319164e-01
+age         -0.0182131673 1.408348e-03 -12.93229619 5.613067e-31
+agesq        0.0001021354 9.018027e-06  11.32568887 3.563423e-25
+y81:ldist    0.1245499899 6.630726e-02   1.87837632 6.125318e-02</code></pre>
+</div>
+</div>
+<ul>
+<li><p><span class="math inline">\(\hat \delta_1\)</span> is larger and the significance level is far better (<span class="math inline">\(p\)</span>-value is 0.061, higher than 5%)!</p></li>
+<li><p>R-squared increases markedly when age is controlled for</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(dd_c3)<span class="sc">$</span>r.squared</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.2290261</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(dd_c4)<span class="sc">$</span>r.squared</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.5004564</code></pre>
+</div>
+</div>
+<ul>
+<li>Note that, controlling for age of the house, there is no relationship between price and distance in 1978 while there is in 1981!</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>c1b <span class="ot">&lt;-</span> <span class="fu">lm</span>(lrprice <span class="sc">~</span> ldist <span class="sc">+</span> age <span class="sc">+</span> agesq, <span class="at">data=</span><span class="fu">subset</span>(kielmc, year<span class="sc">==</span><span class="dv">1981</span>))</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(c1b)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 Estimate   Std. Error    t value     Pr(&gt;|t|)
+(Intercept) 10.5237190203 5.282072e-01  19.923466 1.964655e-42
+ldist        0.1069187236 5.294769e-02   2.019328 4.538968e-02
+age         -0.0245329750 2.361433e-03 -10.389020 4.916056e-19
+agesq        0.0001763015 2.370389e-05   7.437661 9.868072e-12</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>c2b <span class="ot">&lt;-</span> <span class="fu">lm</span>(lrprice <span class="sc">~</span> ldist <span class="sc">+</span> age <span class="sc">+</span> agesq, <span class="at">data=</span><span class="fu">subset</span>(kielmc, year<span class="sc">==</span><span class="dv">1978</span>))</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(c2b)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 Estimate   Std. Error    t value     Pr(&gt;|t|)
+(Intercept)  1.103583e+01 5.653286e-01 19.5210905 8.463314e-46
+ldist        3.267904e-02 5.583798e-02  0.5852475 5.591352e-01
+age         -1.637739e-02 2.049318e-03 -7.9916295 1.726080e-13
+agesq        9.007251e-05 1.208986e-05  7.4502515 4.098660e-12</code></pre>
+</div>
+</div>
+<ul>
+<li>After controlling for other house characteristics:</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>dd_c5 <span class="ot">=</span> <span class="fu">lm</span>(lrprice <span class="sc">~</span> y81<span class="sc">*</span>ldist <span class="sc">+</span> age <span class="sc">+</span> agesq <span class="sc">+</span> lintst <span class="sc">+</span> rooms <span class="sc">+</span> baths,</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>           <span class="at">data=</span>kielmc)</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(dd_c5)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 Estimate   Std. Error    t value     Pr(&gt;|t|)
+(Intercept)  1.009528e+01 4.076793e-01 24.7627894 1.255459e-75
+y81         -2.554900e-01 5.406398e-01 -0.4725698 6.368505e-01
+ldist       -2.905480e-03 4.887808e-02 -0.0594434 9.526370e-01
+age         -6.697750e-03 1.551205e-03 -4.3177719 2.119771e-05
+agesq        3.142701e-05 9.578929e-06  3.2808481 1.152146e-03
+lintst       1.941481e-02 2.899006e-02  0.6697058 5.035407e-01
+rooms        7.601513e-02 1.867489e-02  4.0704449 5.952092e-05
+baths        2.214262e-01 2.540996e-02  8.7141487 1.756455e-16
+y81:ldist    4.195503e-02 5.493112e-02  0.7637753 4.455783e-01</code></pre>
+</div>
+</div>
+<ul>
+<li>Now the effect is smaller and not strongly significant. <strong>We conclude that there is no (or very weak) evidence for the claim that housing prices were adversely affected by the new incinerator.</strong></li>
+</ul>
+</section>
+<section id="lab" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Lab</h1>
+<p>The exercises for this lecture are in <code>lab_r/lab_pooled.qmd</code>.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

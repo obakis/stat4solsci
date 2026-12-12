@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Ozan Bakış">
+
+<title>Panel data methods (R) – RI203</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-6f893ef82d37a47c9571b0fdc519196a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">RI203</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Ana sayfa</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures_r/intro.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures_r/panel.html">Panel data methods (R)</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Ders notları</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to R Programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/data_loading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Dynamic Documents and Data Loading (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/dplyr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data transformation with dplyr and tidyr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/descriptives.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Descriptive statistics with R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/graphs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Graphics (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/ols.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Regression analysis (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/inference_short.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Statistical inference (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/dummy_inter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Regression analysis with dummy variables and interaction terms (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/pooled.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DiD with pooled cross-sections (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/panel.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Panel data methods (R)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#definitions" id="toc-definitions" class="nav-link active" data-scroll-target="#definitions"><span class="header-section-number">0.1</span> Definitions</a></li>
+  <li><a href="#unobserved-effects-model" id="toc-unobserved-effects-model" class="nav-link" data-scroll-target="#unobserved-effects-model"><span class="header-section-number">0.2</span> Unobserved effects model</a></li>
+  <li><a href="#two-period-panel-data-analysis" id="toc-two-period-panel-data-analysis" class="nav-link" data-scroll-target="#two-period-panel-data-analysis"><span class="header-section-number">0.3</span> Two-period panel data analysis</a></li>
+  <li><a href="#fd-estimator" id="toc-fd-estimator" class="nav-link" data-scroll-target="#fd-estimator"><span class="header-section-number">0.4</span> FD estimator</a></li>
+  <li><a href="#fe-estimator" id="toc-fe-estimator" class="nav-link" data-scroll-target="#fe-estimator"><span class="header-section-number">0.5</span> FE estimator</a></li>
+  <li><a href="#returns-to-union-membership-and-marriage" id="toc-returns-to-union-membership-and-marriage" class="nav-link" data-scroll-target="#returns-to-union-membership-and-marriage"><span class="header-section-number">0.6</span> Returns to union membership and marriage</a></li>
+  <li><a href="#how-and-why-some-of-year-dummies-and-some-variables-dropped" id="toc-how-and-why-some-of-year-dummies-and-some-variables-dropped" class="nav-link" data-scroll-target="#how-and-why-some-of-year-dummies-and-some-variables-dropped"><span class="header-section-number">0.7</span> How (and why) some of year dummies and some variables dropped?</a></li>
+  <li><a href="#random-effects-estimator-re" id="toc-random-effects-estimator-re" class="nav-link" data-scroll-target="#random-effects-estimator-re"><span class="header-section-number">0.8</span> Random effects estimator (RE)</a></li>
+  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab"><span class="header-section-number">1</span> Lab</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures_r/intro.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures_r/panel.html">Panel data methods (R)</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Panel data methods (R)</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Ozan Bakış </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(wooldridge)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(plm)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fixest)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The slides with the same content are in <code>slides/R_panel.pdf</code>.</p>
+<section id="definitions" class="level2" data-number="0.1">
+<h2 data-number="0.1" class="anchored" data-anchor-id="definitions"><span class="header-section-number">0.1</span> Definitions</h2>
+<ul>
+<li><p>A panel (longitudinal) data set consists of observations of one or several variables over time. We can think it as many time series data sets (one for each cross-sectional unit).</p></li>
+<li><p>The best way to store panel data is to stack the time periods for each <span class="math inline">\(i\)</span> on top of each other. In particular, the time periods for each unit should be adjacent, and stored in chronological order (from earliest period to the most recent). This is sometimes called the “long” storage format. It is by far the most common.</p></li>
+<li><p>We can use both <code>plm</code> and <code>fixest</code> packages to estimate panel data methods. The first thing to do is to convert the usual data (<code>data.frame</code> in R language) into panel data (<code>pdata.frame</code>)</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(<span class="st">"plm"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>pdat <span class="ot">=</span> <span class="fu">pdata.frame</span>(my_data, <span class="at">index=</span><span class="fu">c</span>(<span class="st">"id_var"</span>,<span class="st">"time_var"</span>))</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(<span class="st">"fixest"</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">feols</span>( ..., <span class="at">panel.id =</span><span class="fu">c</span>(<span class="st">"id_var"</span>,<span class="st">"time_var"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>where <code>id_var</code> and <code>time_var</code> are, respectively, unit and time identifiers.</p>
+</section>
+<section id="unobserved-effects-model" class="level2" data-number="0.2">
+<h2 data-number="0.2" class="anchored" data-anchor-id="unobserved-effects-model"><span class="header-section-number">0.2</span> Unobserved effects model</h2>
+<ul>
+<li>An unobserved effects model (or a fixed effects model) can be written as: <span class="math display">\[
+y_{it} =\beta _{0}+\lambda_t+ \beta _{1}x_{1it}+ \beta _{2}x_{2it}+\dots +\underbrace{a_{i}+u_{it}}_{v_{it}}
+\]</span> where <span class="math inline">\(\lambda_t\)</span> is a shorthand for all year dummies: $<em>{0}year_2+</em>{1}year_3$.</li>
+<li><span class="math inline">\(v_{it}\)</span> is the composite error term consisting of a time-constant (<span class="math inline">\(a_i\)</span>) and a time-variable component (<span class="math inline">\(u_{it}\)</span>). Usually, the last one is known as the “idiosyncratic shock”.</li>
+<li>the <em>unobserved effect</em> (<span class="math inline">\(a_i\)</span>) is the main reason of <em>unobserved heterogeneity</em>. It represents all factors that are constant but unobservable to the econometrician.</li>
+</ul>
+</section>
+<section id="two-period-panel-data-analysis" class="level2" data-number="0.3">
+<h2 data-number="0.3" class="anchored" data-anchor-id="two-period-panel-data-analysis"><span class="header-section-number">0.3</span> Two-period panel data analysis</h2>
+<ul>
+<li><p>Consider the following example where we have unemployment and crime rates data for two years (1982, 1987) for 46 cities in USA (<code>crime2</code>).</p></li>
+<li><p>We want to know whether an increase in unemployment rate in a city causes an increase in crime rates. The unemployment rate is in percent and crime rate is measured as the number of crimes per 1000 people.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run once if not already installed:</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"wooldridge"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">#data("crime2")</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">=</span> crime2 <span class="co"># will be working with crime2 data</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>A basic model that can be used is <span class="math display">\[
+\begin{aligned}
+crmrte_{it}=\beta _{0}+\delta _{0}d87_{t}+\beta _{1}unem_{it}+v_{it},\quad t=1, 2.
+\end{aligned}
+\]</span></li>
+<li>The above model is called a pooled OLS (POLS) model. The variable <span class="math inline">\(d87_{t}\)</span> is a constructed time dummy for the second time period: <span class="math inline">\(d87_{t}=1\)</span> if <span class="math inline">\(year=1987\)</span> and <span class="math inline">\(d87_{t}=0\)</span> if <span class="math inline">\(year=1982\)</span>. This model does not use the “panel data” characteristics.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>reg1 <span class="ot">=</span> <span class="fu">lm</span>(crmrte <span class="sc">~</span> unem<span class="sc">+</span>d87, <span class="at">data=</span>dat)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(reg1))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>              Estimate Std. Error   t value     Pr(&gt;|t|)
+(Intercept) 93.4202496  12.739471 7.3331339 9.916069e-11
+unem         0.4265473   1.188279 0.3589622 7.204735e-01
+d87          7.9404159   7.975325 0.9956228 3.221327e-01</code></pre>
+</div>
+</div>
+<ul>
+<li><p>The coefficient on unemployment is positive but not significant. When we have multiple years, we need to use year dummies to allow changing intercepts (control for common macro shocks) to get a good estimate of a causal effect.</p></li>
+<li><p>It is likely that <span class="math inline">\(\hat \beta_1\)</span> is still biased because of unobserved city characteristics that are correlated with unemployment (such as migration, temperature etc.) so that <span class="math inline">\(\text{Cov}(unem_{it},v_{it})\neq 0\)</span>.</p></li>
+<li><p>If there are unobserved factors making <span class="math inline">\(\text{Cov}(unem_{it},v_{it})\neq 0\)</span>, then we have omitted variables problem, and OLS estimates are biased!</p></li>
+<li><p>Let <span class="math inline">\(a_i\)</span> be a <strong>city specific unobserved factor</strong> that is time constant. And assume that it is correlated both with unemployment and crime rates. Given that in the above regression, naturally <span class="math inline">\(a_i\)</span> is part of the error term, we expect <span class="math inline">\(\text{Cov}(x_{it},v_{it}) \neq 0\)</span>.</p></li>
+<li><p>So, it would be better to decompose the <em>composite error</em> into two components <span class="math inline">\(v_{it}=a_{i}+u_{it}\)</span> (<span class="math inline">\(a_{i}\)</span>: unobserved fixed effect; <span class="math inline">\(u_{it}\)</span>: idiosyncratic error) and specify an <strong>unobserved (or fixed) effects model</strong> : <span class="math display">\[
+\begin{aligned}
+crmrte_{it}=\beta _{0}+\delta _{0}d87_{t}+\beta _{1}unem_{it}+\underbrace{a_{i}+u_{it}}_{v_{it}}
+\end{aligned}
+\]</span> The estimate in the POLS model is likely to be biased because for unbiasedness we need <span class="math inline">\(Cov(x_{it},v_{it}) = 0\)</span> which requires <span class="math display">\[
+Cov(x_{it},a_{i}) = 0, \quad\text{and}\quad
+Cov(x_{it},u_{it})=0
+\]</span></p></li>
+<li><p>Even if the second one is respected, it is usually unreasonable to assume the first one. Because, usually we have city fixed unobserved effects that affect crime rates and are correlated with unemployment rate. In such situations, we say that POLS suffers from <em>heterogeneity bias</em>.</p></li>
+<li><p>A first option to eliminate heterogeneity bias is estimate <span class="math inline">\(a_i\)</span> along with other parameters. This is the same thing as estimating an intercept for each <span class="math inline">\(i\)</span>, and is called <strong>the dummy variable regression</strong>: <span class="math display">\[
+\begin{aligned}
+crmrte_{it}=\underbrace{\theta_i}_{\beta _{0}+a_i}+\delta _{0}d87_{t}+\beta _{1}unem_{it}+u_{it}
+\end{aligned}
+\]</span> In practice, for <span class="math inline">\(n\)</span> cross-sectional units we need to use <span class="math inline">\(n-1\)</span> dummy variables to estimate <span class="math inline">\(\theta_i\)</span>.</p></li>
+<li><p><strong>Important:</strong> Since <span class="math inline">\(a_i\)</span> is modeled as a covariate we need only <span class="math inline">\(\text{Cov}(x_{it},u_{it})=0\)</span> to get unbiased estimates. <span class="math inline">\(\text{Cov}(x_{it},a_{i})\neq 0\)</span> is allowed in this model!</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>dat<span class="sc">$</span>id <span class="ot">=</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">46</span>, <span class="at">each=</span><span class="dv">2</span>) <span class="co"># create panel id which is missing</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>dvr <span class="ot">=</span> <span class="fu">lm</span>(crmrte <span class="sc">~</span> <span class="fu">factor</span>(id) <span class="sc">+</span> d87 <span class="sc">+</span> unem, <span class="at">data=</span>dat)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(dvr)<span class="sc">$</span>coef[<span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,<span class="dv">45</span><span class="sc">:</span><span class="dv">48</span>),]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>               Estimate Std. Error    t value     Pr(&gt;|t|)
+(Intercept)   51.489230 12.3457756  4.1705950 0.0001404348
+factor(id)2   17.291712 14.1954509  1.2181165 0.2296714584
+factor(id)3    4.688515 14.2390860  0.3292708 0.7435133322
+factor(id)45 -17.753091 14.1781358 -1.2521457 0.2171319697
+factor(id)46  -3.277078 14.5165322 -0.2257480 0.8224427598
+d87           15.402204  4.7021169  3.2755893 0.0020604685
+unem           2.218000  0.8778658  2.5265814 0.0151893177</code></pre>
+</div>
+</div>
+</section>
+<section id="fd-estimator" class="level2" data-number="0.4">
+<h2 data-number="0.4" class="anchored" data-anchor-id="fd-estimator"><span class="header-section-number">0.4</span> FD estimator</h2>
+<ul>
+<li><p>If the explanatory variable changes over time, instead of estimating <span class="math inline">\(a_i\)</span> directly using the model, $y_{it} =<em>{0}+a</em>{i}+<em>{0}d2_t+</em>{1}x_{it}+u_{it} $, a second option is to eliminate it: <span class="math display">\[
+\begin{aligned}
+y_{i2} &amp;=(\beta _{0}+\delta _{0})+\beta _{1}x_{i2}+a_{i}+u_{i2} \\
+y_{i1} &amp;=\beta _{0}+\beta _{1}x_{i1}+a_{i}+u_{i1}\\
+\Rightarrow y_{i2}-y_{i1}&amp;=\delta _{0}+\beta _{1}(x_{i2}-x_{i1})+(u_{i2}-u_{i1})
+\end{aligned}
+\]</span> Or in first differenced form, also called <strong>estimating equation</strong>: <span class="math display">\[
+\Delta y_{i}=\delta _{0}+\beta _{1}\Delta x_{i}+\Delta u_{i}
+\]</span> where <span class="math inline">\(\Delta =change\)</span> (or <span class="math inline">\(difference\)</span>). Estimating the above yields the <em>first-difference (FD) estimator</em>. Differencing away <span class="math inline">\(a_{i}\)</span>, is a powerful way of isolating causal effects. The key assumption for unbiasedness is <span class="math inline">\(\text{Cov}(\Delta u, \Delta x)=0\)</span> (strict exogeneity). Again <span class="math inline">\(\text{Cov}(x_{it},a_{i})\neq 0\)</span> is allowed</p></li>
+<li><p>First-differencing can be used with more than two years of panel data, but we must be careful to account for serial correlation (and, as usual, possibly heteroskedasticity) in the FD equation. This is because the FD equation is no longer just a single cross section.</p></li>
+<li><p>First differencing is not applied to year dummies. We include an overall intercept and a <strong>time dummy for the third and following periods</strong>. <span class="math display">\[
+\begin{aligned}
+\Delta y_{it}=\alpha+\gamma_3 d3_{t}+\dots+\gamma_T dT_{t}+ \Delta \mathbf{X}_{it}\beta +e_{it}
+\end{aligned}
+\]</span> where <span class="math inline">\(e_{it}=\Delta u_{it}\)</span>.</p></li>
+<li><p>The reason for time dummies for the third and following periods is that we lose <span class="math inline">\(t=1\)</span> during differencing. Because of that we end up with <span class="math inline">\(T-1\)</span> periods in the differenced data and this requires <span class="math inline">\(T-2\)</span> dummy variables: <strong>time dummy variables for the third and following periods</strong>.</p></li>
+<li><p>Differencing away <span class="math inline">\(a_{i}\)</span>, is a powerful way of isolating causal effects. The key assumption for unbiasedness is <span class="math inline">\(\text{Cov}(\Delta u, \Delta x)=0\)</span> (strict exogeneity). Again <span class="math inline">\(\text{Cov}(x_{it},a_{i})\neq 0\)</span> is allowed</p></li>
+<li><p>We can estimate the “estimating equation” directly by using <code>lm</code> function (by manually creating <span class="math inline">\(ccrmrte=\Delta crmrte,cunem=\Delta unem\)</span>)</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>reg3 <span class="ot">=</span> <span class="fu">lm</span>(ccrmrte <span class="sc">~</span> cunem, <span class="at">data=</span>dat) <span class="co"># ccrmrte = crmrte_2 - crmrte_1, etc.</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(reg3))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>             Estimate Std. Error  t value    Pr(&gt;|t|)
+(Intercept) 15.402204  4.7021169 3.275589 0.002060469
+cunem        2.217999  0.8778658 2.526581 0.015189318</code></pre>
+</div>
+</div>
+<ul>
+<li>Or alternatively using <code>plm</code> or <code>fixest</code> packages:</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># library("plm")</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co"># pdat = pdata.frame(crime, index=c("id","year"))</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co"># reg4 = plm(crmrte ~ d87 + unem, data=pdat, model="fd")</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co"># summary(reg4)$coef</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>reg5 <span class="ot">=</span> <span class="fu">feols</span>(<span class="fu">d</span>(crmrte) <span class="sc">~</span> <span class="fu">d</span>(unem) <span class="sc">|</span> year,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>             <span class="at">panel.id =</span> <span class="fu">c</span>(<span class="st">"id"</span>,<span class="st">"year"</span>),</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>             <span class="at">data=</span>dat, <span class="at">vcov=</span><span class="st">"iid"</span>)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg5)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>OLS estimation, Dep. Var.: d(crmrte)
+Observations: 46
+Fixed-effects: year: 1
+Standard-errors: IID 
+        Estimate Std. Error t value Pr(&gt;|t|)    
+d(unem)    2.218   0.877866 2.52658 0.015189 *  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+RMSE: 19.6     Adj. R2: 0.106852
+             Within R2: 0.1267  </code></pre>
+</div>
+</div>
+<ul>
+<li><p>Now, we have a positive and statistically significant relationship between the crime and unemployment rates. Thus, differencing to eliminate time-constant effects makes a big difference in this example.</p></li>
+<li><p>When unemployment rate goes up by <span class="math inline">\(1\)</span> percentage point, the number of crimes per 1000 people increases by 2.2.</p></li>
+</ul>
+</section>
+<section id="fe-estimator" class="level2" data-number="0.5">
+<h2 data-number="0.5" class="anchored" data-anchor-id="fe-estimator"><span class="header-section-number">0.5</span> FE estimator</h2>
+<ul>
+<li><p>When we estimate the unobserved effects model <span class="math display">\[
+\begin{aligned}
+y_{it}=\delta _{1}+\delta _{2}d2_{t}+...+\delta _{T}dT_{t}+
+\mathbf{X}_{it}\beta +a_{i}+u_{it}
+\end{aligned}
+\]</span> and believe that <span class="math inline">\(\text{Cov}(x_{it},a_{i}) \neq 0\)</span>, differencing is only one method of eliminating <span class="math inline">\(a_{i}\)</span>, the other option is using a fixed-effects (FE) estimator.</p></li>
+<li><p>Consider the simple model to see the idea behind FE estimator and <strong>within transformation</strong>: <span class="math display">\[
+\begin{aligned}
+y_{it}=\beta _{0}+\beta _{1}x_{it}+a_{i}+u_{it}
+\end{aligned}
+\]</span> Average this equation across <span class="math inline">\(t\)</span> to get <strong>time-averaged (or between) equation</strong> <span class="math display">\[
+\begin{aligned}
+\bar{y}_{i}=\beta _{0}+\beta _{1}\bar{x}_{i}+a_{i}+\bar{u}_{i}
+\end{aligned}
+\]</span> where <span class="math inline">\(\bar{y}_{i}=T^{-1}\sum_{t=1}^{T}y_{it}\)</span> is a “time average” for unit <span class="math inline">\(i\)</span>. Similarly for <span class="math inline">\(\bar{x}_{i}\)</span> and $ {u}_{i}$.</p></li>
+<li><p>The average value for all year dummies is the same and equal to <span class="math inline">\(1/T\)</span>. As a result year dummies are in fact constants and are dropped from the between model.</p></li>
+<li><p>Subtracting the time averaged one from the equation in levels we get <strong>time-demeaned (or within) equation</strong> <span class="math display">\[
+\begin{aligned}
+y_{it}-\bar{y}_{i}=\beta _{1}(x_{it}-\bar{x}_{i})+(u_{it}-\bar{u}_{i})
+\end{aligned}
+\]</span> The above within equation which is free of <span class="math inline">\(a_{i}\)</span> can be estimated using POLS. The resulting POLS estimator is called <strong>FE estimator</strong>.</p></li>
+<li><p><strong>Remark:</strong> <strong><em>We view this “time-demeaned” equation as an estimating equation. As with FD, we interpret <span class="math inline">\(\beta _{1}\)</span> in the levels equation as if we have estimated it in levels and controlled for</em></strong> <span class="math inline">\(a_{i}\)</span>, as below <span class="math display">\[
+\begin{aligned}
+y_{it}=\beta _{0}+\beta _{1}x_{it}+a_{i}+u_{it}
+\end{aligned}
+\]</span></p></li>
+<li><p>An interesting algebraic fact is that FD and FE are numerically identical when <span class="math inline">\(T=2\)</span>.</p></li>
+<li><p>Like FD, FE allows arbitrary correlation between <span class="math inline">\(x_{it}\)</span> and <span class="math inline">\(a_{i}\)</span>, but it requires a strict exogeneity assumption with respect to $ {u_{it}}$. As with FD, a sufficient condition is <span class="math display">\[
+\begin{aligned}
+Cov(x_{is},u_{it})=0\text{, }s,t=1,...,T.
+\end{aligned}
+\]</span></p></li>
+<li><p>FE has an advantage over FD when strict exogeneity fails: under reasonable assumptions with large <span class="math inline">\(T\)</span>, FE tends to have less bias.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>dvr2 <span class="ot">=</span> <span class="fu">feols</span>(crmrte <span class="sc">~</span> <span class="fu">i</span>(year) <span class="sc">+</span> unem  <span class="sc">|</span> id, <span class="co"># show year dummies, hide id dummies</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">panel.id =</span> <span class="fu">c</span>(<span class="st">"id"</span>,<span class="st">"year"</span>),</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">data=</span>dat, <span class="at">vcov=</span><span class="st">"iid"</span>) <span class="co"># do not cluster</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(dvr2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>OLS estimation, Dep. Var.: crmrte
+Observations: 92
+Fixed-effects: id: 46
+Standard-errors: IID 
+         Estimate Std. Error t value  Pr(&gt;|t|)    
+year::87  15.4022   4.702117 3.27559 0.0020605 ** 
+unem       2.2180   0.877866 2.52658 0.0151893 *  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+RMSE: 9.80504     Adj. R2: 0.774292
+                Within R2: 0.196062</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>dvr3 <span class="ot">=</span> <span class="fu">feols</span>(crmrte <span class="sc">~</span> unem <span class="sc">|</span> id <span class="sc">+</span> year, <span class="co"># hide both year and id dummies</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">panel.id =</span> <span class="fu">c</span>(<span class="st">"id"</span>,<span class="st">"year"</span>),</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">data=</span>dat, <span class="at">vcov=</span><span class="st">"iid"</span>) <span class="co"># do not cluster</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co"># clustered by id: vcov="cluster" or cluster="id"</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(dvr3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>OLS estimation, Dep. Var.: crmrte
+Observations: 92
+Fixed-effects: id: 46,  year: 2
+Standard-errors: IID 
+     Estimate Std. Error t value Pr(&gt;|t|)    
+unem    2.218   0.877866 2.52658 0.015189 *  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+RMSE: 9.80504     Adj. R2: 0.774292
+                Within R2: 0.1267  </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># dvr3b = feols(crmrte ~ unem | id + year, # hide both year and id dummies</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co">#              panel.id = c("id","year"),</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co">#              data=dat, cluster=c("id")) # cluster  by id, as above</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co"># summary(dvr3b)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="returns-to-union-membership-and-marriage" class="level2" data-number="0.6">
+<h2 data-number="0.6" class="anchored" data-anchor-id="returns-to-union-membership-and-marriage"><span class="header-section-number">0.6</span> Returns to union membership and marriage</h2>
+<ul>
+<li><p><code>wagepan</code>: Working men from 1980 to 1987, so eight years. <span class="math inline">\(N=545\)</span>. Use $ lwage$ as the dependent variable and standard panel data methods. <span class="math display">\[
+lwage_{it} = \beta_0+\beta_1educ_{it}+\beta_2exper_{it}+\beta_3married_{it}+\beta_4 union_{it}+
+\delta_t +a_i+u_{it}
+\]</span> <span class="math inline">\(\delta_t\)</span> refers to <strong>set of year dummies</strong>. Union status and marital status change over time. Education does not. Experience does, but if we know the experience in 1980 we know it in any other year (increases by one each year).</p></li>
+<li><p>While experience, union status and marital status change over time, race and education stay constant.</p></li>
+<li><p>We are likely to have two problems. First, unobserved effects are probably endogenous: <span class="math inline">\(\text{Cov}(\mathbf{X}_{it},a_i)\neq 0\)</span>. This implies that people that are married and have union membership are likely to differ from others. Second, strict exogeneity is likely to fail: <span class="math inline">\(\text{Cov}(\mathbf{X}_{it},u_{it})\neq 0\)</span>. Why are union status and marital status changing over time? Do shocks to wages contribute?</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">#data("wagepan")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Load libraries that will be used and create factor year variable:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>wagepan<span class="sc">$</span>f_year <span class="ot">=</span> <span class="fu">factor</span>(wagepan<span class="sc">$</span>year)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>pdat <span class="ot">=</span> <span class="fu">pdata.frame</span>(wagepan, <span class="at">index=</span><span class="fu">c</span>(<span class="st">"nr"</span>,<span class="st">"year"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>One can use POLS for computing returns to marriage and union membership.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># reg_po = plm(lwage ~ educ + exper + black + union + married + f_year,</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co">#              data=pdat,</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co">#              model="pooling")</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co"># summary(reg_po)$coef</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>reg_po <span class="ot">=</span> <span class="fu">feols</span>(lwage <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> black <span class="sc">+</span> union <span class="sc">+</span> married <span class="sc">|</span> year,</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>               <span class="at">data=</span>wagepan,</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>               <span class="at">panel.id =</span> <span class="fu">c</span>(<span class="st">"nr"</span>,<span class="st">"year"</span>), <span class="at">vcov=</span><span class="st">"iid"</span>)</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg_po)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>OLS estimation, Dep. Var.: lwage
+Observations: 4,360
+Fixed-effects: year: 8
+Standard-errors: IID 
+         Estimate Std. Error  t value   Pr(&gt;|t|)    
+educ     0.092319   0.005147 17.93710  &lt; 2.2e-16 ***
+exper    0.030381   0.005489  5.53486 3.2982e-08 ***
+black   -0.139989   0.023241 -6.02328 1.8504e-09 ***
+union    0.186871   0.017100 10.92780  &lt; 2.2e-16 ***
+married  0.110854   0.015672  7.07326 1.7557e-12 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+RMSE: 0.480008     Adj. R2: 0.185341
+                 Within R2: 0.121537</code></pre>
+</div>
+</div>
+<ul>
+<li>But the estimate is likely to be biased. What about FD or FE?</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># reg_fd = plm(lwage ~ educ + exper + black + union + married + f_year,</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="co">#              data=pdat,</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="co">#              model="fd")</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="co"># summary(reg_fd)$coef</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>reg_fd <span class="ot">=</span> <span class="fu">feols</span>(<span class="fu">d</span>(lwage) <span class="sc">~</span> <span class="fu">d</span>(educ)<span class="sc">+</span><span class="fu">d</span>(exper)<span class="sc">+</span><span class="fu">d</span>(black)<span class="sc">+</span><span class="fu">d</span>(union)<span class="sc">+</span><span class="fu">d</span>(married) <span class="sc">|</span> year,</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>               <span class="at">data=</span>wagepan, <span class="at">panel.id =</span> <span class="fu">c</span>(<span class="st">"nr"</span>,<span class="st">"year"</span>),</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>               <span class="at">vcov=</span><span class="st">"iid"</span>)</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg_fd)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>OLS estimation, Dep. Var.: d(lwage)
+Observations: 3,815
+Fixed-effects: year: 7
+Standard-errors: IID 
+           Estimate Std. Error t value Pr(&gt;|t|)    
+d(union)   0.041871   0.019706 2.12480 0.033668 *  
+d(married) 0.040342   0.022942 1.75846 0.078750 .  
+... 1 variable was removed because of collinearity (d(exper))
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+RMSE: 0.442721     Adj. R2: 0.002494
+                 Within R2: 0.002004</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># reg_fe = plm(lwage ~ educ + exper + black + union + married + f_year,</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="co">#              data=pdat,</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="co">#              model="within")</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="co"># summary(reg_fe)$coef</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="co"># reg_fe2 = feols(lwage ~ educ+exper+black+union+married+f_year|nr, data=wagepan,</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="co">#                 panel.id = c("nr","year"))</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="co"># summary(reg_fe2)</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>reg_fe <span class="ot">=</span> <span class="fu">feols</span>(lwage <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> black <span class="sc">+</span> union <span class="sc">+</span> married <span class="sc">|</span> nr <span class="sc">+</span> year,</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>               <span class="at">data=</span>wagepan, <span class="at">panel.id =</span> <span class="fu">c</span>(<span class="st">"nr"</span>,<span class="st">"year"</span>),</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>               <span class="at">vcov=</span><span class="st">"iid"</span>)</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg_fe)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>OLS estimation, Dep. Var.: lwage
+Observations: 4,360
+Fixed-effects: nr: 545,  year: 8
+Standard-errors: IID 
+        Estimate Std. Error t value   Pr(&gt;|t|)    
+union   0.083370   0.019439 4.28872 1.8417e-05 ***
+married 0.058337   0.018369 3.17588 1.5058e-03 ** 
+... 3 variables were removed because of collinearity (educ, exper and
+black)
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+RMSE: 0.330217     Adj. R2: 0.559649
+                 Within R2: 0.007635</code></pre>
+</div>
+</div>
+<ul>
+<li><p>Observable time-constant variables’ coefficients are dropped (education and black). So we can not compute the level of the returns to education.</p></li>
+<li><p><code>exper</code> is dropped for another reason. The reason is we can not separately identify / estimate the effect of <code>exper</code> and years in estimating equation of FD or FE. Both increases by one for every year in the sample. The starting points for exper are different across people but this is not distinguishable from the fixed effect, <span class="math inline">\(a_i\)</span>.</p></li>
+</ul>
+</section>
+<section id="how-and-why-some-of-year-dummies-and-some-variables-dropped" class="level2" data-number="0.7">
+<h2 data-number="0.7" class="anchored" data-anchor-id="how-and-why-some-of-year-dummies-and-some-variables-dropped"><span class="header-section-number">0.7</span> How (and why) some of year dummies and some variables dropped?</h2>
+<ul>
+<li><strong>Why is one year dummy dropped in first differences (FD)?</strong>
+<ul>
+<li>First-differencing eliminates the initial time period: in our data 1980 disappears, leaving only 7 years (1981–1987).</li>
+<li>The FD regression includes an intercept <em>and</em> a full set of 7 year dummies: <span class="math display">\[
+\Delta \text{lwage}_{it} = \alpha + \sum_{s=1981}^{1987} \delta_s D_{s} + \dots
+\]</span></li>
+<li>For every observation, exactly one <span class="math inline">\(D_s\)</span> equals 1, so <span class="math inline">\(\sum_s D_s = \mathbf{1}\)</span>.</li>
+<li>Therefore <span class="math inline">\(\alpha\)</span> and the seven <span class="math inline">\(\delta_s\)</span> are perfectly collinear (dummy‑variable trap). One dummy must be dropped; <code>feols</code> removes <code>year::1987</code>.</li>
+<li><strong>Takeaway:</strong> With <span class="math inline">\(T\)</span> periods after differencing you can include <em>at most</em> <span class="math inline">\(T-1\)</span> dummies if an intercept is present.</li>
+</ul>
+<strong>Toy illustration</strong> (2 individuals, 3 years: 1980–1982). After differencing we lose 1980 and try to use both 1981 and 1982 dummies with an intercept.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">id  =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">each =</span> <span class="dv">3</span>),</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">year =</span> <span class="fu">rep</span>(<span class="dv">1980</span><span class="sc">:</span><span class="dv">1982</span>, <span class="at">times =</span> <span class="dv">2</span>),</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">y    =</span> <span class="fu">c</span>(<span class="dv">10</span>,<span class="dv">12</span>,<span class="dv">15</span>, <span class="dv">20</span>,<span class="dv">22</span>,<span class="dv">25</span>)</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>df_diff <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(id) <span class="sc">%&gt;%</span></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">dy =</span> y <span class="sc">-</span> dplyr<span class="sc">::</span><span class="fu">lag</span>(y),</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">d81 =</span> <span class="fu">ifelse</span>(year<span class="sc">==</span><span class="dv">1981</span>,<span class="dv">1</span>,<span class="dv">0</span>),</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>         <span class="at">d82 =</span> <span class="fu">ifelse</span>(year<span class="sc">==</span><span class="dv">1982</span>,<span class="dv">1</span>,<span class="dv">0</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(dy))</span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">lm</span>(dy <span class="sc">~</span> d81 <span class="sc">+</span> d82, <span class="at">data =</span> df_diff))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = dy ~ d81 + d82, data = df_diff)
+
+Residuals:
+         1          2          3          4 
+ 1.166e-16 -1.665e-17 -1.166e-16  1.665e-17 
+
+Coefficients: (1 not defined because of singularities)
+              Estimate Std. Error    t value Pr(&gt;|t|)    
+(Intercept)  3.000e+00  8.327e-17  3.603e+16   &lt;2e-16 ***
+d81         -1.000e+00  1.178e-16 -8.492e+15   &lt;2e-16 ***
+d82                 NA         NA         NA       NA    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 1.178e-16 on 2 degrees of freedom
+Multiple R-squared:      1, Adjusted R-squared:      1 
+F-statistic: 7.212e+31 on 1 and 2 DF,  p-value: &lt; 2.2e-16</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># One coefficient will be NA (e.g., d82 is dropped)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li><strong>Why are <code>educ</code>, <code>exper</code> and <code>black</code> dropped in FE?</strong>
+<ul>
+<li><code>educ</code> and <code>black</code> are time‑invariant. The within transformation (individual FE) wipes out any variable that does not change over time. They become perfectly collinear with the individual dummies and are dropped.</li>
+<li><code>exper</code> is time‑varying <em>but</em> for each person it increases by exactly 1 per year: <span class="math display">\[
+\text{exper}_{it} = \text{year}_t - \text{start\_year}_i
+\]</span></li>
+<li>Hence <span class="math inline">\(\text{exper}\)</span> is a linear combination of an individual effect (<span class="math inline">\(a_i=\text{start\_year}_i\)</span>) and a time effect (<span class="math inline">\(\text{year}_t\)</span>). With person and year fixed effects already in the model, <span class="math inline">\(\text{exper}\)</span> adds zero independent variation (it is perfectly collinear and must be dropped).</li>
+<li>Regressing <span class="math inline">\(\text{exper}\)</span> on a full set of <code>nr</code> and <code>year</code> dummies yields <span class="math inline">\(R^2 = 1\)</span> and zero residuals—perfect collinearity.</li>
+</ul>
+<strong>Proof using the data snippet</strong> (persons 13 and 17, years 1980–1982):</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>df_exp <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">nr    =</span> <span class="fu">c</span>(<span class="dv">13</span>,<span class="dv">13</span>,<span class="dv">13</span>, <span class="dv">17</span>,<span class="dv">17</span>,<span class="dv">17</span>),</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">year  =</span> <span class="fu">c</span>(<span class="dv">1980</span>,<span class="dv">1981</span>,<span class="dv">1982</span>, <span class="dv">1980</span>,<span class="dv">1981</span>,<span class="dv">1982</span>),</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">exper =</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>, <span class="dv">4</span>,<span class="dv">5</span>,<span class="dv">6</span>)</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(exper <span class="sc">~</span> <span class="fu">factor</span>(nr) <span class="sc">+</span> <span class="fu">factor</span>(year), <span class="at">data =</span> df_exp)</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)   <span class="co"># Multiple R-squared: 1, Residual standard error: 0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = exper ~ factor(nr) + factor(year), data = df_exp)
+
+Residuals:
+         1          2          3          4          5          6 
+ 6.033e-16 -5.923e-16 -1.093e-17 -6.033e-16  5.923e-16  1.093e-17 
+
+Coefficients:
+                  Estimate Std. Error   t value Pr(&gt;|t|)    
+(Intercept)      1.000e+00  6.904e-16 1.449e+15   &lt;2e-16 ***
+factor(nr)17     3.000e+00  6.904e-16 4.346e+15   &lt;2e-16 ***
+factor(year)1981 1.000e+00  8.455e-16 1.183e+15   &lt;2e-16 ***
+factor(year)1982 2.000e+00  8.455e-16 2.365e+15   &lt;2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 8.455e-16 on 2 degrees of freedom
+Multiple R-squared:      1, Adjusted R-squared:      1 
+F-statistic: 8.16e+30 on 3 and 2 DF,  p-value: &lt; 2.2e-16</code></pre>
+</div>
+</div>
+</section>
+<section id="random-effects-estimator-re" class="level2" data-number="0.8">
+<h2 data-number="0.8" class="anchored" data-anchor-id="random-effects-estimator-re"><span class="header-section-number">0.8</span> Random effects estimator (RE)</h2>
+<ul>
+<li><p>What to do when <span class="math inline">\(x_{it}\)</span> is constant such as education or race dummies?</p>
+<p><span class="math inline">\(\Rightarrow\)</span> If <span class="math inline">\(x_{it} = \bar x\)</span> for each individual <span class="math inline">\(i\)</span> and time <span class="math inline">\(t\)</span>, we cannot estimate its coefficient using any of estimators we know: POLS, FD, FE. Actually, “no perfect collinearity” assumption (one of Gauss-Markov assumptions) rules out this.</p>
+<p><span class="math inline">\(\Rightarrow\)</span> If <span class="math inline">\(x_{it} = x_i\)</span> for each time <span class="math inline">\(t\)</span> this means that <span class="math inline">\(x\)</span> differs across people but does not change over time for the same individual. Ex. gender or years of schooling for people who have completed their schooling. We will be limited in what we can learn in that case. In such cases we can not separate the effect of <span class="math inline">\(a_i\)</span> on <span class="math inline">\(y_{it}\)</span> from the effect of time-constant factors (<span class="math inline">\(x_i\)</span>) and as a result we can not rely on FE or FD estimation.</p></li>
+<li><p>Any solution?</p>
+<p><span class="math inline">\(\Rightarrow\)</span> No perfect solution: an improved version of pooled OLS: random effects estimator</p></li>
+<li><p>We already know that when <span class="math inline">\(\text{Cov}(x_{it},a_{i}) = 0\)</span>, we can use pooled OLS estimator. But, because of the presence of <span class="math inline">\(a_i\)</span> in the composite error term <span class="math inline">\(v_{it}=a_{i}+u_{it}\)</span>, we need to deal with serial correlation in the error term.</p></li>
+<li><p>To deal with the serial correlation described above, one solution is using generalized least squares (GLS). This is known as “random effects” (RE) estimation.</p></li>
+<li><p>Even if RE allows time constant covariates, it is crucial to keep in mind that RE rely on not only strict exogeneity with respect to <span class="math inline">\(u_{it}\)</span>: <span class="math inline">\(\text{Cov}(\mathbf{X}_{is},u_{it})=0\)</span> for <span class="math inline">\(s\neq t\)</span> but also exogeneity of fixed effects <span class="math inline">\(a_i\)</span>, <span class="math inline">\(\text{Cov}(\mathbf{X}_{it},a_i)=0\)</span>. This is likely to be wrong !</p></li>
+<li><p>For policy analysis, RE is typically less convincing than FD or FE: we want to allow <span class="math inline">\(\mathbf{X}_{it}\)</span> to be correlated with the time-constant factors in <span class="math inline">\(a_{i}\)</span>.</p></li>
+<li><p>However, with good time-constant controls, RE may be convincing. This is because more is taken out of <span class="math inline">\(a_{i}\)</span> as we add time-constant variables.</p></li>
+<li><p>The serial correlation in $ {v_{it}}$ (<span class="math inline">\(\rho\)</span>) is also known as <strong>intraclass correlation</strong>. It is the proportion of total variance in dependent variable that is due to <span class="math inline">\(a_i\)</span>s. <span class="math display">\[
+\begin{aligned}
+Corr(v_{it},v_{is})=\frac{\sigma_{a}^{2}}{\sigma_{a}^{2}+\sigma_{u}^{2}}
+\equiv \rho
+\end{aligned}
+\]</span></p></li>
+<li><p>A useful characterization of RE is in terms of a “partially-time-demeaned” equation. It can be shown that for a given <span class="math inline">\(\theta(T,\rho)\)</span>, that is between zero and one and increases with both <span class="math inline">\(\rho\)</span> and <span class="math inline">\(T\)</span>, Then RE estimate is obtained by regressing <span class="math display">\[
+\begin{aligned}
+y_{it}-\hat{\theta}\bar{y}_{i}\text{  on  }\mathbf{X}_{it}-\hat{\theta}\bar{\mathbf{X}}_{i}
+\end{aligned}
+\]</span> <span class="math inline">\(y_{it}-\hat{\theta}\bar{y}_{i}\)</span> and <span class="math inline">\(\mathbf{X}_{it}-\hat{\theta}\bar{\mathbf{X}}_{i}\)</span> are “partially-time-demeaned” variables.</p></li>
+<li><p>We have the following <span class="math display">\[
+\begin{aligned}
+\hat{\theta} &amp;\rightarrow 0\Rightarrow \hat{\beta}_{RE}\approx \hat{\beta}_{POLS} \\
+\hat{\theta} &amp;\rightarrow 1\Rightarrow \hat{\beta}_{RE}\approx \hat{\beta}_{FE}
+\end{aligned}
+\]</span> When <span class="math inline">\(\theta\)</span> approaches 1, and RE converges to FE !</p></li>
+<li><p>Actually, <span class="math inline">\(\hat \theta\)</span> is a measure for how much of the unobserved effect <span class="math inline">\(a_i\)</span> we are extracting from the error term, during the estimation. If <span class="math inline">\(\theta\)</span> goes to zero we are leaving a large part in the error term and as a result the bias of the RE estimator will be larger.</p></li>
+<li><p>While POLS leaves <span class="math inline">\(a_i\)</span> entirely in the error term; FE (or FD) remove it completely and RE leaves it partially in the error term.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># reg_po = feols(lwage ~ educ + exper + black + union + married + i(year),</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="co">#                 data=wagepan,</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="co">#                 panel.id = c("nr","year"), vcov="iid")</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>reg_po <span class="ot">=</span> <span class="fu">feols</span>(lwage <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> black <span class="sc">+</span> union <span class="sc">+</span> married <span class="sc">|</span> year,</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>                <span class="at">data=</span>wagepan,</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>                <span class="at">panel.id =</span> <span class="fu">c</span>(<span class="st">"nr"</span>,<span class="st">"year"</span>), <span class="at">vcov=</span><span class="st">"iid"</span>)</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg_po)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>OLS estimation, Dep. Var.: lwage
+Observations: 4,360
+Fixed-effects: year: 8
+Standard-errors: IID 
+         Estimate Std. Error  t value   Pr(&gt;|t|)    
+educ     0.092319   0.005147 17.93710  &lt; 2.2e-16 ***
+exper    0.030381   0.005489  5.53486 3.2982e-08 ***
+black   -0.139989   0.023241 -6.02328 1.8504e-09 ***
+union    0.186871   0.017100 10.92780  &lt; 2.2e-16 ***
+married  0.110854   0.015672  7.07326 1.7557e-12 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+RMSE: 0.480008     Adj. R2: 0.185341
+                 Within R2: 0.121537</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># reg_p = plm(lwage ~ educ+exper+married+black+union+f_year, data=pdat, model="pooling")</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="co"># summary(reg_p)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li><p>With POLS everything is statistically significant. Returns to union wage premium is about 18.7%. Marriage premium is about 11%. Is this causal, or is there a matching story?</p></li>
+<li><p>When <span class="math inline">\(a_i\)</span> is in the error term (case of POLS) the marriage and union premiums are relatively higher. If married or unionized workers are also more able, then, our results will be biased.</p></li>
+<li><p>When we eliminate <span class="math inline">\(a_i\)</span> from the error term (FD or FE), then they go down significantly which suggests that POLS estimates are biased. Otherwise, the estimate for marriage and union premiums would not change significantly.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>reg_fe <span class="ot">=</span> <span class="fu">feols</span>(lwage <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> black <span class="sc">+</span> union <span class="sc">+</span> married <span class="sc">|</span> nr <span class="sc">+</span> year,</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">data=</span>wagepan, <span class="at">panel.id =</span> <span class="fu">c</span>(<span class="st">"nr"</span>,<span class="st">"year"</span>),</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>               <span class="at">vcov=</span><span class="st">"iid"</span>)</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg_fe)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>OLS estimation, Dep. Var.: lwage
+Observations: 4,360
+Fixed-effects: nr: 545,  year: 8
+Standard-errors: IID 
+        Estimate Std. Error t value   Pr(&gt;|t|)    
+union   0.083370   0.019439 4.28872 1.8417e-05 ***
+married 0.058337   0.018369 3.17588 1.5058e-03 ** 
+... 3 variables were removed because of collinearity (educ, exper and
+black)
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+RMSE: 0.330217     Adj. R2: 0.559649
+                 Within R2: 0.007635</code></pre>
+</div>
+</div>
+<ul>
+<li>RE estimates of union membership and marriage premiums are much smaller compared to POLS.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>reg_re <span class="ot">=</span> <span class="fu">plm</span>(lwage <span class="sc">~</span> educ <span class="sc">+</span> exper <span class="sc">+</span> black <span class="sc">+</span> union <span class="sc">+</span> married <span class="sc">+</span> f_year,</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">data=</span>pdat,</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">model=</span><span class="st">"random"</span>)</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg_re)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Oneway (individual) effect Random Effect Model 
+   (Swamy-Arora's transformation)
+
+Call:
+plm(formula = lwage ~ educ + exper + black + union + married + 
+    f_year, data = pdat, model = "random")
+
+Balanced Panel: n = 545, T = 8, N = 4360
+
+Effects:
+                 var std.dev share
+idiosyncratic 0.1249  0.3534 0.543
+individual    0.1053  0.3245 0.457
+theta: 0.6406
+
+Residuals:
+   Min. 1st Qu.  Median 3rd Qu.    Max. 
+-4.5657 -0.1441  0.0268  0.1916  1.5422 
+
+Coefficients:
+             Estimate Std. Error z-value  Pr(&gt;|z|)    
+(Intercept)  0.160818   0.146949  1.0944  0.273790    
+educ         0.094044   0.010504  8.9529 &lt; 2.2e-16 ***
+exper        0.033337   0.011141  2.9922  0.002770 ** 
+black       -0.137571   0.047021 -2.9257  0.003437 ** 
+union        0.110809   0.017927  6.1810 6.372e-10 ***
+married      0.073324   0.016802  4.3640 1.277e-05 ***
+f_year1981   0.078722   0.024163  3.2579  0.001122 ** 
+f_year1982   0.098260   0.030886  3.1813  0.001466 ** 
+f_year1983   0.107147   0.039648  2.7024  0.006883 ** 
+f_year1984   0.140330   0.049341  2.8441  0.004454 ** 
+f_year1985   0.156198   0.059534  2.6237  0.008699 ** 
+f_year1986   0.182036   0.070003  2.6004  0.009311 ** 
+f_year1987   0.206942   0.080619  2.5669  0.010261 *  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Total Sum of Squares:    657.87
+Residual Sum of Squares: 544.87
+R-Squared:      0.17177
+Adj. R-Squared: 0.16949
+Chisq: 901.556 on 12 DF, p-value: &lt; 2.22e-16</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co"># library("lme4") # for random effects estimator</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="co"># reg_re = lmer(lwage ~ educ + exper + black + union + married + f_year + (1|nr),</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="co">#             data = pdat)</span></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a><span class="co"># summary(reg_re)$coef</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li><p>The partial-time-demeaning parameter, <span class="math inline">\(\hat \theta\)</span> = 0.64, so not close to zero and pretty far from one. But, we expect them to be closer to the FE estimates than to the POLS estimates.</p></li>
+<li><p>The remaining positive returns to marriage or union can be interpreted in two ways and unfortunately we cannot distinguish between these alternative hypotheses.</p>
+<p><span class="math inline">\(\Rightarrow\)</span> marriage or union really makes men (reminder: we have only data on men) more productive</p>
+<p><span class="math inline">\(\Rightarrow\)</span> firms judge married and unionized men as more stable or reliable and pay them higher wages.</p></li>
+</ul>
+</section>
+<section id="lab" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Lab</h1>
+<p>The exercises for this lecture are in <code>lab_r/lab_panel.qmd</code>.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

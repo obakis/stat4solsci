@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Ozan Bakış">
+
+<title>Regression analysis (R) – RI203</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-6f893ef82d37a47c9571b0fdc519196a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">RI203</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Ana sayfa</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures_r/intro.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures_r/ols.html">Regression analysis (R)</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Ders notları</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to R Programming</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/data_loading.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Dynamic Documents and Data Loading (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/dplyr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data transformation with dplyr and tidyr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/descriptives.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Descriptive statistics with R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/graphs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Graphics (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/ols.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Regression analysis (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/inference_short.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Statistical inference (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/dummy_inter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Regression analysis with dummy variables and interaction terms (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/pooled.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DiD with pooled cross-sections (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures_r/panel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Panel data methods (R)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a>
+  <ul class="collapse">
+  <li><a href="#purpose-and-scope-of-econometrics" id="toc-purpose-and-scope-of-econometrics" class="nav-link" data-scroll-target="#purpose-and-scope-of-econometrics"><span class="header-section-number">1.1</span> Purpose and scope of econometrics</a></li>
+  <li><a href="#construction-of-an-econometric-model" id="toc-construction-of-an-econometric-model" class="nav-link" data-scroll-target="#construction-of-an-econometric-model"><span class="header-section-number">1.2</span> Construction of an econometric model</a></li>
+  <li><a href="#cross-sectional-data" id="toc-cross-sectional-data" class="nav-link" data-scroll-target="#cross-sectional-data"><span class="header-section-number">1.3</span> Cross-sectional data</a></li>
+  <li><a href="#time-series-data" id="toc-time-series-data" class="nav-link" data-scroll-target="#time-series-data"><span class="header-section-number">1.4</span> Time series data</a></li>
+  <li><a href="#pooled-cross-sections" id="toc-pooled-cross-sections" class="nav-link" data-scroll-target="#pooled-cross-sections"><span class="header-section-number">1.5</span> Pooled cross sections</a></li>
+  <li><a href="#panel-data" id="toc-panel-data" class="nav-link" data-scroll-target="#panel-data"><span class="header-section-number">1.6</span> Panel data</a></li>
+  </ul></li>
+  <li><a href="#causality-in-econometric-analysis" id="toc-causality-in-econometric-analysis" class="nav-link" data-scroll-target="#causality-in-econometric-analysis"><span class="header-section-number">2</span> Causality in econometric analysis</a>
+  <ul class="collapse">
+  <li><a href="#causality-and-ceteris-paribus" id="toc-causality-and-ceteris-paribus" class="nav-link" data-scroll-target="#causality-and-ceteris-paribus"><span class="header-section-number">2.1</span> Causality and Ceteris Paribus</a></li>
+  <li><a href="#randomization-effects-of-fertilizer-on-crop-yield" id="toc-randomization-effects-of-fertilizer-on-crop-yield" class="nav-link" data-scroll-target="#randomization-effects-of-fertilizer-on-crop-yield"><span class="header-section-number">2.2</span> Randomization: effects of fertilizer on crop yield</a></li>
+  <li><a href="#non-randomization-measuring-returns-to-education" id="toc-non-randomization-measuring-returns-to-education" class="nav-link" data-scroll-target="#non-randomization-measuring-returns-to-education"><span class="header-section-number">2.3</span> Non-randomization: measuring returns to education</a></li>
+  <li><a href="#ceteris-paribus-and-randomization" id="toc-ceteris-paribus-and-randomization" class="nav-link" data-scroll-target="#ceteris-paribus-and-randomization"><span class="header-section-number">2.4</span> Ceteris paribus and randomization</a></li>
+  <li><a href="#interpretation-of-ols-estimates" id="toc-interpretation-of-ols-estimates" class="nav-link" data-scroll-target="#interpretation-of-ols-estimates"><span class="header-section-number">2.5</span> Interpretation of OLS estimates</a></li>
+  </ul></li>
+  <li><a href="#functional-form" id="toc-functional-form" class="nav-link" data-scroll-target="#functional-form"><span class="header-section-number">3</span> Functional form</a>
+  <ul class="collapse">
+  <li><a href="#choice-of-functional-forms" id="toc-choice-of-functional-forms" class="nav-link" data-scroll-target="#choice-of-functional-forms"><span class="header-section-number">3.1</span> Choice of functional forms</a></li>
+  </ul></li>
+  <li><a href="#motivation-for-multiple-regression-analysis" id="toc-motivation-for-multiple-regression-analysis" class="nav-link" data-scroll-target="#motivation-for-multiple-regression-analysis"><span class="header-section-number">4</span> Motivation for multiple regression analysis</a>
+  <ul class="collapse">
+  <li><a href="#motivation-for-mra-first-example" id="toc-motivation-for-mra-first-example" class="nav-link" data-scroll-target="#motivation-for-mra-first-example"><span class="header-section-number">4.1</span> Motivation for MRA: first example</a></li>
+  <li><a href="#motivation-for-mra-second-example" id="toc-motivation-for-mra-second-example" class="nav-link" data-scroll-target="#motivation-for-mra-second-example"><span class="header-section-number">4.2</span> Motivation for MRA: second example</a></li>
+  <li><a href="#motivation-for-mra-third-example" id="toc-motivation-for-mra-third-example" class="nav-link" data-scroll-target="#motivation-for-mra-third-example"><span class="header-section-number">4.3</span> Motivation for MRA: third example</a></li>
+  <li><a href="#interpreting-ols-estimates" id="toc-interpreting-ols-estimates" class="nav-link" data-scroll-target="#interpreting-ols-estimates"><span class="header-section-number">4.4</span> Interpreting OLS estimates</a></li>
+  </ul></li>
+  <li><a href="#models-with-quadratics" id="toc-models-with-quadratics" class="nav-link" data-scroll-target="#models-with-quadratics"><span class="header-section-number">5</span> Models with quadratics</a>
+  <ul class="collapse">
+  <li><a href="#models-with-quadratics-1" id="toc-models-with-quadratics-1" class="nav-link" data-scroll-target="#models-with-quadratics-1"><span class="header-section-number">5.1</span> Models with quadratics</a></li>
+  </ul></li>
+  <li><a href="#application-and-interpretations" id="toc-application-and-interpretations" class="nav-link" data-scroll-target="#application-and-interpretations"><span class="header-section-number">6</span> Application and interpretations</a>
+  <ul class="collapse">
+  <li><a href="#application" id="toc-application" class="nav-link" data-scroll-target="#application"><span class="header-section-number">6.1</span> Application</a></li>
+  <li><a href="#partialling-out-interpretation-of-mra" id="toc-partialling-out-interpretation-of-mra" class="nav-link" data-scroll-target="#partialling-out-interpretation-of-mra"><span class="header-section-number">6.2</span> “Partialling out” interpretation of MRA</a></li>
+  </ul></li>
+  <li><a href="#omitted-variable-bias" id="toc-omitted-variable-bias" class="nav-link" data-scroll-target="#omitted-variable-bias"><span class="header-section-number">7</span> Omitted variable bias</a>
+  <ul class="collapse">
+  <li><a href="#omitted-variable-bias-1" id="toc-omitted-variable-bias-1" class="nav-link" data-scroll-target="#omitted-variable-bias-1"><span class="header-section-number">7.1</span> Omitted variable bias</a></li>
+  </ul></li>
+  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab"><span class="header-section-number">8</span> Lab</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures_r/intro.html">Ders notları</a></li><li class="breadcrumb-item"><a href="../lectures_r/ols.html">Regression analysis (R)</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Regression analysis (R)</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Ozan Bakış </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(wooldridge)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The slides with the same content are in <code>slides/R_ols.pdf</code>.</p>
+<section id="introduction" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Introduction</h1>
+<section id="purpose-and-scope-of-econometrics" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="purpose-and-scope-of-econometrics"><span class="header-section-number">1.1</span> Purpose and scope of econometrics</h2>
+<ul>
+<li><p>Econometrics is the science (and art) of using economic theory and statistical/mathematical tools to analyze socioeconomic issues usually using <strong>nonexperimental (observational) data</strong>.</p></li>
+<li><p>In a narrow sense econometrics is applied statistics (data oriented: applying statistical tools).</p></li>
+<li><p>You also have mathematical statistics (math oriented: developing statistical tools).</p></li>
+</ul>
+</section>
+<section id="construction-of-an-econometric-model" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="construction-of-an-econometric-model"><span class="header-section-number">1.2</span> Construction of an econometric model</h2>
+<p><strong>Using intuition:</strong> the effects of job training on worker productivity</p>
+<ul>
+<li>Job training is likely to provide new skills which increase worker productivity along with other factors such as education and experience.</li>
+<li>Since productivity is not directly observed, we use wage as the observable proxy. We know that wage depends on years of formal education (<span class="math inline">\(educ\)</span>), years of workforce experience (<span class="math inline">\(exper\)</span>), and time spent in job training (<span class="math inline">\(train\)</span>). We can use these key variables to estimate the effect of job training on wages.</li>
+<li>In reality, there are also data problems related to hard-to-measure and hard-to-observe variables. For instance: How to measure experience in practice? Part-time vs.&nbsp;full-time, job switchers, etc. Similarly, how to deal with unobserved factors such as ability and family background?</li>
+<li>A typical econometric model has the following specification: <span class="math display">\[
+wage = \beta_0+\beta_1 educ + \beta_2 exper + \beta_3 train + u
+\]</span></li>
+<li>The error term (<span class="math inline">\(u\)</span>) contains factors such as “ability”, quality of education, family background, etc.</li>
+<li>If we want to test whether job training has an effect on hourly wage, the <strong>parameter of interest</strong> is <span class="math inline">\(\beta_3\)</span>, and we want to know whether <span class="math inline">\(\beta_3 =0\)</span> or not. This kind of work is called hypothesis testing.</li>
+</ul>
+<p><strong>Using economic models:</strong> economic model of crime (due to Gary Becker)</p>
+<ul>
+<li>Certain crimes have economic rewards as well as costs: opportunity cost and risk of being caught.</li>
+<li>A utility maximization framework can be used to describe/analyze this trade-off. For this, we use the following model <span class="math display">\[
+y = \beta_0+\beta_1x_1+\beta_2x_2+\beta_3x_3+\beta_4x_4+\beta_5x_5+\beta_6x_6 + u
+\]</span> where
+<ul>
+<li><span class="math inline">\(y\)</span>: hours spent in criminal activities</li>
+<li><span class="math inline">\(x_1\)</span>: “wage” for an hour spent in criminal activity,</li>
+<li><span class="math inline">\(x_2\)</span>: hourly wage in legal employment,</li>
+<li><span class="math inline">\(x_3\)</span>: income other than from crime or employment,</li>
+<li><span class="math inline">\(x_4\)</span>: probability of getting caught and being convicted,</li>
+<li><span class="math inline">\(x_5\)</span>: expected sentence if convicted, and</li>
+<li><span class="math inline">\(x_6\)</span>: age.</li>
+</ul></li>
+<li>There may be other factors affecting the “crime decision”, but the list above should represent the relevant factors in a formal economic analysis.</li>
+</ul>
+</section>
+<section id="cross-sectional-data" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="cross-sectional-data"><span class="header-section-number">1.3</span> Cross-sectional data</h2>
+<ul>
+<li><p>A cross-sectional data set consists of a sample of individuals, households, firms, cities, states, countries, or a variety of other units, <strong>taken at a given point in time</strong>. <span class="math inline">\(\Rightarrow x_i\)</span></p></li>
+<li><p>Importance of <strong>random sampling</strong> for cross-sectional data. <span class="math inline">\(\Rightarrow\)</span> Representativeness</p>
+<p>In theory, almost all surveys are conducted by random sampling. But, in reality random sampling assumption is not appropriate in some surveys for certain issues.</p></li>
+<li><p><strong>Ex.</strong> wealthier families are less likely to disclose their wealth, especially their capital income in Turkey. <span class="math inline">\(\Rightarrow\)</span> sample selection problem.</p></li>
+<li><p>Such a survey would not be representative of Turkish society if we want to analyze wealth distribution in Turkey.</p></li>
+</ul>
+<p><img src="../graphs/tab1_1.png" class="img-fluid" style="width:60.0%"></p>
+<p><img src="../graphs/tab1_2.png" class="img-fluid" style="width:60.0%"></p>
+</section>
+<section id="time-series-data" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="time-series-data"><span class="header-section-number">1.4</span> Time series data</h2>
+<ul>
+<li>A time series data set consists of observations of the same unit on a variable or several variables over time. Ex. stock prices, money supply, unemployment, GDP, automobile sales, etc. <span class="math inline">\(\Rightarrow x_t\)</span></li>
+<li>more difficult to analyze because observations are not independent across time. Most economic times series are strongly related.</li>
+<li>The <strong>data frequency</strong> is not unique for time series. Daily, weekly, monthly, quarterly, yearly are among the most common frequencies.</li>
+<li>Except yearly time series, almost all series display a <strong>seasonal pattern</strong>. If you plot daily electricity consumption of a city, you will immediately distinguish Sunday and Saturday among other days.</li>
+</ul>
+<p><img src="../graphs/tab1_3.png" class="img-fluid" style="width:60.0%"></p>
+</section>
+<section id="pooled-cross-sections" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="pooled-cross-sections"><span class="header-section-number">1.5</span> Pooled cross sections</h2>
+<ul>
+<li><p>When two cross-sectional surveys are combined we get a pooled cross section. In year <span class="math inline">\(t_1\)</span> a random sample of households (or firms or individuals) is surveyed, then, in year <span class="math inline">\(t_2\)</span> a <strong>new</strong> random sample is taken using the <strong>same</strong> survey questions. <span class="math inline">\(\Rightarrow x_i\)</span></p></li>
+<li><p>Attractive for analyzing the effectiveness of government policies. Typically <span class="math inline">\(t_1\)</span> would be before intervention and <span class="math inline">\(t_2\)</span> after intervention.</p></li>
+<li><p>Ex. The net minimum wage increased from 1000 TL (approx. 350 USD) to 1300 TL (approx. 450 USD) in January 2016. We can use the household labor surveys of 2014 and 2016 to study the effect of this minimum wage hike on unemployment.</p></li>
+</ul>
+<p><img src="../graphs/tab1_4.png" class="img-fluid" style="width:60.0%"></p>
+</section>
+<section id="panel-data" class="level2" data-number="1.6">
+<h2 data-number="1.6" class="anchored" data-anchor-id="panel-data"><span class="header-section-number">1.6</span> Panel data</h2>
+<ul>
+<li><p>A panel data (or longitudinal data) set consists of a time series <strong>for each</strong> unit in the data set. Ex. We have wage, education, experience information for a set of individuals over many (at least 2) years. Some popular panel data sets have information on individuals, households, firms, regions, and countries. <span class="math inline">\(\Rightarrow x_{it}\)</span></p></li>
+<li><p>Since we are observing <strong>the same unit</strong> over time, panel data sets enable researchers to construct and test more complicated models than cross-sectional or time series data sets would allow. But of course, panel data sets are harder and more costly to collect.</p></li>
+<li><p>Survey of Income and Living Conditions is a rotating panel data set in Turkey.</p></li>
+</ul>
+<p><img src="../graphs/tab1_5.png" class="img-fluid" style="width:60.0%"></p>
+</section>
+</section>
+<section id="causality-in-econometric-analysis" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Causality in econometric analysis</h1>
+<section id="causality-and-ceteris-paribus" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="causality-and-ceteris-paribus"><span class="header-section-number">2.1</span> Causality and Ceteris Paribus</h2>
+<ul>
+<li><p>Correlation does not imply causation</p>
+<ul>
+<li>There is a positive correlation between ice cream consumption and housebreaking (burglary). So more ice cream consumption gives more incentives to break into houses!</li>
+<li>There is a positive correlation between the amount of water a person drinks and the likelihood of obesity. So water is a factor of obesity!</li>
+</ul></li>
+<li><p>The statistical tools, alone, are not good at identifying underlying causes, one needs some other form of judgment.</p></li>
+<li><p>In testing economic theory, and for evaluating public policy, one wants to know whether a variable (say, education) has a <strong>causal effect</strong> on another variable (say, wage).</p></li>
+<li><p>The notion of <strong>ceteris paribus</strong>, which means “other things equal” plays an important role in causal analysis.</p></li>
+<li><p><strong>Ex.</strong> the effect of changing the price of a good on its quantity demanded. If other factors are not held fixed we cannot know the causal effect of a price change on quantity demanded.</p></li>
+<li><p>Unfortunately, “holding other factors fixed” is not easy in practice. <strong>The key question is: Have enough other factors been held fixed to discuss causality?</strong></p></li>
+<li><p>The Simple Linear Regression Model (SRM) is defined as <span class="math display">\[
+y=\beta_0+\beta_1 x+u
+\]</span></p>
+<ul>
+<li><span class="math inline">\(y\)</span>: dependent variable or explained variable or response variable or regressand</li>
+<li><span class="math inline">\(x\)</span>: independent variable or explanatory variable or control variable or regressor or covariate</li>
+<li><span class="math inline">\(u\)</span>: error term or disturbance that represents all factors other than <span class="math inline">\(x\)</span> that affect <span class="math inline">\(y\)</span>.</li>
+<li><span class="math inline">\(\beta_1\)</span>: slope parameter, <span class="math inline">\(\beta_0\)</span>: constant term or intercept</li>
+</ul></li>
+<li><p><strong>Ex.</strong> <span class="math inline">\(wage=\beta_0+\beta_1 educ+u\)</span> where <span class="math inline">\(u\)</span> represents experience, ability, family background, quality of education etc.</p></li>
+<li><p>Let us take first differences of the SRM: <span class="math display">\[
+\Delta wage=\beta_1\Delta educ +  \Delta u
+\]</span></p></li>
+<li><p>When we compare any two individuals, the difference in <span class="math inline">\(wage\)</span> may come either from differences in <span class="math inline">\(educ\)</span> or from differences in other factors (<span class="math inline">\(u\)</span>).</p></li>
+<li><p>To attribute the wage difference exclusively to education, the two individuals must have the same other characteristics—we need to “hold other factors fixed”. Since <span class="math inline">\(u\)</span> represents all factors other than <span class="math inline">\(educ\)</span>, this translates as <span class="math inline">\(\Delta u=0\)</span>. Thus <span class="math inline">\(\Delta wage=\beta_1\Delta educ\)</span> only if <span class="math inline">\(\Delta u=0\)</span>, which gives <span class="math inline">\(\beta_1=\Delta wage/\Delta educ\)</span>: ceteris paribus is what allows us to recover <span class="math inline">\(\beta_1\)</span> directly from the comparison.</p></li>
+<li><p><strong>A useful intuition: one equation, two unknowns.</strong> Compare two individuals with <span class="math inline">\(\Delta educ=1\)</span>. Then <span class="math display">\[
+\Delta wage=\beta_1+\Delta u .
+\]</span> The data give <span class="math inline">\(\Delta wage\)</span>. The unknowns are <span class="math inline">\(\beta_1\)</span> and <span class="math inline">\(\Delta u\)</span>: one equation with two unknowns cannot be solved. Setting <span class="math inline">\(\Delta u=0\)</span> is the <em>technical device</em> that pins down <span class="math inline">\(\beta_1\)</span>, and it has a specific meaning: <strong>ceteris paribus</strong>—the two individuals are identical in every other respect.</p></li>
+<li><p>This is how we <em>define</em> <span class="math inline">\(\beta_1\)</span>: first we obtain it under the ceteris paribus comparison, and <em>then</em> we judge whether that comparison is plausible. If it is, we can trust the estimate of <span class="math inline">\(\beta_1\)</span>; if not—for instance, because experience is in <span class="math inline">\(u\)</span> and is correlated with <span class="math inline">\(educ\)</span>—we cannot.</p></li>
+<li><p>Formally, the ceteris paribus idea is captured by the zero conditional mean assumption <span class="math display">\[
+E[u\mid educ]=0 ,
+\]</span> i.e.&nbsp;the average of <span class="math inline">\(u\)</span> is zero and does not depend on <span class="math inline">\(educ\)</span>, so the ceteris paribus comparison is valid on average.</p></li>
+<li><p>In practice, this would require individuals with different levels of education to have the same levels of ability, experience, family background etc.</p></li>
+<li><p>Unfortunately, that cannot be true in this SRM. We will see in next weeks that accounting for experience is easy, while we will have a hard time to control for ability and family background.</p></li>
+<li><p>Thus, the major issue is whether the <strong>ceteris paribus</strong> principle is respected. How can we be sure that <span class="math inline">\(\Delta u=0\)</span> when <span class="math inline">\(educ\)</span> changes, while <span class="math inline">\(u\)</span> is not directly observed? <span class="math inline">\(\Rightarrow\)</span> randomization (if possible!)</p></li>
+</ul>
+</section>
+<section id="randomization-effects-of-fertilizer-on-crop-yield" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="randomization-effects-of-fertilizer-on-crop-yield"><span class="header-section-number">2.2</span> Randomization: effects of fertilizer on crop yield</h2>
+<ul>
+<li>Since yield is affected by fertilizer as well as other factors such as rainfall, quality of land, etc, we need a ceteris paribus approach.</li>
+<li>One possible way: conduct an experiment. Choose many one decare (1000 m2) plots of land and apply different levels of fertilizer to each plot <strong>randomly</strong>. If there is a positive correlation between fertilizer and yield amount we can say that there is a causal effect of fertilizer on crop yield.</li>
+<li>The key is that the researcher controls the treatment: fertilizer is applied by the experimenter, so its assignment can be randomized.</li>
+<li>Remark: we did not hold other factors such as land quality fixed. And this is not required if fertilizer amounts are distributed <strong>randomly</strong> over plots of land. <strong>Randomization</strong> guarantees that different plots of land are on average the same regarding land quality and other characteristics that affect productivity.</li>
+</ul>
+</section>
+<section id="non-randomization-measuring-returns-to-education" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="non-randomization-measuring-returns-to-education"><span class="header-section-number">2.3</span> Non-randomization: measuring returns to education</h2>
+<ul>
+<li><p>If a person is chosen from the population and given another year of education, by how much will his or her wage increase?</p></li>
+<li><p>Imagine that it were possible to choose a given number of people <strong>randomly</strong> assign them a specific amount of education (5 years, 8 years, 15 years etc.). Then, by measuring their wage and how it is related to education we get the causal effect of education on wages.</p></li>
+<li><p>Again, <strong>randomly</strong> means independently of other characteristics that affect wage such as experience and ability.</p></li>
+<li><p>Since random assignment of education levels is not feasible (both costly and unethical), we use nonexperimental (observational) data.</p></li>
+<li><p>The key difference from the fertilizer example is that the researcher does not control the treatment: education is chosen by individuals, not assigned by the researcher.</p></li>
+<li><p>In observational data (surveys) people choose their education level. And, the education level is likely to be correlated with experience and innate ability among some other factors.</p></li>
+<li><p>Since education levels are not randomly distributed among individuals, a ceteris paribus approach cannot be guaranteed with observational data. We cannot guarantee individuals with higher level of education have the same level of ability.</p></li>
+<li><p>Experience is observable (easy to measure), whereas ability is not. As a result, when estimating the effect of education on wages, it is easy to hold fixed experience, but accounting for unobservable factors, such as ability, is much more difficult.</p></li>
+</ul>
+</section>
+<section id="ceteris-paribus-and-randomization" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="ceteris-paribus-and-randomization"><span class="header-section-number">2.4</span> Ceteris paribus and randomization</h2>
+<ul>
+<li><p>The ceteris paribus principle requires that <span class="math inline">\(\Delta u = 0\)</span> is the case when <span class="math inline">\(\Delta x \neq 0\)</span>. This can be formalized as <span class="math inline">\(E(u \mid x )=0\)</span>, which is known as the <strong>zero conditional mean assumption</strong>.</p></li>
+<li><p>How to interpret this hypothesis? For this, consider again the wage model <span class="math display">\[
+wage = \beta_0+\beta_1 educ + u
+\]</span> Assume that <span class="math inline">\(u\)</span> is mainly unobserved innate ability. Then the <span class="math inline">\(E(u \mid x )=0\)</span> hypothesis implies that average ability is the same for all education levels: <span class="math inline">\(E(abil \mid educ=5 )=E(abil \mid educ=15 )=E(abil)\)</span>.</p></li>
+<li><p>If ability is correlated with education level, we cannot get unbiased estimates for <span class="math inline">\(\beta_0\)</span> and <span class="math inline">\(\beta_1\)</span>. But since ability is unobserved, we can never know for sure whether ability is the same for all education levels or not.</p></li>
+<li><p>In the fertilizer example since fertilizer levels are chosen independently of other factors (especially land quality), one would expect that <span class="math inline">\(E(u \mid x )=0\)</span> will hold by construction.</p></li>
+<li><p>Taking the expected value of the SRM, we obtain <span class="math display">\[
+E(y \mid x )=\beta_0+\beta_1x+E(u\mid x)
+\]</span> which means the average of <span class="math inline">\(y\)</span> is a linear function of <span class="math inline">\(x\)</span>. Please notice that $y E(y x) $ but <span class="math inline">\(y=  E(y \mid x) + u\)</span> which implies a distribution of <span class="math inline">\(y\)</span> at each value of <span class="math inline">\(x\)</span>.</p></li>
+</ul>
+<p><img src="../graphs/fig2_1.JPG" class="img-fluid" style="width:60.0%"></p>
+</section>
+<section id="interpretation-of-ols-estimates" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="interpretation-of-ols-estimates"><span class="header-section-number">2.5</span> Interpretation of OLS estimates</h2>
+<ul>
+<li>Fitted values (or regression line) <span class="math inline">\(\hat y = \hat \beta_0+\hat \beta_1 x\)</span></li>
+<li>How to interpret <span class="math inline">\(\hat \beta_1\)</span>? By how much <span class="math inline">\(y\)</span> changes when <span class="math inline">\(x\)</span> changes by one unit holding all other factors fixed? <span class="math inline">\(\Rightarrow \Delta \hat y = \hat \beta_1 \Delta x\)</span></li>
+<li>How to interpret <span class="math inline">\(\hat \beta_0\)</span>? <span class="math inline">\(\hat \beta_0\)</span> is the predicted value of y when <span class="math inline">\(x=0\)</span>? Sometimes this is useful, sometimes not.</li>
+<li><strong>Ex.</strong> We estimate the following model <span class="math inline">\(wage = \beta_0+\beta_1 educ+u\)</span> and get <span class="math inline">\(\hat \beta_0=-0.9,\hat \beta_1=0.54\)</span> for hourly wages. The OLS regression line is given by <span class="math inline">\(\hat{wage} = -0.9+0.54 educ\)</span></li>
+<li>Linearity implies that the effect of <span class="math inline">\(educ\)</span> on <span class="math inline">\(wage\)</span> is independent of the level of <span class="math inline">\(educ\)</span>. For instance 1 year of college has the same effect as 1 year of elementary school.</li>
+</ul>
+</section>
+</section>
+<section id="functional-form" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Functional form</h1>
+<section id="choice-of-functional-forms" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="choice-of-functional-forms"><span class="header-section-number">3.1</span> Choice of functional forms</h2>
+<ul>
+<li><p>Level-level: <span class="math inline">\(wage = \beta_0+\beta_1 \,educ + u\)</span>,</p>
+<p><span class="math inline">\(\Rightarrow\Delta{wage} =\hat  \beta_1\Delta educ\)</span>: If education goes up by one year wages are expected to increase by <span class="math inline">\(\hat \beta_1\)</span>. If <span class="math inline">\(\hat \beta_1=5\)</span>, a one-year increase in education raises wages by 5 TL.</p></li>
+<li><p>Log-level: <span class="math inline">\(\log (wage) = \beta_0+\beta_1 educ + u\)</span>,</p>
+<p><span class="math inline">\(\Rightarrow\Delta{wage}/wage = \hat \beta_1\Delta educ\)</span>: If education goes up by one year wages are expected to increase by <span class="math inline">\(\hat \beta_1\)</span>, which is <span class="math inline">\(100\times \hat \beta_1\)</span> percent. If <span class="math inline">\(\hat \beta_1=0.12\)</span>, a one-year increase in education raises wages by 12 percent.</p></li>
+<li><p>Log-log: <span class="math inline">\(\log (salary) = \beta_0+\beta_1 \log(sales) + u\)</span>,</p>
+<p><span class="math inline">\(\Rightarrow\Delta{salary}/salary = \hat \beta_1\Delta sales / sales\)</span>: If sales goes up by one percent (<span class="math inline">\(1/100\)</span>), salaries are expected to increase by <span class="math inline">\(\hat \beta_1/100\)</span>, which is <span class="math inline">\(\hat \beta_1\)</span> percent. If <span class="math inline">\(\hat \beta_1=0.12\)</span>, a one percent increase in sales raises salaries by <span class="math inline">\(0.12\)</span> percent.</p></li>
+<li><p>Level-log: <span class="math inline">\(salary = \beta_0+\beta_1 \log(sales) + u\)</span>,</p>
+<p><span class="math inline">\(\Rightarrow\Delta salary = \hat \beta_1\Delta sales / sales\)</span>: If sales goes up by one percent (<span class="math inline">\(1/100\)</span>), salaries are expected to increase by <span class="math inline">\(\hat \beta_1\times (1/100)\)</span> (a change in level). If <span class="math inline">\(\hat \beta_1=2000\)</span>, a one percent increase in sales raises salaries by <span class="math inline">\(2000/100=20\)</span> TL.</p></li>
+<li><p>When <span class="math inline">\(y\)</span> and / or <span class="math inline">\(x\)</span> is (are) in logarithmic form the relationship between <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> is nonlinear.</p></li>
+<li><p>But also, we say that SRM is “linear”. So, how to solve linearity puzzle?</p></li>
+<li><p><strong>meaning of linear in regression models</strong>: linear in parameters.</p>
+<p><span class="math inline">\(\Rightarrow\)</span> <strong>Ex.</strong> of nonlinear regression: <span class="math inline">\(y = 1/(\beta_0+\beta_1 x)+u\)</span>.</p></li>
+<li><p>Nonlinear regression is not in the scope of this course.</p></li>
+</ul>
+</section>
+</section>
+<section id="motivation-for-multiple-regression-analysis" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Motivation for multiple regression analysis</h1>
+<section id="motivation-for-mra-first-example" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="motivation-for-mra-first-example"><span class="header-section-number">4.1</span> Motivation for MRA: first example</h2>
+<ul>
+<li>Say we want to know whether women earn less compared to men. One easy way is to compare mean wages. Using <code>wage1</code> data we can compute average wages in USA.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"wage1"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>wage1 <span class="ot">=</span> wage1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># average wage for men and women.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>mean_wage <span class="ot">=</span> <span class="fu">aggregate</span>(wage <span class="sc">~</span> female, <span class="at">data =</span> wage1, <span class="at">FUN =</span> mean )</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>mean_wage</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  female     wage
+1      0 7.099489
+2      1 4.587659</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>mean_wage<span class="sc">$</span>wage[<span class="dv">1</span>] <span class="sc">-</span> mean_wage<span class="sc">$</span>wage[<span class="dv">2</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2.51183</code></pre>
+</div>
+</div>
+<ul>
+<li><p>Even if there is a difference of 2.51 dollars between average hourly wage of women and men, we do not know whether this difference is statistically significant. More on this later.</p></li>
+<li><p>This is why it is better to use a simple regression for comparing mean wages across genders <span class="math display">\[
+wage = \beta_0+\delta_0 female+u
+\]</span> where <span class="math inline">\(female=0\)</span> for male workers and <span class="math inline">\(female=1\)</span> for female workers. <span class="math inline">\(\delta_0\)</span> is the difference in average hourly wage between females and males.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">=</span> <span class="fu">lm</span>(wage <span class="sc">~</span> female, <span class="at">data=</span>wage1)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>reg</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = wage ~ female, data = wage1)
+
+Coefficients:
+(Intercept)       female  
+      7.099       -2.512  </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="do">## male mean wage = beta_0  = 7.10</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="do">## female mean wage = beta_0 + delta_0 = 4.59</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(reg)[<span class="dv">1</span>] <span class="sc">+</span> <span class="fu">coef</span>(reg)[<span class="dv">2</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>(Intercept) 
+   4.587659 </code></pre>
+</div>
+</div>
+<ul>
+<li><p>While <code>aggregate</code> (tables of mean wages) focus on wage levels for each group, <code>lm</code> (regression) focus on group differences.</p></li>
+<li><p>What does <span class="math inline">\(\delta_0\)</span> signify? It represents (total) gender wage gap, for whatever reason (including education).</p></li>
+<li><p>Can we say that being female causes lower wages?</p></li>
+<li><p>For this to be causal we would need the zero conditional mean assumption: <span class="math inline">\(E(u| female)=0\)</span>, which implies <span class="math inline">\(Cov(female,u)=0\)</span>. Once we assume this, we can write <span class="math display">\[
+\delta_0  = E(wage|female=1) - E(wage|female=0)
+\]</span> so that the difference in hourly wages (<span class="math inline">\(\delta_0\)</span>) is only due to gender itself. All other characteristics are assumed to be the same for both genders.</p></li>
+<li><p>In reality, we doubt that the zero conditional mean assumption holds. There are various factors that differ between women and men. Think about average education, experience, job quality etc. All these factors are likely to affect wages.</p></li>
+<li><p>If these factors are correlated with gender, then our estimate for <span class="math inline">\(\delta_0\)</span> will be biased. In other words <span class="math inline">\(\delta_0\)</span> will represent both pure gender gap and other effects.</p></li>
+<li><p>If we can remove such factors from the error term, then there is a bigger chance that the zero conditional mean assumption holds.</p></li>
+<li><p>Multiple Regression Model (MRM) allows us to do this. For instance, to remove education from the error term we write <span class="math display">\[
+wage = \beta_0+\delta_0 female+\beta_1 educ+u
+\]</span></p></li>
+<li><p>Now, education is in the model. And the zero conditional mean assumption: <span class="math inline">\(E(u| female, educ)=0\)</span>. Assuming it holds we can write <span class="math display">\[
+\delta_0  = E(wage|female=1, educ) - E(wage|female=0, educ)
+\]</span> <span class="math inline">\(\delta_0\)</span> now represents gender gap in wage <strong>at a given education level</strong>. Alternatively, we can say <span class="math inline">\(\delta_0\)</span> now represents gender gap in wage <strong>after correction for differences in education</strong>.</p></li>
+<li><p>Even if in real life average education levels are not the same, the above regression allows us to compare men and women <strong>at a given education level</strong>. This is what <strong>controlling for</strong> means.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">=</span> <span class="fu">lm</span>(wage <span class="sc">~</span> female <span class="sc">+</span> educ, <span class="at">data=</span>wage1)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>reg</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = wage ~ female + educ, data = wage1)
+
+Coefficients:
+(Intercept)       female         educ  
+     0.6228      -2.2734       0.5065  </code></pre>
+</div>
+</div>
+<ul>
+<li>This example showed <em>that</em> adding a control variable changes the coefficient and its interpretation. It left open a deeper question: what does “holding a variable fixed” mean when that variable actually varies in the data? The next example addresses this question.</li>
+</ul>
+</section>
+<section id="motivation-for-mra-second-example" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="motivation-for-mra-second-example"><span class="header-section-number">4.2</span> Motivation for MRA: second example</h2>
+<ul>
+<li><p>Consider the following SRM <span class="math display">\[
+wage=\beta_0+\beta_1educ+u
+\]</span> One of the main concerns with the SRM is the violation of the zero conditional mean assumption, i.e. <span class="math inline">\(E(u\mid educ)\neq 0\)</span>. The reason is that there may be some factors, say <span class="math inline">\(exper\)</span>, affecting <span class="math inline">\(wage\)</span> and related with <span class="math inline">\(educ\)</span> so that <span class="math inline">\(Cov(educ,exper)\neq 0\)</span>.</p></li>
+<li><p>In the SRM <span class="math inline">\(exper\)</span> (and similar factors) are in the error term <span class="math inline">\(u\)</span>. As a result <span class="math inline">\(E(u\mid educ) \neq 0\)</span> given that <span class="math inline">\(u\)</span> contains <span class="math inline">\(exper\)</span>. This is why we cannot apply the ceteris paribus approach.</p></li>
+<li><p>The MRM that controls for experience is <span class="math display">\[
+wage=\beta_0+\beta_1educ+\beta_2exper + u
+\]</span></p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">=</span> <span class="fu">lm</span>(wage <span class="sc">~</span> educ <span class="sc">+</span> exper, <span class="at">data=</span>wage1)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>reg</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = wage ~ educ + exper, data = wage1)
+
+Coefficients:
+(Intercept)         educ        exper  
+    -3.3905       0.6443       0.0701  </code></pre>
+</div>
+</div>
+<ul>
+<li><p>Compared to the SRM, the MRM effectively takes <span class="math inline">\(exper\)</span> out of the error term and puts it explicitly in the equation. The big advantage is that we are able to measure the effect of education on wage, <strong>holding experience fixed</strong>.</p></li>
+<li><p><strong>Question 1: How do we estimate <span class="math inline">\(\beta_1\)</span> and <span class="math inline">\(\beta_2\)</span>?</strong> To answer this, consider <span class="math display">\[
+\Delta wage=\beta_1\Delta educ+\beta_2\Delta exper+\Delta v .
+\]</span> When we compare two people with <span class="math inline">\(\Delta educ=1\)</span>, we generally also have <span class="math inline">\(\Delta exper\neq 0\)</span>, and <span class="math inline">\(\Delta v\)</span> is unobserved, so a single comparison cannot isolate <span class="math inline">\(\beta_1\)</span>. We need two independent sources of variation:</p>
+<ul>
+<li>pairs with the <em>same experience</em> but different education <span class="math inline">\(\Rightarrow\)</span> learn about <span class="math inline">\(\beta_1\)</span>;</li>
+<li>pairs with the <em>same education</em> but different experience <span class="math inline">\(\Rightarrow\)</span> learn about <span class="math inline">\(\beta_2\)</span>.</li>
+</ul></li>
+<li><p>With exact matches we could compare within education–experience cells. Real data rarely have exact matches, so OLS combines all comparisons and chooses <span class="math inline">\((\beta_1,\beta_2)\)</span> that make the residuals <span class="math inline">\(\Delta v_i\)</span> as small as possible in squared distance (best-fitting plane). We do not solve for <span class="math inline">\(\Delta v\)</span>; it is whatever is left over.</p></li>
+<li><p><strong>Question 2: What does “holding experience fixed” mean, and how does it differ from ceteris paribus in the SRM?</strong> In the SRM, experience is <em>inside</em> <span class="math inline">\(u\)</span>, where we assume that there are no systematic experience differences across education groups—a strong assumption about the joint distribution of <span class="math inline">\(educ\)</span> and <span class="math inline">\(exper\)</span> in the data.</p></li>
+<li><p>In contrast, in the MRM, experience is a <em>regressor</em>. “Holding experience fixed” is used in the <em>definition</em> of <span class="math inline">\(\beta_1\)</span> as a partial effect: the counterfactual wage difference for a one-unit education difference between two people if they had the same experience. It is <strong>not</strong> an assumption that everyone in the data has the same experience.</p></li>
+<li><p>When <span class="math inline">\(\Delta educ=1\)</span>, we have <span class="math display">\[
+\Delta wage = \beta_1+\beta_2\Delta exper+\Delta v .
+\]</span> Assuming <span class="math inline">\(\Delta v=0\)</span>, we can decompose the raw wage difference into <span class="math inline">\(\beta_1\)</span> and <span class="math inline">\(\beta_2\Delta exper\)</span>. This is the model that separates the two parts. For instance, if <span class="math inline">\(\beta_2&gt;0\)</span>, a pair with <span class="math inline">\(\Delta exper=2\)</span> would show a larger <span class="math inline">\(\Delta wage\)</span> than a pair with <span class="math inline">\(\Delta exper=1\)</span> (holding <span class="math inline">\(\Delta educ=1\)</span> and <span class="math inline">\(\Delta v=0\)</span>). The parameter <span class="math inline">\(\beta_1\)</span> itself is the same regardless of which <span class="math inline">\(\Delta exper\)</span> characterizes the pair; the ceteris paribus reading corresponds to <span class="math inline">\(\Delta exper=0\)</span>, i.e.&nbsp;“holding experience fixed.”</p></li>
+<li><p><strong>The difference:</strong> the SRM requires the data to contain people with the same experience; the MRM defines the coefficient through a same-experience comparison while allowing different education groups to have different experience.</p></li>
+<li><p>The zero conditional mean assumption for the MRM: <span class="math display">\[
+E(u\mid educ,exper)=0,
+\]</span> i.e.&nbsp;the expected value of <span class="math inline">\(u\)</span> (ability, etc.) is the same (zero) for all combinations of <span class="math inline">\(educ\)</span> and <span class="math inline">\(exper\)</span>.</p></li>
+<li><p><strong>An analogy:</strong> In the MRM, “holding experience fixed” is not a restriction that <span class="math inline">\(\Delta exper=0\)</span> <strong>in the data</strong>. It is not assumed, it is not imposed. It is the point at which the derivative is evaluated—exactly as in calculus, the partial derivative of <span class="math inline">\(f(x,y)\)</span> with respect to <span class="math inline">\(x\)</span> at fixed <span class="math inline">\(y\)</span> is defined even when the sample has varying <span class="math inline">\(y\)</span>.</p></li>
+</ul>
+</section>
+<section id="motivation-for-mra-third-example" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="motivation-for-mra-third-example"><span class="header-section-number">4.3</span> Motivation for MRA: third example</h2>
+<ul>
+<li>Another advantage of the MRM is that one can capture flexible functional forms using transformations of explanatory variables as additional explanatory variables. <span class="math display">\[
+cons=\beta_0+\beta_1inc+\beta_2inc^2+ u
+\]</span></li>
+<li>Even if there is only one observed factor (income), the SRM could not handle the relationship between consumption and income.</li>
+<li><strong>Remark:</strong> ceteris paribus (marginal) effect of <span class="math inline">\(inc\)</span> on <span class="math inline">\(cons\)</span> depends on the level of <span class="math inline">\(inc\)</span> <span class="math display">\[
+\frac{\partial cons}{\partial inc} = \beta_1+2\beta_2inc
+\]</span></li>
+<li>Zero conditional mean assumption can be written as <span class="math inline">\(E(u|inc,inc^2)=0\)</span> or more simply as <span class="math inline">\(E(u|inc)=0\)</span>, given that <span class="math inline">\(inc^2\)</span> is known once <span class="math inline">\(inc\)</span> is known; conditioning on <span class="math inline">\((inc,inc^2)\)</span> is the same as conditioning on <span class="math inline">\(inc\)</span> alone.</li>
+</ul>
+</section>
+<section id="interpreting-ols-estimates" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="interpreting-ols-estimates"><span class="header-section-number">4.4</span> Interpreting OLS estimates</h2>
+<ul>
+<li>We say: Regressing (or running a regression of) <span class="math inline">\(y\)</span> on <span class="math inline">\(x_1,x_2,\dots,x_k\)</span></li>
+<li>Meaning of the <strong>intercept</strong> <span class="math inline">\(\hat \beta_0\)</span>: predicted value of <span class="math inline">\(y\)</span> when all independent variables are equal to zero.</li>
+<li>Fitted values (or regression line): <span class="math inline">\(\hat y = \hat \beta_0+\hat \beta_1 x_1+\dots+\hat \beta_k x_k\)</span></li>
+<li>Meaning of the <strong>slope estimate</strong> <span class="math inline">\(\hat \beta_j\)</span>: [Remember: <span class="math inline">\(\Delta \hat y = \hat \beta_j \Delta x_j\)</span>] The amount <span class="math inline">\(y\)</span> changes when <span class="math inline">\(x_j\)</span> changes by one unit <strong>holding all other factors fixed</strong> (both observed and unobserved). This is known also as the <strong>partial effect</strong> (ceteris paribus) of <span class="math inline">\(x_j\)</span> on <span class="math inline">\(y\)</span>.</li>
+<li>By including the explanatory variables other than <span class="math inline">\(x_j\)</span> we are <strong>controlling for them</strong> (holding them fixed). Moreover, we assume <span class="math inline">\(\Delta u=0\)</span> when <span class="math inline">\(x\)</span> changes, so that we have a ceteris paribus interpretation.</li>
+<li>Ex. Hourly wage equation: <span class="math inline">\(\log(wage)=\beta_0+\beta_1educ+\beta_2exper +\beta_3tenure + u\)</span>.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(wage) <span class="sc">~</span> educ<span class="sc">+</span>exper<span class="sc">+</span>tenure, <span class="at">data=</span>wage1)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = log(wage) ~ educ + exper + tenure, data = wage1)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-2.05802 -0.29645 -0.03265  0.28788  1.42809 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept) 0.284360   0.104190   2.729  0.00656 ** 
+educ        0.092029   0.007330  12.555  &lt; 2e-16 ***
+exper       0.004121   0.001723   2.391  0.01714 *  
+tenure      0.022067   0.003094   7.133 3.29e-12 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.4409 on 522 degrees of freedom
+Multiple R-squared:  0.316, Adjusted R-squared:  0.3121 
+F-statistic: 80.39 on 3 and 522 DF,  p-value: &lt; 2.2e-16</code></pre>
+</div>
+</div>
+<p>The fitted model is <span class="math inline">\(\widehat{\log(wage)}\)</span> = 0.28 + 0.09 <span class="math inline">\(educ\)</span> + 0.004 <span class="math inline">\(exper\)</span> + 0.02 <span class="math inline">\(tenure\)</span> - The coefficient 0.09 means that holding <span class="math inline">\(exper\)</span> and <span class="math inline">\(tenure\)</span> fixed, an extra year of education is predicted to increase <span class="math inline">\(\log(wage)\)</span> by 0.09, which implies a 9% increase in <span class="math inline">\(wage\)</span> levels. - Despite the above ceteris paribus interpretation, remember that the data is observational and not collected in a ceteris paribus fashion. For this, we would need to sample among people with the same levels of <span class="math inline">\(exper\)</span> and <span class="math inline">\(tenure\)</span> but different levels of <span class="math inline">\(educ\)</span>. - MRA mimics this situation.</p>
+<ul>
+<li><p>The total variation in <span class="math inline">\(y\)</span> (SST) is the sum of the explained variation (SSE) and the unexplained variation (SSR), where these are defined as</p>
+<ul>
+<li>total sum of squares (SST): <span class="math inline">\(\sum_{i=1}^n (y_i - \bar y)^2\)</span></li>
+<li>explained sum of squares (SSE): <span class="math inline">\(\sum_{i=1}^n (\hat y_i - \bar y)^2\)</span></li>
+<li>residual sum of squares (SSR): <span class="math inline">\(\sum_{i=1}^n (y_i - \hat y_i)^2=
+\sum_{i=1}^n \hat u_i^2\)</span></li>
+</ul>
+<p>And we have the following relationship between them <span class="math inline">\(SST = SSR + SSE\)</span></p></li>
+<li><p><strong>coefficient of determination</strong> (<span class="math inline">\(R^2\)</span>, R-squared): the ratio of the <strong>explained variation</strong> (by the model) compared to the <strong>total variation</strong> (in the data). It is a measure of the extent to which the knowledge of <span class="math inline">\(x\)</span> helps in predicting the variation of <span class="math inline">\(y\)</span>. It is defined as <span class="math display">\[
+R^2 \equiv \frac{SSE}{SST} = 1- \frac{SSR}{SST}
+\]</span></p></li>
+<li><p>Usually we will have <span class="math inline">\(0&lt;R^2&lt;1\)</span>. But, two special (extreme) cases.</p>
+<p><span class="math inline">\(\Rightarrow R^2=1\)</span>: a perfect fit, <span class="math inline">\(y_i=\hat y_i,\; \forall i\)</span>.</p>
+<p><span class="math inline">\(\Rightarrow R^2=0\)</span>: an extreme poor fit, <span class="math inline">\(\hat y_i=\bar y
+=\beta_0,\; \forall i\)</span>. No relationship between <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span>: knowing <span class="math inline">\(x\)</span> does not help in predicting <span class="math inline">\(y\)</span> at all.</p></li>
+</ul>
+</section>
+</section>
+<section id="models-with-quadratics" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Models with quadratics</h1>
+<section id="models-with-quadratics-1" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="models-with-quadratics-1"><span class="header-section-number">5.1</span> Models with quadratics</h2>
+<ul>
+<li><p>Let our estimated model be: <span class="math inline">\(\hat y =\hat \beta_0 + \hat \beta_1\,x+\hat \beta_2 \,x^2\)</span></p></li>
+<li><p>How to interpret <span class="math inline">\(\hat \beta_1\)</span>? partial effect of <span class="math inline">\(x\)</span> on <span class="math inline">\(y\)</span>? It makes no sense to hold <span class="math inline">\(x^2\)</span> when <span class="math inline">\(x\)</span> changes.</p></li>
+<li><p>Differentiation yields: <span class="math display">\[
+\Delta \hat y=(\hat \beta_1+2\hat\beta_2x)\Delta x\Rightarrow
+\frac{\Delta \hat y}{\Delta x}=\hat \beta_1+2\hat\beta_2x
+\]</span></p></li>
+<li><p>The slope of the relationship between <span class="math inline">\(y,x\)</span> depends on the value of <span class="math inline">\(x\)</span>. The relationship between <span class="math inline">\(y\)</span> and <span class="math inline">\(x\)</span> is nonlinear while the model is!</p></li>
+<li><p><span class="math inline">\(\hat \beta_1\)</span>: partial effect of <span class="math inline">\(x\)</span> on <span class="math inline">\(y\)</span> when <span class="math inline">\(x\)</span> goes from 0 to 1.</p></li>
+<li><p>Ex. <span class="math inline">\(\widehat{wage}=3.73+0.29\, exper - 0.006\, exper^2\)</span>. We say that <span class="math inline">\(exper\)</span> has a diminishing effect on <span class="math inline">\(wage\)</span>, because <span class="math display">\[
+\frac{\Delta \widehat{wage}}{\Delta exper} =0.29-0.012\, exper
+\]</span></p></li>
+<li><p><strong>Turning point</strong>: <span class="math display">\[
+\frac{\Delta \widehat{wage}}{\Delta exper}=\hat \beta_1+2\hat\beta_2exper=0
+\Rightarrow exper^*=\left|\frac{\hat \beta_1}{2\hat \beta_2}\right|=\frac{0.29}{0.012}\approx 24.4
+\]</span></p></li>
+</ul>
+<p><img src="../graphs/fig6_1.png" class="img-fluid" style="width:60.0%"></p>
+</section>
+</section>
+<section id="application-and-interpretations" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Application and interpretations</h1>
+<section id="application" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="application"><span class="header-section-number">6.1</span> Application</h2>
+<p>Explain <span class="math inline">\(colGPA\)</span> (college grade point average) by <span class="math inline">\(hsGPA\)</span> (high school grade point average, like orta öğretim başarı puanı in Turkey) and <span class="math inline">\(ACT\)</span> (achievement test score, like ÖSS in Turkey). This is a sample of 141 students from a large university in USA. <span class="math display">\[
+colGPA = \beta_0 + \beta_1\, hsGPA + \beta_2\, ACT+u
+\]</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"gpa1"</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>gpa1 <span class="ot">=</span> gpa1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>reg <span class="ot">&lt;-</span> <span class="fu">lm</span>(colGPA <span class="sc">~</span> hsGPA<span class="sc">+</span>ACT, <span class="at">data=</span>gpa1)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>               Estimate Std. Error   t value     Pr(&gt;|t|)
+(Intercept) 1.286327767 0.34082212 3.7741910 2.375872e-04
+hsGPA       0.453455885 0.09581292 4.7327219 5.421580e-06
+ACT         0.009426012 0.01077719 0.8746263 3.832969e-01</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg)<span class="sc">$</span>r.squared</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.1764216</code></pre>
+</div>
+</div>
+<p>The fitted model is <span class="math inline">\(\widehat{colGPA}\)</span> = 1.29 + 0.45 <span class="math inline">\(hsGPA\)</span> + 0.009 <span class="math inline">\(ACT\)</span>, <span class="math inline">\(R^2\)</span> = 0.176</p>
+<ul>
+<li>the intercept 1.29 is the predicted college GPA if hsGPA and ACT are both set as zero. Not meaningful since there is no one with these scores.</li>
+<li>Holding ACT fixed, an additional point on hsGPA is associated with 0.45 of a point on the college GPA, or almost half a point. <strong>This says nothing about any two actual people, but it is our best prediction.</strong></li>
+<li>Holding hsGPA fixed, an additional point on ACT is associated with 0.009 <span class="math inline">\(\approx 1/100\)</span> of a point on the college GPA. This is a small effect, and it suggests that, once high school GPA is accounted for, the ACT score is not a strong predictor of college GPA.</li>
+<li><span class="math inline">\(R^2\)</span> = 0.176, the ratio of explained sum of squares over total sum of squares. This means that <span class="math inline">\(hsGPA\)</span> and <span class="math inline">\(ACT\)</span> together explain only 17.6% of the variation in college GPA for this sample of students.</li>
+<li><span class="math inline">\(R^2\)</span> seems low: there are many other factors (such as family background, ability, personality, quality of high school education, etc) that contribute to a student’s college performance.</li>
+<li>The level of <span class="math inline">\(R^2\)</span> is not relevant / important when estimating <span class="math inline">\(\hat \beta\)</span>. Zero conditional mean assumption is far more important.</li>
+<li>What if we do SRA where <span class="math inline">\(ACT\)</span> is the only covariate?</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>reg2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(colGPA <span class="sc">~</span> ACT, <span class="at">data=</span>gpa1)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg2)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>              Estimate Std. Error  t value     Pr(&gt;|t|)
+(Intercept) 2.40297947 0.26420273 9.095211 8.798591e-16
+ACT         0.02706397 0.01086283 2.491429 1.389927e-02</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg2)<span class="sc">$</span>r.squared</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.04274732</code></pre>
+</div>
+</div>
+<p><span class="math inline">\(\widehat{colGPA}\)</span> = 2.40 + 0.027 <span class="math inline">\(ACT\)</span>, <span class="math inline">\(R^2\)</span> = 0.043 - the coefficient on ACT is almost three times as large as the estimate in MRA and R-squared decreased. - But this equation does not allow us to compare two people with the same high school GPA; it corresponds to a different experiment.</p>
+</section>
+<section id="partialling-out-interpretation-of-mra" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="partialling-out-interpretation-of-mra"><span class="header-section-number">6.2</span> “Partialling out” interpretation of MRA</h2>
+<ul>
+<li><p>Consider the case with <span class="math inline">\(k=2\)</span> so that <span class="math inline">\(y=\beta_0+\beta_1x_1+\beta_2x_2+u\)</span>,</p></li>
+<li><p><span class="math inline">\(\hat \beta_1\)</span> is the partial effect of <span class="math inline">\(x_1\)</span> on <span class="math inline">\(y\)</span> after controlling for <span class="math inline">\(x_2\)</span> (after correcting for <span class="math inline">\(x_2\)</span> differences).</p></li>
+<li><p>So, <span class="math inline">\(\hat \beta_1\)</span> is not contaminated by effects of <span class="math inline">\(x_2\)</span>. This is possible thanks to multiple regression.</p></li>
+<li><p>Can we do the same by using only simple regressions? The answer is yes.</p></li>
+<li><p>To compute <span class="math inline">\(\hat\beta_1\)</span>, first we regress <span class="math inline">\(x_1\)</span> on <span class="math inline">\(x_2\)</span> <span class="math display">\[
+x_1 =\alpha + \gamma x_2 + r_1
+\]</span> and save residuals as <span class="math inline">\(\hat r_{1}\)</span>. They are “part of <span class="math inline">\(x_1\)</span> that is uncorrelated with <span class="math inline">\(x_2\)</span>”. Equally, we can say “<span class="math inline">\(\hat r_{i1}\)</span> is <span class="math inline">\(x_1\)</span> after the effects of <span class="math inline">\(x_2\)</span> have been <strong>partialled out</strong>”.</p></li>
+<li><p>Second, we regress <span class="math inline">\(y\)</span> on <span class="math inline">\(\hat r_{1}\)</span>, which measures the relationship between <span class="math inline">\(y\)</span> and “part of <span class="math inline">\(x_1\)</span> that is uncorrelated with <span class="math inline">\(x_2\)</span>”.</p></li>
+<li><p>If <span class="math inline">\(k&gt;2\)</span> the meaning is the same. But now, <span class="math inline">\(\hat r_{1}\)</span> represents the residuals coming from the regression of <span class="math inline">\(x_1\)</span> on <span class="math inline">\(x_2, x_3,\dots,x_k\)</span>.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>reg1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(colGPA <span class="sc">~</span> hsGPA<span class="sc">+</span>ACT, <span class="at">data=</span>gpa1)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>reg1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = colGPA ~ hsGPA + ACT, data = gpa1)
+
+Coefficients:
+(Intercept)        hsGPA          ACT  
+   1.286328     0.453456     0.009426  </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>reg2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(hsGPA <span class="sc">~</span> ACT, <span class="at">data=</span>gpa1)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>rhat <span class="ot">=</span> <span class="fu">residuals</span>(reg2)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>reg3 <span class="ot">&lt;-</span> <span class="fu">lm</span>(colGPA <span class="sc">~</span> rhat, <span class="at">data=</span>gpa1) <span class="co"># SRM and MRM give almost same slope !</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>reg3</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = colGPA ~ rhat, data = gpa1)
+
+Coefficients:
+(Intercept)         rhat  
+     3.0567       0.4535  </code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="omitted-variable-bias" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Omitted variable bias</h1>
+<section id="omitted-variable-bias-1" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="omitted-variable-bias-1"><span class="header-section-number">7.1</span> Omitted variable bias</h2>
+<p>Suppose the true model (which satisfies assumptions 1-4, e.g.&nbsp;the zero conditional mean assumption) is <span class="math display">\[
+colGPA = \beta_0+\beta_1\, hsGPA+\beta_2\, ACT + u
+\]</span> If we had data on all three variables, we would estimate this MRM and obtain <span class="math inline">\(\hat \beta_1, \hat \beta_2\)</span>. Now suppose that <span class="math inline">\(ACT\)</span> is unobservable (e.g.&nbsp;not collected in the survey). We estimate the SRM <span class="math display">\[
+colGPA = \beta_0+\beta_1\, hsGPA+v, \quad v = \beta_2\, ACT + u
+\]</span> The regression line is given by <span class="math inline">\(\widetilde{colGPA} = \tilde{\beta}_0+\tilde{\beta}_1\, hsGPA\)</span>, and <span class="math inline">\(\hat \beta_1 \neq \tilde \beta_1\)</span>: the true model and the underspecified model give different slope estimates.</p>
+<p>The two slope estimates are related by the algebraic identity <span class="math display">\[
+\tilde \beta_1 = \hat \beta_1 + \hat \beta_2\,\tilde\delta_1
+\]</span> where:</p>
+<ul>
+<li><span class="math inline">\(\hat \beta_1, \hat \beta_2\)</span>: slope estimators from regressing <span class="math inline">\(colGPA\)</span> on <span class="math inline">\(hsGPA, ACT\)</span>;</li>
+<li><span class="math inline">\(\tilde \beta_1\)</span>: slope estimator from regressing <span class="math inline">\(colGPA\)</span> on <span class="math inline">\(hsGPA\)</span> alone;</li>
+<li><span class="math inline">\(\tilde \delta_1\)</span>: slope estimator from regressing <span class="math inline">\(ACT\)</span> on <span class="math inline">\(hsGPA\)</span> — more precisely, the covariance between <span class="math inline">\(ACT\)</span> and <span class="math inline">\(hsGPA\)</span> over the sample variance of <span class="math inline">\(hsGPA\)</span>.</li>
+</ul>
+<p>Since the true model satisfies assumptions 1-4, we know that <span class="math inline">\(\hat \beta_1, \hat \beta_2\)</span> are unbiased estimators for <span class="math inline">\(\beta_1, \beta_2\)</span>, which implies <span class="math display">\[
+E(\tilde \beta_1) = E(\hat \beta_1) + E(\hat \beta_2)\,\tilde\delta_1 = \beta_1 + \beta_2\,\tilde\delta_1
+\]</span> where we assume <span class="math inline">\(\tilde\delta_1\)</span> to be fixed because it depends only on independent variables in the sample. The magnitude of the bias depends on <span class="math inline">\(\tilde\delta_1\)</span> (how strongly <span class="math inline">\(ACT\)</span> is related with <span class="math inline">\(hsGPA\)</span>) and <span class="math inline">\(\beta_2\)</span> (the true effect of <span class="math inline">\(ACT\)</span> on <span class="math inline">\(colGPA\)</span>): <span class="math display">\[
+\text{Bias}(\tilde \beta_1) = E(\tilde \beta_1) - \beta_1 = \beta_2\, \tilde\delta_1
+\]</span> Two extreme cases where <span class="math inline">\(\tilde \beta_1\)</span> is unbiased: <span class="math inline">\(\beta_2=0\)</span> and <span class="math inline">\(\tilde\delta_1=0\)</span>.</p>
+<p><span class="math inline">\(\Rightarrow\)</span> If <span class="math inline">\(\beta_2=0\)</span>, then the omitted variable has no partial effect: there is no omitted variable problem.</p>
+<p><span class="math inline">\(\Rightarrow\)</span> If <span class="math inline">\(\tilde\delta_1=0\)</span>, then the omitted variable is uncorrelated with <span class="math inline">\(hsGPA\)</span>.</p>
+<p>In the <code>gpa1</code> data:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>reg1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(colGPA <span class="sc">~</span> hsGPA<span class="sc">+</span>ACT, <span class="at">data=</span>gpa1)  <span class="co"># MRM</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>reg1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = colGPA ~ hsGPA + ACT, data = gpa1)
+
+Coefficients:
+(Intercept)        hsGPA          ACT  
+   1.286328     0.453456     0.009426  </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>reg2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(ACT <span class="sc">~</span> hsGPA, <span class="at">data=</span>gpa1)         <span class="co"># ACT on hsGPA =&gt; delta_1</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>reg2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = ACT ~ hsGPA, data = gpa1)
+
+Coefficients:
+(Intercept)        hsGPA  
+     13.697        3.074  </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>reg3 <span class="ot">&lt;-</span> <span class="fu">lm</span>(colGPA <span class="sc">~</span> hsGPA, <span class="at">data=</span>gpa1)      <span class="co"># SRM</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>reg3</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = colGPA ~ hsGPA, data = gpa1)
+
+Coefficients:
+(Intercept)        hsGPA  
+     1.4154       0.4824  </code></pre>
+</div>
+</div>
+<p>We see above that <span class="math inline">\(\hat\beta_1\)</span> = 0.45 is almost equal to <span class="math inline">\(\tilde\beta_1\)</span> = 0.48, given the very low coefficient on <span class="math inline">\(ACT\)</span> (<span class="math inline">\(\hat\beta_2\)</span> = 0.009) in the multiple regression. The bias is small here precisely because <span class="math inline">\(ACT\)</span> has little partial effect on <span class="math inline">\(colGPA\)</span> once <span class="math inline">\(hsGPA\)</span> is controlled for.</p>
+<ul>
+<li>The direction of the bias depends on both <span class="math inline">\(\beta_2\)</span> and <span class="math inline">\(\tilde\delta_1\)</span>. In our example, both are positive: <span class="math inline">\(\hat\beta_2\)</span> = 0.009 <span class="math inline">\(&gt; 0\)</span> and <span class="math inline">\(\tilde\delta_1 &gt; 0\)</span> (students with higher high school GPAs tend to have higher ACT scores). Therefore <span class="math display">\[
+\text{Bias}(\tilde \beta_1) = \beta_2\,\tilde\delta_1 &gt; 0
+\]</span></li>
+<li>Since the MRM satisfies assumptions 1-4, <span class="math inline">\(\hat\beta_1\)</span> = 0.45 is unbiased for <span class="math inline">\(\beta_1\)</span>. The SRM estimate <span class="math inline">\(\tilde\beta_1\)</span> = 0.48 is larger than <span class="math inline">\(\hat\beta_1\)</span> = 0.45, so <span class="math inline">\(\tilde\beta_1\)</span> is <strong>upward biased</strong>. In general, when <span class="math inline">\(E(\tilde \beta_1) &gt; \beta_1\)</span> we say <span class="math inline">\(\tilde \beta_1\)</span> has an <strong>upward bias</strong>; in the opposite case we say it has a <strong>downward bias</strong>.</li>
+</ul>
+</section>
+</section>
+<section id="lab" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> Lab</h1>
+<p>The exercises for this lecture are in <code>lab_r/lab_ols.qmd</code>.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

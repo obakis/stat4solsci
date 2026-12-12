@@ -1,0 +1,20 @@
+# R packages of RI203. One per line; lines starting with # are ignored.
+# Install: Rscript install_packages.R
+# Not on CRAN (week 3): pak::pak("vdeminstitute/vdemdata")
+rmarkdown
+knitr
+dplyr
+tidyr
+ggplot2
+car
+fixest
+gapminder
+gridExtra
+lme4
+lmtest
+openxlsx
+pak
+plm
+pwt10
+stargazer
+wooldridge

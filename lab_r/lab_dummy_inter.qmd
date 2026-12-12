@@ -1,0 +1,82 @@
+---
+title: "Lab (R): Dummy variables and interactions"
+format:
+  html:
+    embed-resources: true
+execute:
+  warning: false
+---
+
+Put `hls2011.csv` in a `data` folder next to this file. `wage1` comes from the `wooldridge`
+package. Write your code in the empty chunks and run them in order; render the whole file with
+`quarto render lab_dummy_inter.qmd`.
+
+```{r}
+#| label: setup
+library(wooldridge)
+library(dplyr)
+library(car)
+```
+
+## Task 0: Load the data
+
+Read `data/hls2011.csv` into `hls` with `read.csv()` and load `wage1` with `data("wage1")`.
+Look at the first rows of `hls` with `head()`.
+
+```{r}
+
+```
+
+# Part 1: Exact percentage differences (wage1)
+
+**1.1** Estimate `lwage ~ female + educ + exper + tenure`. Compute the approximate and the exact
+percentage wage difference between women and men ($100(\exp(\hat\delta_0)-1)$), and the
+percentage by which a man's wage exceeds a comparable woman's.
+
+```{r}
+
+```
+
+# Part 2: Categorical variables (hls2011)
+
+**2.1** With `mutate()`, create `sector_type` combining `emp_sect` and `emp_type` (e.g.
+`"pub f-time"`; use `paste()`) and count the observations in each group with `table()`.
+
+```{r}
+
+```
+
+**2.2** Regress `log(hwage)` on `sector_type` (as a factor), `female`, `educ` and `exper`, with
+private full-time workers as the base group (`relevel()`). Interpret one coefficient.
+
+```{r}
+
+```
+
+# Part 3: Interactions (hls2011)
+
+**3.1** Does the return to experience differ by gender? Estimate `log(hwage) ~ female*exper + educ`
+and test $H_0$: the gender gap is zero at the mean experience level (`linearHypothesis()`).
+
+```{r}
+
+```
+
+**3.2** Get the same estimate and standard error by reparameterization: replace `female:exper`
+with `female:I(exper - mu_x)`.
+
+```{r}
+
+```
+
+**3.3** Test whether men and women have the same wage equation (intercept and slopes on `educ` and
+`exper`) with a joint $F$ test.
+
+```{r}
+
+```
+
+# Final question
+
+Why is the coefficient on `female` in 3.1 hard to interpret on its own? How does centering
+`exper` help?

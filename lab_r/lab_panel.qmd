@@ -1,0 +1,92 @@
+---
+title: "Lab (R): Panel data methods"
+format:
+  html:
+    embed-resources: true
+execute:
+  warning: false
+---
+
+No data files are needed: the datasets come from the `wooldridge` package. Write your code in the
+empty chunks and run them in order; render the whole file with `quarto render lab_panel.qmd`.
+
+```{r}
+#| label: setup
+library(wooldridge)
+library(plm)
+library(fixest)
+library(dplyr)
+```
+
+## Task 0: Load the data
+
+Copy `crime2` and `wagepan` from the `wooldridge` package into `crime2` and `wagepan`. Add a city
+identifier `id` (1, 1, 2, 2, ..., 46, 46) to `crime2`.
+
+```{r}
+
+```
+
+# Part 1: The within transformation by hand (crime2)
+
+**1.1** With dplyr, demean `crmrte`, `unem` and `d87` within each city (`group_by(id)`). Call the
+new columns `crmrte_dm`, `unem_dm` and `d87_dm`.
+
+```{r}
+
+```
+
+**1.2** Regress `crmrte_dm` on `unem_dm` and `d87_dm` without an intercept (`~ 0 + ...`). Compare
+the slope on `unem_dm` with the FD estimate (`ccrmrte ~ cunem`). Why are they equal?
+
+```{r}
+
+```
+
+**1.3** The standard error from 1.2 is not the correct FE standard error. Estimate the same model
+with `feols(crmrte ~ unem + d87 | id, ..., vcov = "iid")` and compare. (Hint: degrees of freedom.)
+
+```{r}
+
+```
+
+# Part 2: POLS, FE and RE (wagepan)
+
+**2.1** Estimate POLS (with year dummies, `feols(... | year)`), FE (person and year effects,
+`feols(... | nr + year)`) and RE (`plm(..., model = "random")` with a factor of `year`) for
+`lwage ~ educ + exper + black + union + married`. Use `vcov = "iid"` in `feols`. Collect the
+coefficients on `union` and `married` in one data frame.
+
+```{r}
+
+```
+
+**2.2** From the RE output (`re$ercomp`), compute the share of the composite error variance due to
+$a_i$ ($\rho$), and check that $\hat\theta$ is between 0 and 1.
+
+```{r}
+
+```
+
+# Part 3: Does the return to education change over time? (wagepan)
+
+**3.1** `educ` is time-constant, so its level effect is absorbed in FE. But its interactions with
+the year dummies `d81`, ..., `d87` can be estimated. Create the columns `ed81 = educ * d81`, ...,
+`ed87 = educ * d87` with dplyr, add them to the FE model (with `union` and `married`) and report
+their coefficients.
+
+```{r}
+
+```
+
+**3.2** Test jointly whether all `educ` × year interactions are zero (`wald(fe_int, keep = "^ed")`
+from `fixest`).
+
+```{r}
+
+```
+
+# Final question
+
+Why do the union and marriage premiums fall from POLS to RE to FE? What does this suggest about the
+correlation between $a_i$ and union/marital status?

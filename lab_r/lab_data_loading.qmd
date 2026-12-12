@@ -1,0 +1,139 @@
+---
+title: "Lab (R): Data loading"
+format:
+  html:
+    embed-resources: true
+execute:
+  warning: false
+---
+
+Put these files into a `data` folder next to this file: `tur_gdp-un-inf.csv`, `il_isgucu.xlsx`,
+`il_ihracat.xlsx` (course page, Lab table). `pwt10.01` comes from the `pwt10` package and `wage1`
+from the `wooldridge` package. Write your code in the empty chunks and run them in order; render
+the whole file with `quarto render lab_data_loading.qmd`.
+
+```{r}
+#| label: setup
+library(dplyr)
+library(tidyr)
+library(openxlsx)
+library(wooldridge)
+library(pwt10)
+```
+
+# Part 1: CSV
+
+**1.1** Read `data/tur_gdp-un-inf.csv` into `gdp` with `read.csv()` and the default settings.
+Print the types with `str()`. Look at the first three lines of the file with
+`readLines("data/tur_gdp-un-inf.csv", n = 3)`: how are missing values written?
+
+```{r}
+
+```
+
+**1.2** Read the file again with `na.strings = character(0)` (no string means "missing") into
+`gdp_txt`. Which columns are now read as text (`chr`)? Why?
+
+```{r}
+
+```
+
+**1.3** How many missing values does each column of `gdp` have? Which years are missing in
+`gdp_gr_2`, and why?
+
+```{r}
+
+```
+
+**1.4** Save `gdp` as `gdp_tr.csv` with `;` as separator and decimal comma (`write.csv2()`, with
+`row.names = FALSE`). Open the file in a text editor (or print its first 150 characters). Read it
+back with `read.csv2()` and check with `identical()` that you get the same data.
+
+```{r}
+
+```
+
+# Part 2: A clean Excel file
+
+**2.1** Read `data/il_isgucu.xlsx` into `isgucu` with `read.xlsx()`. Which years does it cover?
+Are there 81 provinces in every year?
+
+```{r}
+
+```
+
+**2.2** Show the five provinces with the highest unemployment rate (`un_rate`) in the last year of
+the data.
+
+```{r}
+
+```
+
+# Part 3: A table as published
+
+`data/il_ihracat.xlsx` contains exports by province and month (thousand US dollars), as published.
+
+**3.1** Read the file with `colNames = FALSE` into `raw`. Look at the first 8 and the last 10 rows
+(for the last rows, only the first column). List the problems you see.
+
+```{r}
+
+```
+
+**3.2** Build a clean table `exports` with the columns `year, pr_code, pr_name, total, jan, ...,
+dec`: drop the rows above the data and the footnotes, remove `(r)`, fill the year down (`fill()`
+from tidyr), drop the `Toplam - Total` rows (keep them in a separate table `official`), replace
+`"-"` by 0 and make the value columns numbers.
+
+```{r}
+
+```
+
+**3.3** Check your cleaning: for every year, does the sum of `total` over provinces equal the
+published total?
+
+```{r}
+
+```
+
+**3.4** Check the months too: for 2017, does `jan + ... + dec` equal `total` for every province?
+(Hint: `rowSums()`.)
+
+```{r}
+
+```
+
+**3.5** Which five provinces exported most in 2017? What share of the total do they have?
+
+```{r}
+
+```
+
+**3.6** Save `exports` as `exports_clean.rds` with `saveRDS()`. Read it back with `readRDS()` and
+check that the column types are kept.
+
+```{r}
+
+```
+
+# Part 4: Package data
+
+**4.1** From `pwt10.01` (package `pwt10`), keep only `country`, `year`, `rgdpna` and `pop` for
+Turkey (`country == "Turkey"`). How many years are there?
+
+```{r}
+
+```
+
+**4.2** `wage1` comes with the `wooldridge` package. Print its dimensions and the types of its
+columns. Where do you find the description of the variables?
+
+```{r}
+
+```
+
+# Final question
+
+In Part 3 you cleaned a table from a statistical office. Which of your steps would break if next
+year's file had one more title row or a new province code? How did the checks in 3.3 and 3.4 help
+you trust the result?

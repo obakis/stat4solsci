@@ -1,0 +1,90 @@
+---
+title: "Lab (R): DiD with pooled cross-sections"
+format:
+  html:
+    embed-resources: true
+execute:
+  warning: false
+---
+
+Put `tanzim_pooled.csv` in a `data` folder next to this file. The `kielmc` data come from the
+`wooldridge` package. Write your code in the empty chunks and run them in order; render the whole
+file with `quarto render lab_pooled.qmd`.
+
+```{r}
+#| label: setup
+library(dplyr)
+library(tidyr)
+library(fixest)
+library(wooldridge)
+```
+
+## Task 0: Load the data
+
+Read `data/tanzim_pooled.csv` into `tanzim` with `read.csv()` (read `prod_id` as text:
+`colClasses = c(prod_id = "character")`), and load `kielmc` with `data("kielmc")`.
+
+```{r}
+
+```
+
+# Part 1: DD by hand (tanzim)
+
+**1.1** With dplyr, compute the mean inflation rate by `year` and `tanzim_reg`, and reshape it so
+that years are columns (`tidyr::pivot_wider()`).
+
+```{r}
+
+```
+
+**1.2** Add a column with the change 2019 $-$ 2018 for each group, and compute the DD estimate
+(treated change $-$ control change).
+
+```{r}
+
+```
+
+# Part 2: DD regression (tanzim)
+
+**2.1** Estimate `infl ~ y19*tanzim_reg` with ordinary (`lm()`) and with region-clustered
+(`nuts2`) standard errors (`feols()` from `fixest`). Compare the standard error of the interaction
+term.
+
+```{r}
+
+```
+
+**2.2** Add product fixed effects (`| prod_id` in `feols()`) to the clustered regression. Does the
+DD estimate change? Why (not)?
+
+```{r}
+
+```
+
+# Part 3: Garbage incinerator (kielmc)
+
+**3.1** Estimate the DD model with `lrprice` instead of `rprice`: `lrprice ~ nearinc*y81`.
+Interpret the interaction coefficient in percentage terms.
+
+```{r}
+
+```
+
+**3.2** Add the controls `age + agesq + lintst + rooms + baths + larea + lland`. What happens to
+the DD estimate and its standard error?
+
+```{r}
+
+```
+
+**3.3** Check for compositional changes: compare the mean `age`, `rooms` and `area` of houses
+near the incinerator (`nearinc == 1`) in 1978 and 1981 with dplyr.
+
+```{r}
+
+```
+
+# Final question
+
+Which identifying assumption does the DD estimator rely on in Parts 2 and 3? Give one reason why
+it could fail in each application.
