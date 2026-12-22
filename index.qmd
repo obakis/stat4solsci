@@ -8,6 +8,9 @@ Galatasaray Üniversitesi. Öğretim üyesi: Prof. Ozan Bakış.
 
 İzlence: [Türkçe](syllabus_tr.pdf) · [English](syllabus.pdf) · [Français](syllabus_fr.pdf)
 
+Kaynak dosyalar (veri, notebook'lar, kurulum dosyaları): <https://github.com/obakis/stat4solsci>
+
+
 ## Başlarken
 
 İlk hafta bu adımları birlikte yapacağız.

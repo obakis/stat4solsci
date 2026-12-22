@@ -41,6 +41,7 @@ RI203_old.pdf
 # Management files
 _create.sh
 _update.sh
+_yayin.sh
 _prompt_*.txt
 CLAUDE.md
 .claude/
