@@ -10,7 +10,7 @@ execute:
 Put these files into a `data` folder next to this file: `tur_gdp-un-inf.csv`, `il_isgucu.xlsx`,
 `il_ihracat.xlsx` (course page, Lab table). `pwt10.01` comes from the `pwt10` package and `wage1`
 from the `wooldridge` package. Write your code in the empty chunks and run them in order; render
-the whole file with `quarto render lab_data_loading.qmd`.
+the whole file with `quarto render lab_io.qmd`.
 
 ```{r}
 #| label: setup

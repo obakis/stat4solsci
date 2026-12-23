@@ -4,12 +4,6 @@ author: "Ozan Bakış"
 lang: en
 ---
 
-```{r}
-#| label: setup
-#| message: false
-library(wooldridge)
-```
-
 The slides with the same content are in `slides/R_intro.pdf`.
 
 # Introduction
@@ -70,18 +64,23 @@ remove.packages("dplyr")
 ```{r}
 #| eval: false
 getwd()
-setwd("c:\\my work\\R") # windows
-setwd("path/to/my work/R") # windows/linux/macOS
+setwd("c:\\my work\\R")      # windows
+setwd("path/to/my work/R")   # windows/linux/macOS
 ```
 
-In RStudio:
+- **RStudio**: Session $\rightarrow$ Set Working Directory $\rightarrow$ Choose Directory. Or: Files pane $\rightarrow$ More $\rightarrow$ Set As Working Directory. This is a setting of the current session.
+- **Positron**: the console starts in the folder you opened, and stays there. Opening a file from a subfolder does **not** change it. To work in another folder: File $\rightarrow$ Open Folder... (`Ctrl+Shift+P` $\rightarrow$ "File: Open Folder").
+- So in Positron: open the *course folder*, not a single file. Every relative path in the notes and labs is written for that folder.
+- `setwd()` works in both, but an absolute path in it runs on one computer only. Prefer opening the right folder and using relative paths.
 
-Working directory: Session $\rightarrow$ Set Working Directory $\rightarrow$ Choose directory
+## R scripts and dynamic documents
 
-**R Markdown vs R Script:**
-
-- R Script is for live code.
-- R Markdown is for live documents (HTML, PDF, WORD). For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+- An **R script** (`.R`) contains code only. You run it line by line, or all at once. It is the tool for exploration.
+- A **dynamic document** (`.qmd`, `.Rmd`) contains the code, its output and the text that interprets it, in one file.
+- When the data change, you re-run the document: every number, table and figure in it is updated. Nothing is copied by hand, so nothing gets stale.
+- Quarto turns the document into HTML, PDF or Word. This is how you will write your reports.
+- These notes are themselves a dynamic document: `knitr` runs the R code and Quarto produces the page.
+- The mechanics --- rendering, numbers computed inside a sentence, file paths --- come with data input--output.
 
 # Getting started with R
 
@@ -103,14 +102,6 @@ In RStudio, use `Ctrl+Enter` to run selected lines or the current line.
 log(10, base=2) +  sin(pi/4)
 ```
 
-**Calling an R script:** If R commands are stored in a file, say `do.R` in `c:/my work/R`, the command to use is
-
-```{r}
-#| eval: false
-source("c:/my work/R/do.R") # from anywhere
-source("do.R") # If I am already in "c:/my work/R"
-```
-
 ## Assignments
 
 **Assignment operators:**
@@ -125,6 +116,17 @@ y = 6
 - An object's name cannot begin with a number. Names are case sensitive.
 - The following names are used by R; they should not be used as object name: **Inf, NA, NaN, NULL, TRUE, FALSE, break, else, for, function, if, in, next, repeat, return, while**.
 - The following ones can be used but it is not recommended **c, q, t, C, D, I, diff, length, mean, pi, range, var**.
+
+**Listing and removing objects:**
+
+```{r}
+#| eval: false
+objects()   # what is in the workspace
+ls()        # same thing
+rm(x, y)    # remove objects
+```
+
+- The workspace is memory, not a file. Saving it to disk is a separate step, treated with data input--output.
 
 ## Saving and loading objects
 
@@ -340,87 +342,6 @@ dz[order(dz$v2, dz$v3), ]
 dz$log_v3 = log(dz$v3) # creates new var
 dz$v3 <- NULL # deletes v3
 dz
-```
-
-# Data import-export
-
-## Reading-writing an R data file
-
-- R has its own data file format, RDS. It is saved using the `.rds` extension by default. `readRDS()` and `saveRDS()` can be used to read and write R data files.
-
-```{r}
-#| eval: false
-#### Saving as RDS file:
-saveRDS(dz, "my_data.rds") #content of "dz" saved in "my_data.rds"
-dat <- readRDS("my_data.rds") #content of "my_data.rds" loaded as "dat"
-## download from a web page and load into R
-dat_url = "https://github.com/obakis/econ_data/raw/master/wage1.rds"
-download.file(url = dat_url, destfile = "wage1.rds", mode="wb")
-wage1 = readRDS("wage1.rds")
-## or in 1 step
-wage1 = readRDS(gzcon( url( dat_url )))
-```
-
-- Both saveRDS and readRDS functions use `gzip` compression by default. This is beneficial, as saved files have smaller storage space. This is why when a file is read from a website we need to decompress it before loading into R. When loading from local disk this is not needed.
-- The data sets in Wooldridge book can be used by installing the corresponding package
-
-```{r}
-#| eval: false
-# Run once if not already installed:
-install.packages("wooldridge")
-```
-
-- Then `library("wooldridge")` (in these notes: in the setup chunk at the top) and
-
-```{r}
-data("wage1")
-```
-
-## Reading-writing Excel and CSV files
-
-```{r}
-#| eval: false
-library(openxlsx)
-#### simple Excel file
-f_url = "https://github.com/obakis/econ_data/raw/master/tur_gdp-un-inf.xlsx"
-download.file(url = f_url, destfile = "tur_gdp-un-inf.xlsx", mode="wb")
-datTUR = read.xlsx("tur_gdp-un-inf.xlsx")
-#### complicated Excel file
-f_url = "https://github.com/obakis/econ_data/raw/master/illere_gore_ihracat.xlsx"
-download.file(url = f_url, destfile = "il_ihracat.xlsx", mode="wb")
-dat = read.xlsx("il_ihracat.xlsx",
-                cols = 1:16, rows=5:1458) #colNames = TRUE by default
-
-##### CSV: no need for extra package
-v1 = read.csv("ver1.csv") # sep = "," and dec = "."
-v2 = read.csv2("ver2.csv") # sep = ";" and dec = ","
-
-#### Writing to Excel or CSV
-write.xlsx(datTUR,"TUR_data.xlsx")
-write.csv(datTUR,"TUR_data.csv") # sep = "," and  dec = "."
-write.csv2(datTUR,"TUR_data.csv") # sep = ";" and dec = ","
-```
-
-## Reading-writing other data files
-
-- `read.table()` for any type of delimited ASCII file (both numeric and character values). We can specify optional arguments for decimals, missing values, headers, separator etc.
-- `foreign` package can be used to read and write data in 'Minitab', 'SAS', 'SPSS', 'Stata' (up to ver. 12) format.
-- `haven` package can be used to read and write data in 'SAS', 'SPSS' and 'Stata' format.
-
-```{r}
-#| eval: false
-# foreign: Old package
-library(foreign)
-read.dta()    #Read Stata binary files
-read.spss()   #Read an SPSS data file
-read.xport()  #Read a SAS XPORT Format Library
-
-# haven: New package
-library(haven)
-read_dta()    #Read Stata binary files
-read_spss()   #Read an SPSS data file
-read_sas()    #Read a SAS sas7bdat
-read_xpt()    #Read a SAS XPORT Format Library
 ```
 
 # Lab

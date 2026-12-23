@@ -388,53 +388,34 @@ vdem |>
   )
 ```
 
-# Programming with dplyr
+# Ranking and Inequality
 
-## Programming with dplyr: Embracing `{{ }}`
+## Ranking and Inequality
 
-- When writing custom wrapper functions, standard evaluation fails because `dplyr` uses data masking.
-- The `{{ }}` (embrace) operator injects the function argument directly into the data-masking context.
-- Essential for building reusable, modular empirical pipelines.
+- `min_rank()`: Ranking within groups.
+- `ntile()`: Divides data into $n$ buckets for quantile analysis (e.g., top 10% vs. bottom 10%).
+- `cume_dist()`: Computes cumulative distribution function (0 to 1). See also `percent_rank()`.
 
 ```{r}
-# Custom function to compute summary stats for any variable
-my_summary <- function(data, var, yr) {
-  data |>
-    filter(year == yr) |>
-    filter(!is.na({{ var }})) |>
-    summarise(
-      n = n(),
-      mean_val = mean({{ var }}),
-      sd_val = sd({{ var }})
-    )
-}
-
-# Apply the custom function to gdp_pc
-my_summary(vdem, gdp_pc, 2010)
-my_summary(vdem, dem_lib, 2010)
-
-# A loop version fails, because {{ }} does not accept string variable names:
-# for (v in c("gdp_pc", "dem_lib")) my_summary(vdem, v, 2010)
-# The .data pronoun solution is shown in the next frame.
+# Rank top 3 countries by GDP per capita in 2019
+vdem |>
+  filter(year == 2019) |>
+  mutate(rank = min_rank(desc(gdp_pc))) |>
+  filter(rank <= 3) |>
+  select(country, year, gdp_pc, rank)
 ```
 
-## Dynamic Selection with the `.data` Pronoun
-
-- When column names are stored as character vectors, `{{ }}` cannot be used.
-- The `.data` pronoun allows explicit indexing using `.data[[var_name]]`.
-
 ```{r}
-vars_to_summarize <- c("gdp_pc", "dem_lib")
-
-# Using .data[[var]] inside a loop
-for (v in vars_to_summarize) {
-  res <- vdem |>
-    filter(year == 2010, !is.na(.data[[v]])) |>
-    summarise(mean_val = mean(.data[[v]]),
-              sd_val = sd(.data[[v]])
-              )
-  print(res)
-}
+# Compute decile ranks for inequality analysis in 2019
+vdem |>
+  filter(year == 2019, !is.na(gdp_pc)) |>
+  mutate(
+    decile = ntile(gdp_pc, 10),
+    cum_d = cume_dist(gdp_pc)
+  ) |>
+  select(country, gdp_pc, decile, cum_d) |>
+  arrange(desc(gdp_pc)) |>
+  slice(14:19)
 ```
 
 # Lab

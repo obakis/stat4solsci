@@ -34,7 +34,7 @@ website:
       - section: "Ders notları"
         contents:
           - lectures_r/intro.qmd
-          - lectures_r/data_loading.qmd
+          - lectures_r/io.qmd
           - lectures_r/dplyr.qmd
           - lectures_r/descriptives.qmd
           - lectures_r/graphs.qmd

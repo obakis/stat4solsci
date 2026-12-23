@@ -1,0 +1,431 @@
+---
+title: "Data Input--Output and Dynamic Documents"
+author: "Ozan Bakış"
+lang: en
+---
+
+```{r}
+#| label: setup
+#| message: false
+library(dplyr)
+library(tidyr)
+library(openxlsx)
+library(wooldridge)
+library(pwt10)
+```
+
+::: {.content-visible when-profile="pool"}
+This is the R version of [Data Input--Output and Dynamic Documents](../lectures/io.qmd)
+(Python).
+:::
+
+The slides with the same content are in `slides/R_io.pdf`.
+
+# Dynamic documents
+
+## Scripts and documents
+
+- Two formats, two purposes:
+  - R script (`.R`): code only, run line by line. Exploration.
+  - Quarto document (`.qmd`): plain text with R code chunks. Labs, reports, notes.
+- A script is run with `source()`:
+
+```{r}
+#| eval: false
+source("c:/my work/R/do.R")  # from anywhere
+source("do.R")               # if the working directory is already there
+```
+
+- A document is **rendered**: code, output and text are produced together.
+- The difference that matters: a script leaves no record of what its output was. A document is the record.
+
+## Rendering a document
+
+- Quarto turns a `.qmd` into HTML, PDF or Word:
+
+```bash
+quarto render report.qmd --to pdf
+quarto render lab_io.qmd --to html
+```
+
+- In RStudio or Positron: the *Render* button does the same.
+- **Rendering runs all chunks from the top, in a new R session.**
+- Consequence: a document that works only because you ran chunks by hand, out of order, fails to render. Objects you created in the console do not exist.
+- So: render before you hand in. A document that does not render is not a reproducible analysis.
+
+## Chunk options: what the reader sees
+
+- Each chunk carries its own options, written as `#|` lines at its top:
+
+```
+#| echo: true      show the code
+#| eval: false     do not run it
+#| message: false  hide package messages
+```
+
+- `echo` controls visibility, `eval` controls execution. They are independent: you can show code you do not run, and run code you do not show.
+- For a report: the code that produces a table, a figure or a regression belongs next to it, visible. Long data-preparation code belongs in an appendix, still visible.
+- Hidden code in a submitted report is not a reproducible report.
+
+## Numbers in the text
+
+- A number in a sentence can come from the code instead of your keyboard.
+- In a Quarto document: `` `r knitr::inline_expr("nrow(gdp)")` ``
+- In a `.Rnw` source (the slides): `\Sexpr{nrow(gdp)}`
+- If the file changes, the sentence changes with it. A typed number does not.
+- This is the whole point of a dynamic document: no number in the text is ever copied by hand.
+- A live example follows once we have read a file.
+
+# Paths
+
+## Use relative paths
+
+- R resolves a file name relative to the working directory (`getwd()`, `setwd()`: see the introduction).
+- In these notes the data are one folder up: `"../data/<file>"`.
+- In the labs the data are in a `data` folder next to the `.qmd` file: `"data/<file>"`.
+- When you **render** a document, the working directory is the folder of that document --- not the one you set in the console. Rendering starts a new R session.
+- Never `"C:/Users/...."`: it works on one computer only, and breaks on every other one --- including your own, after you move the folder.
+
+## Your own project folder
+
+- For your report, keep the data in a `data` folder next to the document:
+
+```
+my_project/
+    report.qmd
+    data/
+        raw_file.xlsx
+        raw_file.csv
+```
+
+- The path in your code is then `"data/raw_file.xlsx"`.
+- Open `my_project` in Positron (File $\rightarrow$ Open Folder): the console starts there. In RStudio, open it as a project.
+- `report.qmd` sits at the root of the folder you opened, so the console and the render see the same directory. Put the report in a subfolder and they no longer do: the console stays at the folder root, the render goes to the subfolder.
+- A project that runs on another machine without edits is the practical definition of reproducible.
+
+# Where data come from
+
+## Sources and formats
+
+| Source | Typical format | R |
+|--------|----------------|---|
+| Text files, colleagues | CSV | `read.csv()` |
+| TURKSTAT, CBRT, ministries | Excel (`.xlsx`) | `read.xlsx()` |
+| Your own saved data | `.rds` | `readRDS()` |
+| Textbook and package data | R package | `library(...)` |
+| Files on the web | CSV/Excel at a URL | same functions |
+| Institutions' APIs | JSON via a package | (later) |
+
+- Whatever the source, the result is a **data frame**: rows are observations, columns are variables, every column has one type.
+- Loading is not finished when the file is read. It is finished when the types, the units and the missing values are what you think they are.
+
+# CSV files
+
+## Reading a CSV file
+
+```{r}
+gdp = read.csv("../data/tur_gdp-un-inf.csv")
+dim(gdp)
+head(gdp)
+```
+
+- Check the types with `str()`: every column should be a number (`int` or `num`).
+
+```{r}
+str(gdp)
+```
+
+## These notes are a dynamic document
+
+- The file read above has `r nrow(gdp)` rows and `r ncol(gdp)` columns.
+- Nobody typed those two numbers. In the source they are `` `r knitr::inline_expr("nrow(gdp)")` `` and `` `r knitr::inline_expr("ncol(gdp)")` ``.
+- Replace the data file, re-render, and this sentence is still true.
+- The same sentence with a hand-typed number would now be false --- and nothing would warn you.
+
+## Missing values written as text
+
+- This file writes missing values as `NA`. `read.csv()` treats the string `"NA"` as missing by default (`na.strings = "NA"`), so these columns are numbers.
+- A file that marks missing values differently (an empty cell, `"-"`, `".."`) needs `na.strings =`. If R does not know which string means missing, the whole column becomes text.
+- Here we tell `read.csv()` that nothing is missing:
+
+```{r}
+gdp_txt = read.csv("../data/tur_gdp-un-inf.csv",
+                   na.strings = character(0))
+str(gdp_txt)
+```
+
+- Always look at the types after loading. A number column read as `chr` is the most common loading error.
+
+## Separator and decimal comma
+
+- Files written with Turkish (or French, German) settings often use `;` as separator and `,` as decimal mark: `4,85` not `4.85`.
+- `write.csv2()` and `read.csv2()` use `;` and `,`. We write such a file from our own data and read it back:
+
+```{r}
+tmp = tempdir()
+path_tr = file.path(tmp, "gdp_tr.csv")
+write.csv2(gdp, path_tr, row.names = FALSE)
+cat(readLines(path_tr, n = 3), sep = "\n")
+```
+
+```{r}
+gdp_tr = read.csv2(path_tr)
+identical(gdp_tr, gdp)
+```
+
+- Read with the default settings, `read.csv(path_tr)`, the same file stops with an error ("more columns than column names"): the sign of a wrong separator or decimal mark.
+
+## Other useful arguments
+
+- `skip =`: skip title lines above the header.
+- `colClasses = c(code = "character")`: keep codes such as `"01"` as text (leading zeros).
+- `colClasses = c(x = "NULL")`: do not read the column `x`.
+- `fileEncoding = "CP1254"`: if Turkish characters break the reading (files saved in an old Windows encoding).
+- `as.Date()` after reading: turn date strings into dates.
+- `read.table()` is the general function for any delimited text file: separator, decimal mark, header, missing-value strings are all arguments. `read.csv()` and `read.csv2()` are `read.table()` with defaults chosen for you.
+
+```{r}
+#| eval: false
+d = read.table("file.txt", header = TRUE, sep = "\t",
+               dec = ",", na.strings = c("", "-", ".."))
+```
+
+# Excel files
+
+## A clean Excel file
+
+```{r}
+isgucu = read.xlsx("../data/il_isgucu.xlsx")
+str(isgucu)
+head(isgucu)
+```
+
+- One header row, one table per sheet: `read.xlsx()` reads it directly. Default is the first sheet; another sheet: `sheet = "..."`.
+- Quick check of a panel: how many provinces per year?
+
+```{r}
+table(isgucu$year)
+```
+
+## Dates and column names
+
+```{r}
+corona = read.xlsx("../data/corona_tur_10mar-29nis_2020.xlsx")
+str(corona)
+```
+
+- `tarih` is read as a number: Excel stores dates as days since an origin. `detectDates = TRUE` reads it as a date.
+- `read.xlsx()` replaces the spaces in column names with dots. Rename before working with them.
+
+```{r}
+corona = read.xlsx("../data/corona_tur_10mar-29nis_2020.xlsx",
+                   detectDates = TRUE)
+names(corona) = c("date", "new_deaths", "total_deaths",
+                  "new_cases", "total_cases",
+                  "new_tests", "total_tests")
+corona = corona[order(corona$date), ]
+head(corona, 3)
+```
+
+## A real table from a statistical office
+
+- `il_ihracat.xlsx`: exports by province and month, as published (one sheet, 2002--2018). Opened without a header, first five columns:
+
+```{r}
+raw = read.xlsx("../data/il_ihracat.xlsx", colNames = FALSE)
+dim(raw)
+head(raw[, 1:5], 8)
+```
+
+## What is wrong with this table
+
+- title, unit and a two-row (Turkish/English) header above the data;
+- the year appears only in the first row of each block (`"2017 (r)"`: revised);
+- each block starts with a `Toplam - Total` row;
+- `"-"` means "magnitude nil" (see the footnotes);
+- notes below the table;
+- all columns are read as text.
+
+Unit (row 3): thousand US dollars.
+
+A published table is a **document**, not a data file. Reading it is input--output; turning it into a data frame is data management, done with dplyr and tidyr, the next topic. The slides stop here; the two sections below show the steps the lab asks for.
+
+## Cleaning the table, step by step
+
+```{r}
+months = c("jan", "feb", "mar", "apr", "may", "jun",
+           "jul", "aug", "sep", "oct", "nov", "dec")
+names(raw) = c("year", "pr_code", "pr_name", "total", months)  # our own column names
+
+exports = raw |>
+  slice(-(1:5)) |>                             # drop title, unit, header rows
+  filter(!is.na(pr_name)) |>                   # drop footnotes
+  mutate(year = as.integer(substr(year, 1, 4))) |>  # "2017 (r)" -> 2017
+  fill(year)                                   # fill the year down the block
+official = filter(exports, startsWith(pr_name, "Toplam"))
+exports = exports |>
+  filter(!startsWith(pr_name, "Toplam")) |>
+  mutate(pr_code = as.integer(pr_code),
+         across(c(total, all_of(months)), \(x) as.numeric(ifelse(x == "-", "0", x))))
+str(exports)
+head(exports)
+```
+
+## Check against the published totals
+
+- A cleaning step is correct only if the numbers still add up: the sum over provinces must equal the `Toplam` row of each year.
+
+```{r}
+check = exports |>
+  summarize(.by = year, sum_provinces = sum(total)) |>
+  inner_join(transmute(official, year, published = as.numeric(total)), by = "year") |>
+  mutate(diff = sum_provinces - published) |>
+  arrange(year)
+check
+```
+
+- The differences are rounding errors. 2018 contains only January: its `total` is not an annual value.
+
+# Other sources and formats
+
+## R data files: `.rds`
+
+- R has its own format for a single object, `.rds`, written by `saveRDS()` and read by `readRDS()`. Column types are preserved.
+
+```{r}
+#| eval: false
+saveRDS(corona, "corona_clean.rds")
+dat = readRDS("corona_clean.rds")
+```
+
+- Both use `gzip` compression by default: smaller files. A compressed file fetched from the web must be decompressed before loading; from local disk this is not needed.
+
+```{r}
+#| eval: false
+dat_url = "https://github.com/obakis/econ_data/raw/master/wage1.rds"
+download.file(url = dat_url, destfile = "wage1.rds", mode = "wb")
+wage1 = readRDS("wage1.rds")
+## or in one step, decompressing on the fly
+wage1 = readRDS(gzcon(url(dat_url)))
+```
+
+## Data from a package: Penn World Table
+
+::: {.content-visible when-profile="pool"}
+- The Python notes read the Penn World Table from a Parquet file.
+:::
+
+- The Penn World Table comes with the `pwt10` package:
+
+```{r}
+dim(pwt10.01)
+```
+
+- Package data keep the column types (here `country` is a factor).
+- For large data, read only what you need:
+
+```{r}
+tur = pwt10.01[pwt10.01$country == "Turkey",
+               c("year", "rgdpna", "pop")]
+tail(tur, 3)
+```
+
+## Data from the wooldridge package
+
+- The `wooldridge` package contains the data sets of Wooldridge's textbook. After `library(wooldridge)` each data set is a data frame:
+
+```{r}
+dim(wage1)
+str(wage1[, 1:6])
+```
+
+- Description of the variables: `?wage1` (help pane of Positron or RStudio).
+- Install once if needed: `install.packages("wooldridge")`.
+
+## Files on the web
+
+- The reading functions accept a URL in place of a path:
+
+```{r}
+#| eval: false
+gdp_web = read.csv("https://.../data/tur_gdp-un-inf.csv")
+```
+
+- This saves downloading the file by hand.
+- But a URL is not an archive: the file behind it can change or disappear. For your project, keep a local copy of the raw file and record the URL and the download date.
+
+## Data from other software
+
+- `foreign`: older package, reads and writes Minitab, SAS, SPSS, Stata (up to version 12).
+- `haven`: current package for SAS, SPSS and Stata.
+
+```{r}
+#| eval: false
+library(foreign)
+read.dta()    # Stata binary
+read.spss()   # SPSS
+read.xport()  # SAS XPORT
+
+library(haven)
+read_dta()    # Stata binary
+read_spss()   # SPSS
+read_sas()    # SAS sas7bdat
+read_xpt()    # SAS XPORT
+```
+
+- Both keep variable labels; `haven` returns labelled vectors, which you may need to convert before computing.
+
+# After loading
+
+## Look before you analyze
+
+```{r}
+dim(gdp)          # rows, columns
+str(gdp)          # types
+tail(gdp, 3)      # the end of the file (totals, footnotes?)
+```
+
+```{r}
+colSums(is.na(gdp))   # missing values per column
+summary(gdp$year)     # range of years
+```
+
+## Questions to answer every time
+
+- Is the number of rows what I expect (years, provinces, ...)?
+- Are numbers numbers and dates dates?
+- Where are the missing values, and why?
+- What is the unit of each variable?
+- Does the last row contain a total or a footnote rather than an observation?
+- These five questions belong in your report, not only in your head: they are the "first look at the data".
+
+## Saving your work
+
+- Save the data you prepared. Never overwrite the raw file: you must be able to redo the preparation from the original.
+
+```{r}
+saveRDS(corona, file.path(tmp, "corona_clean.rds"))
+write.csv(corona, file.path(tmp, "corona_clean.csv"),
+          row.names = FALSE)
+write.xlsx(corona, file.path(tmp, "corona_clean.xlsx"))
+sort(list.files(tmp, pattern = "csv|rds|xlsx"))
+```
+
+- `.rds` for your own work: types kept, small. CSV to share with people who use other software; Excel when they ask for it.
+- `row.names = FALSE`: otherwise an unnamed index column appears in the file and comes back as a variable next time you read it.
+
+## A round trip is not free
+
+```{r}
+str(corona$date)
+back = read.csv(file.path(tmp, "corona_clean.csv"))
+str(back$date)
+```
+
+- `.rds` would have returned a `Date`. CSV has no types: the date went out as text and came back as text.
+- So after every re-read, check the types again --- and convert: `back$date = as.Date(back$date)`.
+- The file format is part of the method, not a detail.
+
+# Lab
+
+The exercises for this lecture are in `lab_r/lab_io.qmd`.
