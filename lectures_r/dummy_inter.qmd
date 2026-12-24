@@ -591,6 +591,10 @@ b[["atndrte"]] + b[["atndrte:priGPA"]]*mu_gpa
 linearHypothesis(reg, paste0("atndrte + ", round(mu_gpa, 4), " * atndrte:priGPA = 0"))
 ```
 
+::: {.content-hidden when-profile="nolab"}
+
 # Lab
 
 The exercises for this lecture are in `lab_r/lab_dummy_inter.qmd`.
+
+:::

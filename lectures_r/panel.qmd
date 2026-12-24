@@ -18,7 +18,7 @@ This is the R version of [Panel data methods](../lectures/panel.qmd)
 (Python).
 :::
 
-The slides with the same content are in `slides/R_panel.pdf`.
+The slides with the same content are in `slides/R_panel_short.pdf`.
 
 ## Definitions
 

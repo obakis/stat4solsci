@@ -40,11 +40,11 @@ paketlerinden gelir (wooldridge, pwt10, gapminder, vdemdata).
 | 3 | Keşifsel veri analizi: sayısal özetler | [R_descriptives.pdf](slides/R_descriptives.pdf) | [Not](lectures_r/descriptives.qmd) | [lab_descriptives.qmd](lab_r/lab_descriptives.qmd){download="lab_descriptives.qmd"} | |
 | 4 | Keşifsel veri analizi: ggplot2 ile görsel keşif | [R_graphs.pdf](slides/R_graphs.pdf) | [Not](lectures_r/graphs.qmd) | [lab_graphs.qmd](lab_r/lab_graphs.qmd){download="lab_graphs.qmd"} | |
 | 5 | Ara sınav: araştırma tasarımı raporu ve sunumu (bkz. [izlence](syllabus_tr.pdf)) | | | Şablon: [midterm_report.qmd](templates/midterm_report.qmd){download="midterm_report.qmd"} | |
-| 6–7 | Basit ve çoklu doğrusal regresyon | [R_ols.pdf](slides/R_ols.pdf) | [Not](lectures_r/ols.qmd) | [lab_ols.qmd](lab_r/lab_ols.qmd){download="lab_ols.qmd"} | |
+| 6–7 | Basit ve çoklu doğrusal regresyon | [R_ols_med.pdf](slides/R_ols_med.pdf) | [Not](lectures_r/ols.qmd) | [lab_ols.qmd](lab_r/lab_ols.qmd){download="lab_ols.qmd"} | |
 | 8 | İstatistiksel çıkarım: standart hatalar, güven aralıkları, t-istatistikleri, p-değerleri | [R_inference_short.pdf](slides/R_inference_short.pdf) | [Not](lectures_r/inference_short.qmd) | [lab_inference_short.qmd](lab_r/lab_inference_short.qmd){download="lab_inference_short.qmd"} | |
 | 9–10 | Dummy değişkenler ve etkileşim terimleri | [R_dummy_inter.pdf](slides/R_dummy_inter.pdf) | [Not](lectures_r/dummy_inter.qmd) | [lab_dummy_inter.qmd](lab_r/lab_dummy_inter.qmd){download="lab_dummy_inter.qmd"} | [hls2011.csv](data/hls2011.csv) |
-| 11 | Temel farkların farkı yaklaşımı | [R_pooled.pdf](slides/R_pooled.pdf) | [Not](lectures_r/pooled.qmd) | [lab_pooled.qmd](lab_r/lab_pooled.qmd){download="lab_pooled.qmd"} | [tanzim_pooled.csv](data/tanzim_pooled.csv) |
-| 12 | Panel veri analizi | [R_panel.pdf](slides/R_panel.pdf) | [Not](lectures_r/panel.qmd) | [lab_panel.qmd](lab_r/lab_panel.qmd){download="lab_panel.qmd"} | |
+| 11 | Temel farkların farkı yaklaşımı | [R_DD_short.pdf](slides/R_DD_short.pdf) | [Not](lectures_r/pooled.qmd) | [lab_pooled.qmd](lab_r/lab_pooled.qmd){download="lab_pooled.qmd"} | [tanzim_pooled.csv](data/tanzim_pooled.csv) |
+| 12 | Panel veri analizi | [R_panel_short.pdf](slides/R_panel_short.pdf) | [Not](lectures_r/panel.qmd) | [lab_panel.qmd](lab_r/lab_panel.qmd){download="lab_panel.qmd"} | |
 | 13–14 | Poster sunumları ve sözlü savunma (bkz. [izlence](syllabus_tr.pdf)) | | | | |
 
 ## Kaynaklar

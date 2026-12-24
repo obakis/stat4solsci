@@ -39,6 +39,7 @@ RI203_old.pdf
 *.docx
 
 # Management files
+*.Rnw
 _create.sh
 _update.sh
 _yayin.sh

@@ -418,6 +418,10 @@ vdem |>
   slice(14:19)
 ```
 
+::: {.content-hidden when-profile="nolab"}
+
 # Lab
 
 The case studies for this lecture are in `lab_r/lab_descriptives.qmd`.
+
+:::

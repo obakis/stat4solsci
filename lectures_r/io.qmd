@@ -82,7 +82,13 @@ quarto render lab_io.qmd --to html
 
 - R resolves a file name relative to the working directory (`getwd()`, `setwd()`: see the introduction).
 - In these notes the data are one folder up: `"../data/<file>"`.
+
+::: {.content-hidden when-profile="nolab"}
+
 - In the labs the data are in a `data` folder next to the `.qmd` file: `"data/<file>"`.
+
+:::
+
 - When you **render** a document, the working directory is the folder of that document --- not the one you set in the console. Rendering starts a new R session.
 - Never `"C:/Users/...."`: it works on one computer only, and breaks on every other one --- including your own, after you move the folder.
 
@@ -426,6 +432,10 @@ str(back$date)
 - So after every re-read, check the types again --- and convert: `back$date = as.Date(back$date)`.
 - The file format is part of the method, not a detail.
 
+::: {.content-hidden when-profile="nolab"}
+
 # Lab
 
 The exercises for this lecture are in `lab_r/lab_io.qmd`.
+
+:::

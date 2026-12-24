@@ -15,7 +15,7 @@ This is the R version of [Regression analysis](../lectures/ols.qmd)
 (Python).
 :::
 
-The slides with the same content are in `slides/R_ols.pdf`.
+The slides with the same content are in `slides/R_ols_med.pdf`.
 
 # Introduction
 

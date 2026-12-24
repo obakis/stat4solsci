@@ -476,6 +476,10 @@ my_summary(pwt1, pop, 2010)
 # for (v in c("gdp_pc", "pop")) my_summary(pwt1, v, 2010)
 ```
 
+::: {.content-hidden when-profile="nolab"}
+
 # Lab
 
 The exercises for this lecture are in `lab_r/lab_dplyr.qmd`.
+
+:::

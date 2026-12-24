@@ -344,6 +344,10 @@ dz$v3 <- NULL # deletes v3
 dz
 ```
 
+::: {.content-hidden when-profile="nolab"}
+
 # Lab
 
 The exercises for this lecture are in `lab_r/lab_intro.qmd`.
+
+:::

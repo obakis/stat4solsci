@@ -628,6 +628,10 @@ postscript("myfile.ps")	#postscript file
 **Alternatively:** Instead of opening, printing and closing a device, it is possible to
 print an existing plot in the graphics window to a device using `dev.copy()` and `dev.print()`.
 
+::: {.content-hidden when-profile="nolab"}
+
 # Lab
 
 The exercises for this lecture are in `lab_r/lab_graphs.qmd`.
+
+:::

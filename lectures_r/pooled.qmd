@@ -17,7 +17,7 @@ This is the R version of [DiD with pooled cross-sections](../lectures/pooled.qmd
 (Python).
 :::
 
-The slides with the same content are in `slides/R_pooled.pdf`.
+The slides with the same content are in `slides/R_DD_short.pdf`.
 
 ## DD with 2 groups and 2 time periods
 
@@ -346,8 +346,10 @@ dd_ctr=lm(rprice ~ nearinc*y81 + age + agesq + intst + rooms + baths,
 ```{r}
 #| echo: false
 #| results: asis
+cat("```{=html}\n")   # raw HTML: otherwise the stars of the note are read as markdown
 stargazer(dd, dd_ctr, type = "html", summary=FALSE, float = FALSE, single.row=TRUE,
            keep.stat=c("n","adj.rsq") )
+cat("\n```\n")
 ```
 
 2. Second, a potential problem with using only two periods is that
