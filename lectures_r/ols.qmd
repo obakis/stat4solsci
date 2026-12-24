@@ -10,11 +10,6 @@ lang: en
 library(wooldridge)
 ```
 
-::: {.content-visible when-profile="pool"}
-This is the R version of [Regression analysis](../lectures/ols.qmd)
-(Python).
-:::
-
 The slides with the same content are in `slides/R_ols_med.pdf`.
 
 # Introduction
@@ -145,30 +140,160 @@ The slides with the same content are in `slides/R_ols_med.pdf`.
   - $u$: error term or disturbance that represents all factors other than $x$ that affect $y$.
   - $\beta_1$: slope parameter, $\beta_0$: constant term or intercept
 
-- **Ex.** $wage=\beta_0+\beta_1 educ+u$  where $u$ represents experience, ability, family background, quality of education etc.
-- Let us take first differences of the SRM:
-  $$
-  \Delta wage=\beta_1\Delta educ +  \Delta u
-  $$
-- When we compare any two individuals, the difference in $wage$ may come either from differences in $educ$ or from differences in other factors ($u$).
-- To attribute the wage difference exclusively to education, the two individuals must have the same other characteristics---we need to "hold other factors fixed". Since $u$ represents all factors other than $educ$, this translates as $\Delta u=0$. Thus $\Delta wage=\beta_1\Delta educ$ only if $\Delta u=0$, which gives $\beta_1=\Delta wage/\Delta educ$: ceteris paribus is what allows us to recover $\beta_1$ directly from the comparison.
+```{r}
+#| include: false
+data("wage1")
+s  = coef(lm(wage ~ educ, data=wage1))            # SRM
+m  = coef(lm(wage ~ educ + exper, data=wage1))    # MRM
+a1 = s[["educ"]]                                          # wage  on educ
+a2 = coef(lm(exper ~ educ, data=wage1))[["educ"]]         # exper on educ
+b1 = coef(lm(wage ~ exper, data=wage1))[["exper"]]        # wage  on exper
+b2 = coef(lm(educ ~ exper, data=wage1))[["exper"]]        # educ  on exper
+f2 = function(x) sprintf("%.2f", x)
+f3 = function(x) sprintf("%.3f", x)
+```
 
-- **A useful intuition: one equation, two unknowns.**
-  Compare two individuals with $\Delta educ=1$. Then
-  $$
-  \Delta wage=\beta_1+\Delta u .
-  $$
-  The data give $\Delta wage$. The unknowns are $\beta_1$ and $\Delta u$: one equation with two unknowns cannot be solved. Setting $\Delta u=0$ is the *technical device* that pins down $\beta_1$, and it has a specific meaning: **ceteris paribus**---the two individuals are identical in every other respect.
-- This is how we *define* $\beta_1$: first we obtain it under the ceteris paribus comparison, and *then* we judge whether that comparison is plausible. If it is, we can trust the estimate of $\beta_1$; if not---for instance, because experience is in $u$ and is correlated with $educ$---we cannot.
-- Formally, the ceteris paribus idea is captured by the zero conditional mean assumption
-  $$
-  E[u\mid educ]=0 ,
-  $$
-  i.e. the average of $u$ is zero and does not depend on $educ$, so the ceteris paribus comparison is valid on average.
+## Comparing two people
 
-- In practice, this would require individuals with different levels of education to have the same levels of ability, experience, family background etc.
-- Unfortunately, that cannot be true in this SRM. We will see in next weeks that accounting for experience is easy, while we will have a hard time to control for ability and family background.
-- Thus, the major issue is whether the **ceteris paribus** principle is respected. How can we be sure that $\Delta u=0$ when $educ$ changes, while $u$ is not directly observed? $\Rightarrow$ randomization (if possible!)
+- We want to know the effect of education on wage:
+
+  $$
+  wage=\beta_0+\beta_1 educ+u
+  $$
+
+  $u$ contains all other factors that affect wage: experience, ability, family background, etc.
+
+- **Meaning of $\beta_1$**: how much the wage changes with one more year of education when everything in $u$ stays the same (*ceteris paribus*).
+
+- How can we find it? Compare two people. Let $\Delta$ be the difference *between these two people* (not a change over time):
+
+  $$
+  \Delta wage=\beta_1\Delta educ+\Delta u
+  $$
+
+- Say the first one has one more year of education, $\Delta educ=1$. Then
+
+  $$
+  \Delta wage=\beta_1+\Delta u
+  $$
+
+- We see $\Delta wage$ in the data. We do not know $\beta_1$, and we do not see $\Delta u$: **one equation, two unknowns**.
+
+- If the two people were the same in everything else, we would have $\Delta u=0$ and the wage difference would be $\beta_1$. But two people are never the same in everything else.
+
+- Does a third person help? We get one more equation, but also one more unknown: this person has his or her own $u$.
+
+- So more data alone do not solve the problem. We need an assumption about $u$.
+
+## From two people to averages
+
+- We cannot ask that two people are the same. We can ask for less: that people with different education are the same **on average** in everything else. This is the **zero conditional mean assumption** (ZCMA):
+
+  $$
+  E(u\mid educ)=0
+  $$
+
+- Compare the average wage of two groups, with $x+1$ and with $x$ years of education:
+
+  $$
+  E(wage\mid x+1)-E(wage\mid x)=\beta_1+\underbrace{E(u\mid x+1)-E(u\mid x)}_{=\,0\text{ with ZCMA}}
+  $$
+
+  Again one equation and two unknowns. ZCMA says that the second unknown is zero: we put $\Delta u=0$.
+
+- ZCMA does *not* say that $\Delta u=0$ for each pair of people. For some pairs $\Delta u$ is positive, for others negative. On average they cancel.
+
+## What do we do with $\Delta u$?
+
+- In the `wage1` data we compare all people with each other and take a (weighted) average of the wage differences per year of education:
+
+  | On average, people with | educ | $u$ | wage |
+  |---|---|---|---|
+  | one more year of education | 1 | ? | `r f3(a1)` |
+
+  We do not see the difference in $u$. Put the numbers into the model:
+
+  $$
+  `r f3(a1)`=\beta_1+\Delta u
+  $$
+
+  One equation, two unknowns.
+
+- With ZCMA **we put $\Delta u=0$**. Only now can we find $\beta_1$: $\hat\beta_1=$ `r f3(a1)`. This is what OLS does:
+
+```{r}
+data("wage1")
+coef(lm(wage ~ educ, data=wage1))
+```
+
+- One equation with one unknown is easy. The difficult step is $\Delta u=0$.
+
+- `lm` puts $\Delta u=0$ in every data set. It does not ask us if this is true. We must ask it ourselves.
+
+- What if it is not true? Say people with more education also have more ability. Then a part of the `r f3(a1)` dollars comes from ability. But we put $\Delta u=0$, so this part goes to education.
+
+- Experience is also in $u$. Do people with more and with less education have the same experience? We will check this later.
+
+- Do not mix three things:
+
+  - **Meaning**: $\beta_1$ is the effect of one more year of education, other factors fixed. This is what we want to know.
+
+  - **Assumption**: ZCMA, $\Delta u=0$ on average. It allows us to learn $\beta_1$ from the data.
+
+  - **Estimation**: OLS. It puts $\Delta u=0$ and gives a number, $\hat\beta_1$, in every data set. This number is a good estimate of $\beta_1$ only if the assumption is true.
+
+## And $\beta_0$? How high is the line?
+
+- The slope says how *steep* the line is. It does not say how *high* it is: we can move the line up or down and the slope stays the same.
+
+```{r}
+#| echo: false
+#| fig-height: 3.4
+#| fig-width: 7
+par(mar=c(3,3,0.3,0.3), mgp=c(1.8,0.6,0), cex=0.8)
+plot(wage ~ educ, data=wage1, pch=16, cex=0.5, col="grey75", ylim=c(-3,14), xlim=c(0,18),
+     xlab="educ", ylab="wage")
+abline(s[1]+2, s[2], lty=2, col="firebrick")
+abline(s[1],   s[2], lwd=2, col="darkcyan")
+abline(s[1]-2, s[2], lty=2, col="firebrick")
+points(mean(wage1$educ), mean(wage1$wage), pch=19, cex=1.4)
+points(0, s[1], pch=1, cex=1.6, lwd=2)
+text(0, s[1]-0.2, expression(hat(beta)[0]), pos=4, offset=0.9)
+text(3, s[1]+2+s[2]*3, "too high", pos=3, offset=0.9, col="firebrick")
+text(6, s[1]-2+s[2]*6, "too low", pos=1, offset=0.9, col="firebrick")
+text(mean(wage1$educ)+0.3, 0, "average person", pos=4)
+arrows(mean(wage1$educ)+0.6, 0.6, mean(wage1$educ)+0.1, mean(wage1$wage)-0.7, length=0.06)
+text(0, 13, paste(sum(wage1$wage>14), "wages above 14 are not shown"), pos=4, cex=0.8, col="grey40")
+```
+
+- Look at the average person. We know the slope, $\hat\beta_1=$ `r f3(a1)`:
+
+  $$
+  \underbrace{`r f2(mean(wage1$wage))`}_{\text{average wage}}
+  =\beta_0+`r f3(a1)`\times
+  \underbrace{`r f3(mean(wage1$educ))`}_{\text{average educ}}
+  +\underbrace{\;?\;}_{\text{average } u}
+  $$
+
+  Again one equation, two unknowns: $\beta_0$ and the average of $u$.
+
+- Again we need an assumption: $E(u)=0$. **We put the average of $u$ equal to zero**. Then
+
+  $$
+  \hat\beta_0=`r f2(mean(wage1$wage))`-`r f2(a1*mean(wage1$educ))`=`r f2(s[1])`
+  $$
+
+  This is the formula $\hat\beta_0=\bar y-\hat\beta_1\bar x$.
+
+- So the line goes through the average person. If it is higher, people earn on average less than the line says. If it is lower, they earn on average more.
+
+- What does `r f2(s[1])` mean? It is the predicted wage of somebody with no education at all. A negative wage makes no sense, and only `r sum(wage1$educ==0)` of the `r nrow(wage1)` people have $educ=0$. Here $\hat\beta_0$ only sets the height of the line.
+
+- What if $E(u)=0$ is not true? Say the other factors add 2 dollars to the wage on average. Then these 2 dollars go into $\hat\beta_0$: the line is higher by 2, but the slope does not change. So this assumption is harmless for $\hat\beta_1$.
+
+- The strong assumption is the other one, $\Delta u=0$: the average of $u$ is the same *at every level of education*.
+
+- How can we be sure that $\Delta u=0$ when $educ$ changes, while we do not observe $u$? $\Rightarrow$ randomization (if possible!)
 
 ## Randomization: effects of fertilizer on crop yield
 
@@ -205,7 +330,7 @@ The slides with the same content are in `slides/R_ols_med.pdf`.
 
 ## Ceteris paribus and randomization
 
-- The ceteris paribus principle requires that $\Delta u = 0$ is the case when $\Delta x \neq 0$. This can be formalized as $E(u \mid x )=0$, which is known as the **zero conditional mean assumption**.
+- With randomization other factors are on average the same when $x$ changes: $\Delta u=0$ on average. This is the **zero conditional mean assumption**, $E(u \mid x )=0$.
 - How to interpret this hypothesis? For this, consider again the wage model
   $$
   wage = \beta_0+\beta_1 educ + u
@@ -324,7 +449,7 @@ coef(reg)[1] + coef(reg)[2]
   \delta_0  = E(wage|female=1) - E(wage|female=0)
   $$
   so that the difference in hourly wages ($\delta_0$) is only due to gender itself.
-  All other characteristics are assumed to be the same for both genders.
+  All other characteristics are assumed to be the same on average for both genders.
 
 - In reality, we doubt that the zero conditional mean assumption holds.
   There are various factors that differ between women and men. Think about average education, experience, job quality etc.
@@ -358,60 +483,139 @@ reg
 
 - This example showed *that* adding a control variable changes the coefficient and its interpretation. It left open a deeper question: what does "holding a variable fixed" mean when that variable actually varies in the data? The next example addresses this question.
 
-## Motivation for MRA: second example
+## Why the simple regression is not enough
 
-- Consider the following SRM
-  $$
-  wage=\beta_0+\beta_1educ+u
-  $$
-  One of the main concerns with the SRM is the violation of the zero conditional mean assumption, i.e.
-  $E(u\mid educ)\neq 0$. The reason is that there may be some factors, say $exper$, affecting $wage$ and related with $educ$ so that $Cov(educ,exper)\neq 0$.
-- In the SRM $exper$ (and similar factors) are in the error term $u$.
-  As a result $E(u\mid educ) \neq 0$ given that $u$ contains $exper$. This is why we cannot apply the ceteris paribus approach.
-
-- The MRM that controls for experience is
-  $$
-  wage=\beta_0+\beta_1educ+\beta_2exper + u
-  $$
+- Back to education and wage. In the simple regression experience is a part of $u$. ZCMA then needs that people with different education have the same experience *on average*. We can check this:
 
 ```{r}
-reg = lm(wage ~ educ + exper, data=wage1)
-reg
+aggregate(exper ~ educ, data=wage1, FUN=mean, subset=educ %in% c(8,12,16))
 ```
 
-- Compared to the SRM, the MRM effectively
-  takes $exper$ out of the error term and puts it explicitly in the equation. The big advantage is that
-  we are able to measure the effect of education on wage, **holding experience fixed**.
+- It is not true. People who stay at school longer start to work later.
 
-- **Question 1: How do we estimate $\beta_1$ and $\beta_2$?**
-  To answer this, consider
-  $$
-  \Delta wage=\beta_1\Delta educ+\beta_2\Delta exper+\Delta v .
-  $$
-  When we compare two people with $\Delta educ=1$, we generally also have $\Delta exper\neq 0$, and $\Delta v$ is unobserved, so a single comparison cannot isolate $\beta_1$. We need two independent sources of variation:
-  - pairs with the *same experience* but different education $\Rightarrow$ learn about $\beta_1$;
-  - pairs with the *same education* but different experience $\Rightarrow$ learn about $\beta_2$.
+- So when we compare two groups with different education, two things change at the same time: education goes up and experience goes down. The slope `r f2(a1)` mixes the two effects.
 
-- With exact matches we could compare within education--experience cells. Real data rarely have exact matches, so OLS combines all comparisons and chooses $(\beta_1,\beta_2)$ that make the residuals $\Delta v_i$ as small as possible in squared distance (best-fitting plane). We do not solve for $\Delta v$; it is whatever is left over.
+- Remark: the simple regression does *not* need people with exactly the same experience. It needs that experience and education are not related.
 
-- **Question 2: What does "holding experience fixed" mean, and how does it differ from ceteris paribus in the SRM?**
-  In the SRM, experience is *inside* $u$, where we assume that there are no systematic experience differences across education groups---a strong assumption about the joint distribution of $educ$ and $exper$ in the data.
+## A shopping example
 
-- In contrast, in the MRM, experience is a *regressor*. "Holding experience fixed" is used in the *definition* of $\beta_1$ as a partial effect: the counterfactual wage difference for a one-unit education difference between two people if they had the same experience. It is **not** an assumption that everyone in the data has the same experience.
-- When $\Delta educ=1$, we have
-  $$
-  \Delta wage = \beta_1+\beta_2\Delta exper+\Delta v .
-  $$
-  Assuming $\Delta v=0$, we can decompose the raw wage difference into $\beta_1$ and $\beta_2\Delta exper$. This is the model that separates the two parts. For instance, if $\beta_2>0$, a pair with $\Delta exper=2$ would show a larger $\Delta wage$ than a pair with $\Delta exper=1$ (holding $\Delta educ=1$ and $\Delta v=0$). The parameter $\beta_1$ itself is the same regardless of which $\Delta exper$ characterizes the pair; the ceteris paribus reading corresponds to $\Delta exper=0$, i.e. "holding experience fixed."
+- You buy apples and bread. You have two receipts. They show what you bought and the total, but *not* the prices:
 
-- **The difference:** the SRM requires the data to contain people with the same experience; the MRM defines the coefficient through a same-experience comparison while allowing different education groups to have different experience.
-- The zero conditional mean assumption for the MRM:
-  $$
-  E(u\mid educ,exper)=0,
-  $$
-  i.e. the expected value of $u$ (ability, etc.) is the same (zero) for all combinations of $educ$ and $exper$.
+  |  | apples (kg) | bread | total |
+  |---|---|---|---|
+  | Receipt 1 | 4 | 1 | 14 |
+  | Receipt 2 | 2 | 3 | 12 |
 
-- **An analogy:** In the MRM, "holding experience fixed" is not a restriction that $\Delta exper=0$ **in the data**. It is not assumed, it is not imposed. It is the point at which the derivative is evaluated---exactly as in calculus, the partial derivative of $f(x,y)$ with respect to $x$ at fixed $y$ is defined even when the sample has varying $y$.
+- What is the price of apples? The first receipt alone does not tell us. Apples at 3 and bread at 2 give 14. Apples at 2 and bread at 6 also give 14. One equation, two unknowns.
+
+- With two receipts there is only one answer: apples 3, bread 2.
+
+  $$
+  4\times 3+1\times 2=14,\qquad 2\times 3+3\times 2=12
+  $$
+
+- We did not find one price first and then the other. We found the two prices **together**: they fit both receipts.
+
+## From the shop to wages
+
+- Take experience out of $u$ and put it into the model, $wage=\beta_0+\beta_1educ+\beta_2exper+u$. For two people:
+
+  $$
+  \Delta wage=\beta_1\Delta educ+\beta_2\Delta exper+\Delta u
+  $$
+
+  Each comparison of two people is like a receipt:
+
+  | Shop | Wages |
+  |---|---|
+  | total | difference in wage |
+  | quantities of apples and bread | differences in education and experience |
+  | the two prices (unknown) | $\beta_1$ and $\beta_2$ (unknown) |
+  | we forget the bread | simple regression: experience is in $u$ |
+
+- There is one difference. A receipt contains only apples and bread. Wages also contain $u$: ability, family background, etc. So each comparison has one more unknown, $\Delta u$. What do we do with it?
+
+## What do we do with $\Delta u$ this time?
+
+- We need two "receipts". We do not take two people, but two averages from the `wage1` data:
+
+  | On average, people with | educ | exper | $u$ | wage |
+  |---|---|---|---|---|
+  | (A) one more year of education | 1 | `r f3(a2)` | ? | `r f3(a1)` |
+  | (B) one more year of experience | `r f3(b2)` | 1 | ? | `r f3(b1)` |
+
+  For example (A): people with one more year of education have `r f3(-a2)` years less experience, and their wage is higher by `r f3(a1)` dollars. We do not see the difference in $u$.
+
+- Put them into the model:
+
+  $$
+  \begin{aligned}
+  `r f3(a1)` &= \beta_1-`r f3(-a2)`\,\beta_2+\Delta u_A && \text{(A)}\\
+  `r f3(b1)` &= -`r f3(-b2)`\,\beta_1+\beta_2+\Delta u_B && \text{(B)}
+  \end{aligned}
+  $$
+
+  Two equations, but **four** unknowns: $\beta_1$, $\beta_2$, $\Delta u_A$, $\Delta u_B$.
+
+- What is $\Delta u_A$? It is the difference in everything else, for example ability, between people with one more year of education and the others.
+
+- Here we use the zero conditional mean assumption:
+
+  $$
+  E(u\mid educ, exper)=0
+  $$
+
+  On average, people with different education and experience are the same in everything else. So **we put $\Delta u_A=0$ and $\Delta u_B=0$**.
+
+- Only now do we have two equations and two unknowns, as with the receipts. The two numbers that fit both are $\hat\beta_1=$ `r f3(m[["educ"]])` and $\hat\beta_2=$ `r f3(m[["exper"]])`. OLS gives the same:
+
+```{r}
+coef(lm(wage ~ educ + exper, data=wage1))
+```
+
+- Two equations with two unknowns are easy. The difficult step is $\Delta u=0$.
+
+- `lm` puts $\Delta u=0$ in every data set. It does not ask us if this is true. We must ask it ourselves.
+
+- What if it is not true? Say people with more education also have more ability. Then $\Delta u_A>0$: a part of the `r f3(a1)` dollars comes from ability. But we put $\Delta u_A=0$, so this part goes to education, and `r f3(m[["educ"]])` is too high.
+
+- The same thing happened in the simple regression. There we also put $\Delta u=0$. But experience was in $u$, and we saw that it is not the same.
+
+## Is "holding experience fixed" also an assumption?
+
+- **Question**: in the simple regression we *assume* that people have the same experience. In the multiple regression we say "*if* they had the same experience". Is this not the same assumption?
+
+- No. Look at receipt 1 again: 4 kilos of apples, 1 bread, total 14.
+
+  - The simple regression makes a **claim**: "There is no bread in the bag." So a kilo of apples costs $14/4=3.5$. The claim is false, and the price is wrong.
+
+  - The multiple regression asks a **question**: "How much would we pay without the bread?" We know that there is bread in the bag, and we know its price, 2. So we can calculate: $14-2=12$, and a kilo of apples costs $12/4=3$.
+
+- A claim can be false. A question cannot be false: we never said that there is no bread.
+
+- The same with wages. Take (A), people with one more year of education:
+
+  $$
+  `r f3(a1)` = \beta_1-`r f3(-a2)`\,\beta_2+\Delta u_A
+  $$
+
+  - The simple regression **claims**: "Their experience is the same as the others." This is false: they have `r f3(-a2)` years less. The result is `r f3(a1)`.
+
+  - The multiple regression **asks**: "How much more would they earn with the same experience?" We know that they do not have the same experience. They have `r f3(-a2)` years less, and one year is worth `r f3(m[["exper"]])` dollars. This costs them `r f3(-a2)` $\times$ `r f3(m[["exper"]])` $=$ `r f3(-a2*m[["exper"]])` dollars. With the same experience the difference would be `r f3(a1)` $+$ `r f3(-a2*m[["exper"]])` $=$ `r f3(m[["educ"]])` dollars.
+
+- This is **holding experience fixed**, or **controlling for experience**. It is a calculation. It says nothing about who is in the data.
+
+- So, is there no assumption in the multiple regression? There is one. But it is not about experience, it is about what is still in $u$:
+
+  |  | Simple regression | Multiple regression |
+  |---|---|---|
+  | What is in $u$? | experience, ability, ... | ability, ... |
+  | We put $\Delta u=0$. So we claim: | on average the same experience, the same ability, ... | on average the same ability, ... |
+  | Is this true? | No. We see that experience is different. | We do not know. We do not see ability. |
+
+- We need this assumption to find the "price" of experience, `r f3(m[["exper"]])`. And we suppose that each year of experience has the same price.
+
+- In the multiple regression we assume *less*, not nothing. We control for what we can measure, so that $\Delta u=0$ becomes more plausible for what we cannot measure.
 
 ## Motivation for MRA: third example
 
@@ -434,8 +638,8 @@ reg
 - We say: Regressing (or running a regression of)  $y$ on $x_1,x_2,\dots,x_k$
 - Meaning of the **intercept** $\hat \beta_0$: predicted value of $y$ when all independent variables are equal to zero.
 - Fitted values (or regression line): $\hat y = \hat \beta_0+\hat \beta_1 x_1+\dots+\hat \beta_k x_k$
-- Meaning of the **slope estimate** $\hat \beta_j$:  [Remember: $\Delta \hat y = \hat \beta_j \Delta x_j$] The amount $y$ changes when $x_j$ changes by one unit **holding all other factors fixed** (both observed and unobserved). This is known also as the **partial effect** (ceteris paribus) of  $x_j$ on $y$.
-- By including the explanatory variables other than $x_j$ we are **controlling for them** (holding them fixed). Moreover, we assume $\Delta u=0$ when $x$ changes, so that we have a ceteris paribus interpretation.
+- Meaning of the **slope estimate** $\hat \beta_j$:  [Remember: $\Delta \hat y = \hat \beta_j \Delta x_j$] The amount $\hat y$ changes when $x_j$ changes by one unit **holding the other explanatory variables fixed**. This is known also as the **partial effect** of  $x_j$ on $y$.
+- By including the explanatory variables other than $x_j$ we are **controlling for them** (holding them fixed). The factors in $u$ are not controlled for. For a ceteris paribus interpretation we must assume $\Delta u=0$ when $x_j$ changes.
 - Ex. Hourly wage equation: $\log(wage)=\beta_0+\beta_1educ+\beta_2exper +\beta_3tenure + u$.
 
 ```{r}
@@ -576,7 +780,7 @@ reg1 <- lm(colGPA ~ hsGPA+ACT, data=gpa1)
 reg1
 reg2 <- lm(hsGPA ~ ACT, data=gpa1)
 rhat = residuals(reg2)
-reg3 <- lm(colGPA ~ rhat, data=gpa1) # SRM and MRM give almost same slope !
+reg3 <- lm(colGPA ~ rhat, data=gpa1) # the same slope as in the MRM!
 reg3
 ```
 
