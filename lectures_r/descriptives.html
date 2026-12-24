@@ -208,8 +208,8 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../lectures_r/data_loading.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Dynamic Documents and Data Loading (R)</span></a>
+  <a href="../lectures_r/io.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data Input–Output and Dynamic Documents</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -294,10 +294,9 @@ window.Quarto = {
   <li><a href="#cross-tables-with-a-grouping-variable" id="toc-cross-tables-with-a-grouping-variable" class="nav-link" data-scroll-target="#cross-tables-with-a-grouping-variable"><span class="header-section-number">3.3</span> Cross Tables with a Grouping Variable</a></li>
   <li><a href="#quantile-analysis-distribution-of-democracy" id="toc-quantile-analysis-distribution-of-democracy" class="nav-link" data-scroll-target="#quantile-analysis-distribution-of-democracy"><span class="header-section-number">3.4</span> Quantile Analysis: Distribution of Democracy</a></li>
   </ul></li>
-  <li><a href="#programming-with-dplyr" id="toc-programming-with-dplyr" class="nav-link" data-scroll-target="#programming-with-dplyr"><span class="header-section-number">4</span> Programming with dplyr</a>
+  <li><a href="#ranking-and-inequality" id="toc-ranking-and-inequality" class="nav-link" data-scroll-target="#ranking-and-inequality"><span class="header-section-number">4</span> Ranking and Inequality</a>
   <ul class="collapse">
-  <li><a href="#programming-with-dplyr-embracing" id="toc-programming-with-dplyr-embracing" class="nav-link" data-scroll-target="#programming-with-dplyr-embracing"><span class="header-section-number">4.1</span> Programming with dplyr: Embracing <code>{ }</code></a></li>
-  <li><a href="#dynamic-selection-with-the-.data-pronoun" id="toc-dynamic-selection-with-the-.data-pronoun" class="nav-link" data-scroll-target="#dynamic-selection-with-the-.data-pronoun"><span class="header-section-number">4.2</span> Dynamic Selection with the <code>.data</code> Pronoun</a></li>
+  <li><a href="#ranking-and-inequality-1" id="toc-ranking-and-inequality-1" class="nav-link" data-scroll-target="#ranking-and-inequality-1"><span class="header-section-number">4.1</span> Ranking and Inequality</a></li>
   </ul></li>
   <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab"><span class="header-section-number">5</span> Lab</a></li>
   </ul>
@@ -879,67 +878,48 @@ income_group Cl. Autoc. El. Autoc. El. Democ. Lib. Democ. Sum
 </div>
 </section>
 </section>
-<section id="programming-with-dplyr" class="level1" data-number="4">
-<h1 data-number="4"><span class="header-section-number">4</span> Programming with dplyr</h1>
-<section id="programming-with-dplyr-embracing" class="level2" data-number="4.1">
-<h2 data-number="4.1" class="anchored" data-anchor-id="programming-with-dplyr-embracing"><span class="header-section-number">4.1</span> Programming with dplyr: Embracing <code>{ }</code></h2>
+<section id="ranking-and-inequality" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Ranking and Inequality</h1>
+<section id="ranking-and-inequality-1" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="ranking-and-inequality-1"><span class="header-section-number">4.1</span> Ranking and Inequality</h2>
 <ul>
-<li>When writing custom wrapper functions, standard evaluation fails because <code>dplyr</code> uses data masking.</li>
-<li>The <code>{ }</code> (embrace) operator injects the function argument directly into the data-masking context.</li>
-<li>Essential for building reusable, modular empirical pipelines.</li>
+<li><code>min_rank()</code>: Ranking within groups.</li>
+<li><code>ntile()</code>: Divides data into <span class="math inline">\(n\)</span> buckets for quantile analysis (e.g., top 10% vs.&nbsp;bottom 10%).</li>
+<li><code>cume_dist()</code>: Computes cumulative distribution function (0 to 1). See also <code>percent_rank()</code>.</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Custom function to compute summary stats for any variable</span></span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>my_summary <span class="ot">&lt;-</span> <span class="cf">function</span>(data, var, yr) {</span>
-<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  data <span class="sc">|&gt;</span></span>
-<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(year <span class="sc">==</span> yr) <span class="sc">|&gt;</span></span>
-<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>({{ var }})) <span class="sc">|&gt;</span></span>
-<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(</span>
-<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">n =</span> <span class="fu">n</span>(),</span>
-<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">mean_val =</span> <span class="fu">mean</span>({{ var }}),</span>
-<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">sd_val =</span> <span class="fu">sd</span>({{ var }})</span>
-<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Apply the custom function to gdp_pc</span></span>
-<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a><span class="fu">my_summary</span>(vdem, gdp_pc, <span class="dv">2010</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rank top 3 countries by GDP per capita in 2019</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>vdem <span class="sc">|&gt;</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2019</span>) <span class="sc">|&gt;</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rank =</span> <span class="fu">min_rank</span>(<span class="fu">desc</span>(gdp_pc))) <span class="sc">|&gt;</span></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(rank <span class="sc">&lt;=</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(country, year, gdp_pc, rank)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>    n mean_val   sd_val
-1 173 35.23821 36.82043</code></pre>
+<pre><code>     country year  gdp_pc rank
+1    Ireland 2019 149.770    3
+2      Qatar 2019 167.513    2
+3 Luxembourg 2019 181.069    1</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">my_summary</span>(vdem, dem_lib, <span class="dv">2010</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>    n  mean_val    sd_val
-1 178 0.4090618 0.2706037</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="co"># A loop version fails, because {{ }} does not accept string variable names:</span></span>
-<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="co"># for (v in c("gdp_pc", "dem_lib")) my_summary(vdem, v, 2010)</span></span>
-<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="co"># The .data pronoun solution is shown in the next frame.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</section>
-<section id="dynamic-selection-with-the-.data-pronoun" class="level2" data-number="4.2">
-<h2 data-number="4.2" class="anchored" data-anchor-id="dynamic-selection-with-the-.data-pronoun"><span class="header-section-number">4.2</span> Dynamic Selection with the <code>.data</code> Pronoun</h2>
-<ul>
-<li>When column names are stored as character vectors, <code>{ }</code> cannot be used.</li>
-<li>The <code>.data</code> pronoun allows explicit indexing using <code>.data[[var_name]]</code>.</li>
-</ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>vars_to_summarize <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"gdp_pc"</span>, <span class="st">"dem_lib"</span>)</span>
-<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Using .data[[var]] inside a loop</span></span>
-<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (v <span class="cf">in</span> vars_to_summarize) {</span>
-<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> vdem <span class="sc">|&gt;</span></span>
-<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2010</span>, <span class="sc">!</span><span class="fu">is.na</span>(.data[[v]])) <span class="sc">|&gt;</span></span>
-<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">mean_val =</span> <span class="fu">mean</span>(.data[[v]]),</span>
-<span id="cb50-8"><a href="#cb50-8" aria-hidden="true" tabindex="-1"></a>              <span class="at">sd_val =</span> <span class="fu">sd</span>(.data[[v]])</span>
-<span id="cb50-9"><a href="#cb50-9" aria-hidden="true" tabindex="-1"></a>              )</span>
-<span id="cb50-10"><a href="#cb50-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(res)</span>
-<span id="cb50-11"><a href="#cb50-11" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Compute decile ranks for inequality analysis in 2019</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>vdem <span class="sc">|&gt;</span></span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2019</span>, <span class="sc">!</span><span class="fu">is.na</span>(gdp_pc)) <span class="sc">|&gt;</span></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">decile =</span> <span class="fu">ntile</span>(gdp_pc, <span class="dv">10</span>),</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">cum_d =</span> <span class="fu">cume_dist</span>(gdp_pc)</span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(country, gdp_pc, decile, cum_d) <span class="sc">|&gt;</span></span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(gdp_pc)) <span class="sc">|&gt;</span></span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">14</span><span class="sc">:</span><span class="dv">19</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>  mean_val   sd_val
-1 35.23821 36.82043
-   mean_val    sd_val
-1 0.4090618 0.2706037</code></pre>
+<pre><code>  country  gdp_pc decile     cum_d
+1  Canada 104.068     10 0.9252874
+2 Germany 100.560     10 0.9195402
+3  Taiwan  98.923     10 0.9137931
+4 Austria  98.753     10 0.9080460
+5  Kuwait  96.897      9 0.9022989
+6 Belgium  96.770      9 0.8965517</code></pre>
 </div>
 </div>
 </section>

@@ -208,8 +208,8 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../lectures_r/data_loading.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Dynamic Documents and Data Loading (R)</span></a>
+  <a href="../lectures_r/io.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Data Input–Output and Dynamic Documents</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -313,7 +313,7 @@ window.Quarto = {
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(wooldridge)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stargazer) <span class="co"># for tables</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The slides with the same content are in <code>slides/R_pooled.pdf</code>.</p>
+<p>The slides with the same content are in <code>slides/R_DD_short.pdf</code>.</p>
 <section id="dd-with-2-groups-and-2-time-periods" class="level2" data-number="0.1">
 <h2 data-number="0.1" class="anchored" data-anchor-id="dd-with-2-groups-and-2-time-periods"><span class="header-section-number">0.1</span> DD with 2 groups and 2 time periods</h2>
 <ul>
@@ -724,178 +724,98 @@ rprice = \beta_0+\delta_0 y81+\beta_1 nearinc + \delta_1 y81 \times nearinc+
 <li>Below Table shows that when we do not control for compositional changes the effect of garbage incinerator is not significant. But once we control for them it becomes significant. <strong>We conclude that there is evidence for the claim that housing prices were adversely affected by the new incinerator.</strong></li>
 </ul>
 <p>Comparing “basic DD” (<code>dd</code>) with “DD with covariates” (<code>dd_ctr</code>):</p>
-<table style="text-align:center">
-<tbody><tr>
-<td colspan="3" style="border-bottom: 1px solid black">
-</td>
+<table class="caption-top table">
+<tbody>
+<tr class="odd">
+<td colspan="3" style="border-bottom: 1px solid black"></td>
 </tr>
-<tr>
-<td style="text-align:left">
-</td>
-<td colspan="2">
-<em>Dependent variable:</em>
-</td>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td colspan="2"><em>Dependent variable:</em></td>
 </tr>
-<tr>
-<td>
-</td>
-<td colspan="2" style="border-bottom: 1px solid black">
-</td>
+<tr class="odd">
+<td></td>
+<td colspan="2" style="border-bottom: 1px solid black"></td>
 </tr>
-<tr>
-<td style="text-align:left">
-</td>
-<td colspan="2">
-rprice
-</td>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td colspan="2">rprice</td>
 </tr>
-<tr>
-<td style="text-align:left">
-</td>
-<td>
-(1)
-</td>
-<td>
-(2)
-</td>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td>(1)</td>
+<td>(2)</td>
 </tr>
-<tr>
-<td colspan="3" style="border-bottom: 1px solid black">
-</td>
+<tr class="even">
+<td colspan="3" style="border-bottom: 1px solid black"></td>
 </tr>
-<tr>
-<td style="text-align:left">
-nearinc
-</td>
-<td>
--18,824.370<sup>***</sup> (4,875.322)
-</td>
-<td>
-7,516.370 (4,987.402)
-</td>
+<tr class="odd">
+<td style="text-align: left;">nearinc</td>
+<td>-18,824.370<sup>***</sup> (4,875.322)</td>
+<td>7,516.370 (4,987.402)</td>
 </tr>
-<tr>
-<td style="text-align:left">
-y81
-</td>
-<td>
-18,790.290<sup>***</sup> (4,050.065)
-</td>
-<td>
-17,778.100<sup>***</sup> (3,062.107)
-</td>
+<tr class="even">
+<td style="text-align: left;">y81</td>
+<td>18,790.290<sup>***</sup> (4,050.065)</td>
+<td>17,778.100<sup>***</sup> (3,062.107)</td>
 </tr>
-<tr>
-<td style="text-align:left">
-age
-</td>
-<td>
-</td>
-<td>
--635.896<sup>***</sup> (147.213)
-</td>
+<tr class="odd">
+<td style="text-align: left;">age</td>
+<td></td>
+<td>-635.896<sup>***</sup> (147.213)</td>
 </tr>
-<tr>
-<td style="text-align:left">
-agesq
-</td>
-<td>
-</td>
-<td>
-3.365<sup>***</sup> (0.915)
-</td>
+<tr class="even">
+<td style="text-align: left;">agesq</td>
+<td></td>
+<td>3.365<sup>***</sup> (0.915)</td>
 </tr>
-<tr>
-<td style="text-align:left">
-intst
-</td>
-<td>
-</td>
-<td>
--0.179 (0.210)
-</td>
+<tr class="odd">
+<td style="text-align: left;">intst</td>
+<td></td>
+<td>-0.179 (0.210)</td>
 </tr>
-<tr>
-<td style="text-align:left">
-rooms
-</td>
-<td>
-</td>
-<td>
-5,739.990<sup>***</sup> (1,835.595)
-</td>
+<tr class="even">
+<td style="text-align: left;">rooms</td>
+<td></td>
+<td>5,739.990<sup>***</sup> (1,835.595)</td>
 </tr>
-<tr>
-<td style="text-align:left">
-baths
-</td>
-<td>
-</td>
-<td>
-18,483.960<sup>***</sup> (2,491.673)
-</td>
+<tr class="odd">
+<td style="text-align: left;">baths</td>
+<td></td>
+<td>18,483.960<sup>***</sup> (2,491.673)</td>
 </tr>
-<tr>
-<td style="text-align:left">
-nearinc:y81
-</td>
-<td>
--11,863.900 (7,456.646)
-</td>
-<td>
--14,443.260<sup>**</sup> (5,603.109)
-</td>
+<tr class="even">
+<td style="text-align: left;">nearinc:y81</td>
+<td>-11,863.900 (7,456.646)</td>
+<td>-14,443.260<sup>**</sup> (5,603.109)</td>
 </tr>
-<tr>
-<td style="text-align:left">
-Constant
-</td>
-<td>
-82,517.230<sup>***</sup> (2,726.910)
-</td>
-<td>
-4,106.847 (12,519.320)
-</td>
+<tr class="odd">
+<td style="text-align: left;">Constant</td>
+<td>82,517.230<sup>***</sup> (2,726.910)</td>
+<td>4,106.847 (12,519.320)</td>
 </tr>
-<tr>
-<td colspan="3" style="border-bottom: 1px solid black">
-</td>
+<tr class="even">
+<td colspan="3" style="border-bottom: 1px solid black"></td>
 </tr>
-<tr>
-<td style="text-align:left">
-Observations
-</td>
-<td>
-321
-</td>
-<td>
-321
-</td>
+<tr class="odd">
+<td style="text-align: left;">Observations</td>
+<td>321</td>
+<td>321</td>
 </tr>
-<tr>
-<td style="text-align:left">
-Adjusted R<sup>2</sup>
-</td>
-<td>
-0.166
-</td>
-<td>
-0.554
-</td>
+<tr class="even">
+<td style="text-align: left;">Adjusted R<sup>2</sup></td>
+<td>0.166</td>
+<td>0.554</td>
 </tr>
-<tr>
-<td colspan="3" style="border-bottom: 1px solid black">
-</td>
+<tr class="odd">
+<td colspan="3" style="border-bottom: 1px solid black"></td>
 </tr>
-<tr>
-<td style="text-align:left">
-<em>Note:</em>
-</td>
-<td colspan="2" style="text-align:right">
-<sup><em></em></sup><em>p&lt;0.1; <sup><strong></strong></sup><strong>p&lt;0.05; <sup></sup></strong></em>p&lt;0.01
-</td>
+<tr class="even">
+<td style="text-align: left;"><em>Note:</em></td>
+<td colspan="2" style="text-align: right;"><sup>*</sup>p&lt;0.1; <sup>**</sup>p&lt;0.05; <sup>***</sup>p&lt;0.01</td>
 </tr>
-</tbody></table>
+</tbody>
+</table>
 <ol start="2" type="1">
 <li><p>Second, a potential problem with using only two periods is that the control and treatment groups may be trending at different rates for reasons having nothing to do with the intervention. There is a large literature on dealing with violation of parallel trends assumption. This is beyond the scope of our course.</p>
 <ul>
