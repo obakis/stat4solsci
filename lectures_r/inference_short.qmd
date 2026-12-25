@@ -563,6 +563,10 @@ linearHypothesis(reg, c("lassess=1", "llotsize=0", "lsqrft=0", "bdrms=0"))
 
   So we fail to reject $H_0$ at the 5% level.
 
+::: {.content-hidden when-profile="nolab"}
+
 # Lab
 
 The exercises for this lecture are in `lab_r/lab_inference_short.qmd`.
+
+:::

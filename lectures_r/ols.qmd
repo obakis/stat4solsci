@@ -850,6 +850,10 @@ precisely because $ACT$ has little partial effect on $colGPA$ once $hsGPA$ is co
   $$
 - Since the MRM satisfies these assumptions, $\hat\beta_1$ = `r sprintf("%.2f", coef(reg1)["hsGPA"])` is unbiased for $\beta_1$. The SRM estimate $\tilde\beta_1$ = `r sprintf("%.2f", coef(reg3)["hsGPA"])` is larger than $\hat\beta_1$ = `r sprintf("%.2f", coef(reg1)["hsGPA"])`, so $\tilde\beta_1$ is **upward biased**. In general, when $E(\tilde \beta_1) > \beta_1$ we say $\tilde \beta_1$ has an **upward bias**; in the opposite case we say it has a **downward bias**.
 
+::: {.content-hidden when-profile="nolab"}
+
 # Lab
 
 The exercises for this lecture are in `lab_r/lab_ols.qmd`.
+
+:::

@@ -1,3 +1,6 @@
+profile:
+  default: nolab
+
 project:
   type: website
   output-dir: _site
@@ -6,6 +9,7 @@ project:
     - lectures_r/*.qmd
   resources:
     - /lab_r/*.qmd
+    - "!/lab_r/lab_intro.qmd"
     - /data/*.csv
     - /data/*.xlsx
     - /slides/*.pdf

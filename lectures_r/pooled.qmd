@@ -475,6 +475,10 @@ summary(dd_c5)$coef
   **We conclude that there is no (or very weak) evidence for the claim that
   housing prices were adversely affected by the new incinerator.**
 
+::: {.content-hidden when-profile="nolab"}
+
 # Lab
 
 The exercises for this lecture are in `lab_r/lab_pooled.qmd`.
+
+:::

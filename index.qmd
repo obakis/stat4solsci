@@ -8,9 +8,6 @@ Galatasaray Üniversitesi. Öğretim üyesi: Prof. Ozan Bakış.
 
 İzlence: [Türkçe](syllabus_tr.pdf) · [English](syllabus.pdf) · [Français](syllabus_fr.pdf)
 
-Kaynak dosyalar (veri, lab'lar, kurulum dosyaları): <https://github.com/obakis/stat4solsci>
-
-
 ## Başlarken
 
 İlk hafta bu adımları birlikte yapacağız.
@@ -29,23 +26,41 @@ Kaynak dosyalar (veri, lab'lar, kurulum dosyaları): <https://github.com/obakis/
 ## Haftalık program
 
 Ders slaytlarla işlenir; ders notu aynı içeriğin web sayfasıdır. Ders notları
-soldaki menüde de var. Lab dosyasını ders klasörünüze, veri dosyalarını onun
-`data` alt klasörüne koyun. Veri hücresi boş olan haftalarda veri R
+soldaki menüde de var. Veri dosyalarını ders klasörünüzün `data` alt
+klasörüne koyun. Veri hücresi boş olan haftalarda veri R
 paketlerinden gelir (wooldridge, pwt10, gapminder, vdemdata).
 
-| Hafta | Konu | Slaytlar (PDF) | Ders notu | Lab | Veri |
-|-------|------|----------------|-----------|-----|------|
-| 1 | R/RStudio ortamına giriş; R Markdown/Quarto ile dinamik doküman; veri giriş-çıkışı | [R_intro.pdf](slides/R_intro.pdf) · [R_io.pdf](slides/R_io.pdf) | [R'a giriş](lectures_r/intro.qmd) · [Dinamik doküman ve veri giriş-çıkışı](lectures_r/io.qmd) | [lab_intro.qmd](lab_r/lab_intro.qmd){download="lab_intro.qmd"} · [lab_io.qmd](lab_r/lab_io.qmd){download="lab_io.qmd"} | [tur_gdp-un-inf.csv](data/tur_gdp-un-inf.csv), [il_isgucu.xlsx](data/il_isgucu.xlsx), [il_ihracat.xlsx](data/il_ihracat.xlsx), [corona_tur_10mar-29nis_2020.xlsx](data/corona_tur_10mar-29nis_2020.xlsx) |
-| 2 | dplyr ve tidyr ile veri dönüştürme / temizleme | [R_dplyr.pdf](slides/R_dplyr.pdf) | [Not](lectures_r/dplyr.qmd) | [lab_dplyr.qmd](lab_r/lab_dplyr.qmd){download="lab_dplyr.qmd"} · lab_io, 3. kısım | |
-| 3 | Keşifsel veri analizi: sayısal özetler | [R_descriptives.pdf](slides/R_descriptives.pdf) | [Not](lectures_r/descriptives.qmd) | [lab_descriptives.qmd](lab_r/lab_descriptives.qmd){download="lab_descriptives.qmd"} | |
-| 4 | Keşifsel veri analizi: ggplot2 ile görsel keşif | [R_graphs.pdf](slides/R_graphs.pdf) | [Not](lectures_r/graphs.qmd) | [lab_graphs.qmd](lab_r/lab_graphs.qmd){download="lab_graphs.qmd"} | |
-| 5 | Ara sınav: araştırma tasarımı raporu ve sunumu (bkz. [izlence](syllabus_tr.pdf)) | | | Şablon: [midterm_report.qmd](templates/midterm_report.qmd){download="midterm_report.qmd"} | |
-| 6–7 | Basit ve çoklu doğrusal regresyon | [R_ols_med.pdf](slides/R_ols_med.pdf) | [Not](lectures_r/ols.qmd) | [lab_ols.qmd](lab_r/lab_ols.qmd){download="lab_ols.qmd"} | |
-| 8 | İstatistiksel çıkarım: standart hatalar, güven aralıkları, t-istatistikleri, p-değerleri | [R_inference_short.pdf](slides/R_inference_short.pdf) | [Not](lectures_r/inference_short.qmd) | [lab_inference_short.qmd](lab_r/lab_inference_short.qmd){download="lab_inference_short.qmd"} | |
-| 9–10 | Dummy değişkenler ve etkileşim terimleri | [R_dummy_inter.pdf](slides/R_dummy_inter.pdf) | [Not](lectures_r/dummy_inter.qmd) | [lab_dummy_inter.qmd](lab_r/lab_dummy_inter.qmd){download="lab_dummy_inter.qmd"} | [hls2011.csv](data/hls2011.csv) |
-| 11 | Temel farkların farkı yaklaşımı | [R_DD_short.pdf](slides/R_DD_short.pdf) | [Not](lectures_r/pooled.qmd) | [lab_pooled.qmd](lab_r/lab_pooled.qmd){download="lab_pooled.qmd"} | [tanzim_pooled.csv](data/tanzim_pooled.csv) |
-| 12 | Panel veri analizi | [R_panel_short.pdf](slides/R_panel_short.pdf) | [Not](lectures_r/panel.qmd) | [lab_panel.qmd](lab_r/lab_panel.qmd){download="lab_panel.qmd"} | |
-| 13–14 | Poster sunumları ve sözlü savunma (bkz. [izlence](syllabus_tr.pdf)) | | | | |
+| Hafta | Konu | Slaytlar (PDF) | Ders notu | Veri |
+|-------|------|----------------|-----------|------|
+| 1 | R/RStudio ortamına giriş; R Markdown/Quarto ile dinamik doküman; veri giriş-çıkışı | [R_intro.pdf](slides/R_intro.pdf) · [R_io.pdf](slides/R_io.pdf) | [R'a giriş](lectures_r/intro.qmd) · [Dinamik doküman ve veri giriş-çıkışı](lectures_r/io.qmd) | [tur_gdp-un-inf.csv](data/tur_gdp-un-inf.csv), [il_isgucu.xlsx](data/il_isgucu.xlsx), [il_ihracat.xlsx](data/il_ihracat.xlsx), [corona_tur_10mar-29nis_2020.xlsx](data/corona_tur_10mar-29nis_2020.xlsx) |
+| 2 | dplyr ve tidyr ile veri dönüştürme / temizleme | [R_dplyr.pdf](slides/R_dplyr.pdf) | [Not](lectures_r/dplyr.qmd) | |
+| 3 | Keşifsel veri analizi: sayısal özetler | [R_descriptives.pdf](slides/R_descriptives.pdf) | [Not](lectures_r/descriptives.qmd) | |
+| 4 | Keşifsel veri analizi: ggplot2 ile görsel keşif | [R_graphs.pdf](slides/R_graphs.pdf) | [Not](lectures_r/graphs.qmd) | |
+| 5 | Ara sınav: araştırma tasarımı raporu ve sunumu (bkz. [izlence](syllabus_tr.pdf)); şablon: [midterm_report.qmd](templates/midterm_report.qmd){download="midterm_report.qmd"} | | | |
+| 6–7 | Basit ve çoklu doğrusal regresyon | [R_ols_med.pdf](slides/R_ols_med.pdf) | [Not](lectures_r/ols.qmd) | |
+| 8 | İstatistiksel çıkarım: standart hatalar, güven aralıkları, t-istatistikleri, p-değerleri | [R_inference_short.pdf](slides/R_inference_short.pdf) | [Not](lectures_r/inference_short.qmd) | |
+| 9–10 | Dummy değişkenler ve etkileşim terimleri | [R_dummy_inter.pdf](slides/R_dummy_inter.pdf) | [Not](lectures_r/dummy_inter.qmd) | [hls2011.csv](data/hls2011.csv) |
+| 11 | Temel farkların farkı yaklaşımı | [R_DD_short.pdf](slides/R_DD_short.pdf) | [Not](lectures_r/pooled.qmd) | [tanzim_pooled.csv](data/tanzim_pooled.csv) |
+| 12 | Panel veri analizi | [R_panel_short.pdf](slides/R_panel_short.pdf) | [Not](lectures_r/panel.qmd) | |
+| 13–14 | Poster sunumları ve sözlü savunma (bkz. [izlence](syllabus_tr.pdf)) | | | |
+
+## Ek uygulamalar (isteğe bağlı)
+
+Aşağıdaki uygulamalar, zaman kaldığında derste yapılacak veya isteyen öğrenciler
+tarafından kullanılabilecektir. Değerlendirmeye dahil değildir. Uygulama dosyası
+ders klasörüne konulur; veri dosyaları yukarıdaki tablodadır.
+
+| Uygulama | İlgili hafta | Dosya |
+|----------|--------------|-------|
+| Veri giriş-çıkışı, tablo temizleme | 2 | [lab_io.qmd](lab_r/lab_io.qmd){download="lab_io.qmd"} |
+| dplyr ve tidyr ile veri dönüştürme | 2 | [lab_dplyr.qmd](lab_r/lab_dplyr.qmd){download="lab_dplyr.qmd"} |
+| Sayısal özetler | 3 | [lab_descriptives.qmd](lab_r/lab_descriptives.qmd){download="lab_descriptives.qmd"} |
+| ggplot2 ile grafikler | 4 | [lab_graphs.qmd](lab_r/lab_graphs.qmd){download="lab_graphs.qmd"} |
+| Doğrusal regresyon | 6–7 | [lab_ols.qmd](lab_r/lab_ols.qmd){download="lab_ols.qmd"} |
+| İstatistiksel çıkarım | 8 | [lab_inference_short.qmd](lab_r/lab_inference_short.qmd){download="lab_inference_short.qmd"} |
+| Dummy değişkenler ve etkileşim terimleri | 9–10 | [lab_dummy_inter.qmd](lab_r/lab_dummy_inter.qmd){download="lab_dummy_inter.qmd"} |
+| Farkların farkı | 11 | [lab_pooled.qmd](lab_r/lab_pooled.qmd){download="lab_pooled.qmd"} |
+| Panel veri analizi | 12 | [lab_panel.qmd](lab_r/lab_panel.qmd){download="lab_panel.qmd"} |
 
 ## Kaynaklar
 

@@ -535,6 +535,10 @@ summary(reg_re)
   $\Rightarrow$ firms judge married and unionized men as more stable or reliable and pay them
   higher wages.
 
+::: {.content-hidden when-profile="nolab"}
+
 # Lab
 
 The exercises for this lecture are in `lab_r/lab_panel.qmd`.
+
+:::
