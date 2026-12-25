@@ -44,7 +44,7 @@ Bu derste öğrencilerin formül ezberlemesi değil; araştırma sorusuna uygun 
 
 \section{İçerik}
 
-Ders, R/RStudio ve Quarto/R Markdown ortamında tekrarlanabilir veri analizi sürecinin kurulmasıyla başlar. Devamında veri yönetimi, betimleyici analiz ve ggplot2 ile görselleştirme ele alınır. Daha sonra basit ve çoklu doğrusal regresyon ile istatistiksel çıkarım anlatılır. Dönemin sonunda farkların farkı yaklaşımı ve panel veri analizi tanıtılır.
+Ders, R/RStudio ve Quarto/R Markdown ortamında tekrarlanabilir veri analizi sürecinin kurulması ve veri giriş-çıkışı ile başlar. Devamında veri yönetimi, betimleyici analiz ve ggplot2 ile görselleştirme ele alınır. Daha sonra basit ve çoklu doğrusal regresyon, istatistiksel çıkarım, dummy değişkenler ve etkileşim terimleri anlatılır. Dönemin sonunda farkların farkı yaklaşımı ve panel veri analizi tanıtılır.
 
 
 \section{Dersin Öğrenme Çıktıları}
@@ -52,14 +52,13 @@ Ders, R/RStudio ve Quarto/R Markdown ortamında tekrarlanabilir veri analizi sü
 Bu dersin başarı ile tamamlanması sonucunda öğrenci:
 
 \begin{enumerate}
-    \item R/RStudio ve R Markdown/Quarto ortamında tekrarlanabilir bir veri analizi süreci kurar; veri yükleme, temizleme, dönüştürme ve raporlama adımlarını bütünlüklü biçimde yürütür.
-    \item Gerçek bir sosyal bilim veri setini düzenler, betimleyici istatistikler ve ggplot2 grafikleriyle keşfeder, verideki temel örüntüleri bağlamsal olarak yorumlar.
-    \item Basit ve çoklu doğrusal regresyon modellerini kurar, katsayıları yorumlar, kontrol değişkenlerinin rolünü açıklar ve model çıktılarını değerlendirir.
-    \item  İstatistiksel çıkarım yapar ve hipotez testlerini uygular.
-    \item Dummy değişkenler ve etkileşim terimlerini kullanarak grup farklılıklarını ve koşullu ilişkileri regresyon çerçevesinde analiz eder; sonuçları grafiklerle destekleyerek yorumlar.
-    \item Temel farkların farkı yaklaşımını açıklar; tedavi ve kontrol grupları, öncesi-sonrası karşılaştırması ve paralel trend varsayımını tartışır.
-    \item Panel veri yapısını açıklar; gözlemlenemeyen birim heterojenliğini tartışır ve uygun bir veri setinde sabit etkiler, birinci farklar veya rassal etkiler yaklaşımlarından birini R ortamında uygulayarak bulguları bilimsel dille raporlar.
-    \item İkili grup çalışmalarında analiz sorumluluklarını katkı beyanında tanımlar, ortak rapor ve poster üretimine katkı verir ve gerektiğinde sözlü savunmada kendi katkısını açıklar.
+    \item R ve Quarto ile tekrarlanabilir veri analizi yapar ve raporlar.
+    \item Veriyi temizler ve dönüştürür; tablo ve grafiklerle özetler.
+    \item Basit ve çoklu doğrusal regresyon modeli kurar ve katsayıları yorumlar.
+    \item Hipotez testi yapar ve güven aralığı hesaplar.
+    \item Dummy değişkenler ve etkileşim terimleri ile grup farklılıklarını analiz eder.
+    \item Farkların farkı ve panel veri yöntemlerini temel düzeyde uygular.
+    \item Uluslararası ilişkiler veya siyaset bilimi alanından bir soruyu veri ile inceler; sonuçları rapor, poster ve sunumla aktarır.
 \end{enumerate}
 
 \section{Öğretim Yöntemleri}
@@ -108,7 +107,7 @@ Heiss, F. (2020). \textit{Using R for Introductory Econometrics}, 2nd ed., \url{
 \section{Haftalık Ders Planı}
 
 \begin{enumerate}
-    \item R/RStudio ortamına giriş; R Markdown/Quarto ile dinamik doküman
+    \item R/RStudio ortamına giriş; R Markdown/Quarto ile dinamik doküman; veri giriş-çıkışı
     \item dplyr ve tidyr ile veri dönüştürme / temizleme
     \item Keşifsel veri analizi -- sayısal özetler
     \item Keşifsel veri analizi -- ggplot2 ile görsel keşif 
@@ -176,6 +175,7 @@ Final sınavı üç bileşenden oluşur:
 
 \begin{itemize}
     \item Basit veya çoklu doğrusal regresyon,
+    \item İstatistiksel çıkarım: standart hatalar, güven aralıkları, p-değerleri,
     \item Dummy değişkenler,
     \item Etkileşim terimleri,
     \item Temel farkların farkı analizi,
