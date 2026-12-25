@@ -272,11 +272,10 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#dd-with-2-groups-and-2-time-periods" id="toc-dd-with-2-groups-and-2-time-periods" class="nav-link active" data-scroll-target="#dd-with-2-groups-and-2-time-periods"><span class="header-section-number">0.1</span> DD with 2 groups and 2 time periods</a></li>
-  <li><a href="#application-tanzim-satış" id="toc-application-tanzim-satış" class="nav-link" data-scroll-target="#application-tanzim-satış"><span class="header-section-number">0.2</span> Application: tanzim satış</a></li>
-  <li><a href="#application-garbage-incinerator-and-house-prices" id="toc-application-garbage-incinerator-and-house-prices" class="nav-link" data-scroll-target="#application-garbage-incinerator-and-house-prices"><span class="header-section-number">0.3</span> Application: garbage incinerator and house prices</a></li>
-  <li><a href="#continuous-treatments-in-dd" id="toc-continuous-treatments-in-dd" class="nav-link" data-scroll-target="#continuous-treatments-in-dd"><span class="header-section-number">0.4</span> Continuous treatments in DD</a></li>
-  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab"><span class="header-section-number">1</span> Lab</a></li>
+  <li><a href="#dd-with-2-groups-and-2-time-periods" id="toc-dd-with-2-groups-and-2-time-periods" class="nav-link active" data-scroll-target="#dd-with-2-groups-and-2-time-periods"><span class="header-section-number">1</span> DD with 2 groups and 2 time periods</a></li>
+  <li><a href="#application-tanzim-satış" id="toc-application-tanzim-satış" class="nav-link" data-scroll-target="#application-tanzim-satış"><span class="header-section-number">2</span> Application: tanzim satış</a></li>
+  <li><a href="#application-garbage-incinerator-and-house-prices" id="toc-application-garbage-incinerator-and-house-prices" class="nav-link" data-scroll-target="#application-garbage-incinerator-and-house-prices"><span class="header-section-number">3</span> Application: garbage incinerator and house prices</a></li>
+  <li><a href="#continuous-treatments-in-dd" id="toc-continuous-treatments-in-dd" class="nav-link" data-scroll-target="#continuous-treatments-in-dd"><span class="header-section-number">4</span> Continuous treatments in DD</a></li>
   </ul>
 </nav>
     </div>
@@ -314,8 +313,8 @@ window.Quarto = {
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stargazer) <span class="co"># for tables</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The slides with the same content are in <code>slides/R_DD_short.pdf</code>.</p>
-<section id="dd-with-2-groups-and-2-time-periods" class="level2" data-number="0.1">
-<h2 data-number="0.1" class="anchored" data-anchor-id="dd-with-2-groups-and-2-time-periods"><span class="header-section-number">0.1</span> DD with 2 groups and 2 time periods</h2>
+<section id="dd-with-2-groups-and-2-time-periods" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="dd-with-2-groups-and-2-time-periods"><span class="header-section-number">1</span> DD with 2 groups and 2 time periods</h2>
 <ul>
 <li><p>Useful to study the data coming from a <strong>natural experiment</strong> (or a quasi-experiment). This is called natural experiment because</p>
 <ul>
@@ -398,8 +397,8 @@ y=\beta _{0}+\beta _{1}dT+\delta _{0}d2+\delta _{1}d2\cdot dT+\mathbf{x}\gamma+u
 </ul></li>
 </ul>
 </section>
-<section id="application-tanzim-satış" class="level2" data-number="0.2">
-<h2 data-number="0.2" class="anchored" data-anchor-id="application-tanzim-satış"><span class="header-section-number">0.2</span> Application: tanzim satış</h2>
+<section id="application-tanzim-satış" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="application-tanzim-satış"><span class="header-section-number">2</span> Application: tanzim satış</h2>
 <p>Effect of Direct Sale Points (“tanzim satış”) on inflation rate in Turkey</p>
 <ul>
 <li>On 11 February 2019, the government introduced Direct Sale Points (DSP). DSPs are municipality-led vegetable stalls which sell products at discounted prices (called “tanzim satış” in Turkish).</li>
@@ -605,8 +604,8 @@ RMSE: 11.9   Adj. R2: 0.068642</code></pre>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="co">#                data=tanzim, cluster="nuts2")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="application-garbage-incinerator-and-house-prices" class="level2" data-number="0.3">
-<h2 data-number="0.3" class="anchored" data-anchor-id="application-garbage-incinerator-and-house-prices"><span class="header-section-number">0.3</span> Application: garbage incinerator and house prices</h2>
+<section id="application-garbage-incinerator-and-house-prices" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="application-garbage-incinerator-and-house-prices"><span class="header-section-number">3</span> Application: garbage incinerator and house prices</h2>
 <ul>
 <li><p>We analyze the effect of a garbage incinerator’s location on housing prices in Massachusetts (USA).</p></li>
 <li><p>The rumor that a new incinerator would be built began after 1978, and construction began in 1981. We will use data on prices of houses that sold in 1978 and another sample on those that sold in 1981.</p></li>
@@ -825,8 +824,8 @@ rprice = \beta_0+\delta_0 y81+\beta_1 nearinc + \delta_1 y81 \times nearinc+
 </ul></li>
 </ol>
 </section>
-<section id="continuous-treatments-in-dd" class="level2" data-number="0.4">
-<h2 data-number="0.4" class="anchored" data-anchor-id="continuous-treatments-in-dd"><span class="header-section-number">0.4</span> Continuous treatments in DD</h2>
+<section id="continuous-treatments-in-dd" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="continuous-treatments-in-dd"><span class="header-section-number">4</span> Continuous treatments in DD</h2>
 <ul>
 <li><p>Sometimes the policy intervention should interact with a continuous variable. The standard DD analysis needs to be modified.</p></li>
 <li><p>Consider the previous example about garbage incinerator. Here we will use the distance variable. The treatment here will depend on distance a house has to the garbage incinerator. So it is continuous. It makes sense that houses closer to the site should be affected more than houses further away.</p></li>
@@ -953,10 +952,6 @@ y81:ldist    4.195503e-02 5.493112e-02  0.7637753 4.455783e-01</code></pre>
 <ul>
 <li>Now the effect is smaller and not significant. <strong>We conclude that there is no (or very weak) evidence for the claim that housing prices were adversely affected by the new incinerator.</strong></li>
 </ul>
-</section>
-<section id="lab" class="level1" data-number="1">
-<h1 data-number="1"><span class="header-section-number">1</span> Lab</h1>
-<p>The exercises for this lecture are in <code>lab_r/lab_pooled.qmd</code>.</p>
 
 
 </section>

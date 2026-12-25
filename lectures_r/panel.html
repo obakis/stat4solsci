@@ -272,15 +272,14 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#definitions" id="toc-definitions" class="nav-link active" data-scroll-target="#definitions"><span class="header-section-number">0.1</span> Definitions</a></li>
-  <li><a href="#unobserved-effects-model" id="toc-unobserved-effects-model" class="nav-link" data-scroll-target="#unobserved-effects-model"><span class="header-section-number">0.2</span> Unobserved effects model</a></li>
-  <li><a href="#two-period-panel-data-analysis" id="toc-two-period-panel-data-analysis" class="nav-link" data-scroll-target="#two-period-panel-data-analysis"><span class="header-section-number">0.3</span> Two-period panel data analysis</a></li>
-  <li><a href="#fd-estimator" id="toc-fd-estimator" class="nav-link" data-scroll-target="#fd-estimator"><span class="header-section-number">0.4</span> FD estimator</a></li>
-  <li><a href="#fe-estimator" id="toc-fe-estimator" class="nav-link" data-scroll-target="#fe-estimator"><span class="header-section-number">0.5</span> FE estimator</a></li>
-  <li><a href="#returns-to-union-membership-and-marriage" id="toc-returns-to-union-membership-and-marriage" class="nav-link" data-scroll-target="#returns-to-union-membership-and-marriage"><span class="header-section-number">0.6</span> Returns to union membership and marriage</a></li>
-  <li><a href="#how-and-why-some-of-year-dummies-and-some-variables-dropped" id="toc-how-and-why-some-of-year-dummies-and-some-variables-dropped" class="nav-link" data-scroll-target="#how-and-why-some-of-year-dummies-and-some-variables-dropped"><span class="header-section-number">0.7</span> How (and why) some of year dummies and some variables dropped?</a></li>
-  <li><a href="#random-effects-estimator-re" id="toc-random-effects-estimator-re" class="nav-link" data-scroll-target="#random-effects-estimator-re"><span class="header-section-number">0.8</span> Random effects estimator (RE)</a></li>
-  <li><a href="#lab" id="toc-lab" class="nav-link" data-scroll-target="#lab"><span class="header-section-number">1</span> Lab</a></li>
+  <li><a href="#definitions" id="toc-definitions" class="nav-link active" data-scroll-target="#definitions"><span class="header-section-number">1</span> Definitions</a></li>
+  <li><a href="#unobserved-effects-model" id="toc-unobserved-effects-model" class="nav-link" data-scroll-target="#unobserved-effects-model"><span class="header-section-number">2</span> Unobserved effects model</a></li>
+  <li><a href="#two-period-panel-data-analysis" id="toc-two-period-panel-data-analysis" class="nav-link" data-scroll-target="#two-period-panel-data-analysis"><span class="header-section-number">3</span> Two-period panel data analysis</a></li>
+  <li><a href="#fd-estimator" id="toc-fd-estimator" class="nav-link" data-scroll-target="#fd-estimator"><span class="header-section-number">4</span> FD estimator</a></li>
+  <li><a href="#fe-estimator" id="toc-fe-estimator" class="nav-link" data-scroll-target="#fe-estimator"><span class="header-section-number">5</span> FE estimator</a></li>
+  <li><a href="#returns-to-union-membership-and-marriage" id="toc-returns-to-union-membership-and-marriage" class="nav-link" data-scroll-target="#returns-to-union-membership-and-marriage"><span class="header-section-number">6</span> Returns to union membership and marriage</a></li>
+  <li><a href="#how-and-why-some-of-year-dummies-and-some-variables-dropped" id="toc-how-and-why-some-of-year-dummies-and-some-variables-dropped" class="nav-link" data-scroll-target="#how-and-why-some-of-year-dummies-and-some-variables-dropped"><span class="header-section-number">7</span> How (and why) some of year dummies and some variables dropped?</a></li>
+  <li><a href="#random-effects-estimator-re" id="toc-random-effects-estimator-re" class="nav-link" data-scroll-target="#random-effects-estimator-re"><span class="header-section-number">8</span> Random effects estimator (RE)</a></li>
   </ul>
 </nav>
     </div>
@@ -319,8 +318,8 @@ window.Quarto = {
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The slides with the same content are in <code>slides/R_panel_short.pdf</code>.</p>
-<section id="definitions" class="level2" data-number="0.1">
-<h2 data-number="0.1" class="anchored" data-anchor-id="definitions"><span class="header-section-number">0.1</span> Definitions</h2>
+<section id="definitions" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="definitions"><span class="header-section-number">1</span> Definitions</h2>
 <ul>
 <li><p>A panel (longitudinal) data set consists of observations of one or several variables over time. We can think it as many time series data sets (one for each cross-sectional unit).</p></li>
 <li><p>The best way to store panel data is to stack the time periods for each <span class="math inline">\(i\)</span> on top of each other. In particular, the time periods for each unit should be adjacent, and stored in chronological order (from earliest period to the most recent). This is sometimes called the “long” storage format. It is by far the most common.</p></li>
@@ -334,8 +333,8 @@ window.Quarto = {
 </div>
 <p>where <code>id_var</code> and <code>time_var</code> are, respectively, unit and time identifiers.</p>
 </section>
-<section id="unobserved-effects-model" class="level2" data-number="0.2">
-<h2 data-number="0.2" class="anchored" data-anchor-id="unobserved-effects-model"><span class="header-section-number">0.2</span> Unobserved effects model</h2>
+<section id="unobserved-effects-model" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="unobserved-effects-model"><span class="header-section-number">2</span> Unobserved effects model</h2>
 <ul>
 <li>An unobserved effects model (or a fixed effects model) can be written as: <span class="math display">\[
 y_{it} =\beta _{0}+\lambda_t+ \beta _{1}x_{1it}+ \beta _{2}x_{2it}+\dots +\underbrace{a_{i}+u_{it}}_{v_{it}}
@@ -344,8 +343,8 @@ y_{it} =\beta _{0}+\lambda_t+ \beta _{1}x_{1it}+ \beta _{2}x_{2it}+\dots +\under
 <li>the <em>unobserved effect</em> (<span class="math inline">\(a_i\)</span>) is the main reason of <em>unobserved heterogeneity</em>. It represents all factors that are constant but unobservable to the econometrician.</li>
 </ul>
 </section>
-<section id="two-period-panel-data-analysis" class="level2" data-number="0.3">
-<h2 data-number="0.3" class="anchored" data-anchor-id="two-period-panel-data-analysis"><span class="header-section-number">0.3</span> Two-period panel data analysis</h2>
+<section id="two-period-panel-data-analysis" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="two-period-panel-data-analysis"><span class="header-section-number">3</span> Two-period panel data analysis</h2>
 <ul>
 <li><p>Consider the following example where we have unemployment and crime rates data for two years (1982, 1987) for 46 cities in USA (<code>crime2</code>).</p></li>
 <li><p>We want to know whether an increase in unemployment rate in a city causes an increase in crime rates. The unemployment rate is in percent and crime rate is measured as the number of crimes per 1000 people.</p></li>
@@ -413,8 +412,8 @@ unem           2.218000  0.8778658  2.5265814 0.0151893177</code></pre>
 </div>
 </div>
 </section>
-<section id="fd-estimator" class="level2" data-number="0.4">
-<h2 data-number="0.4" class="anchored" data-anchor-id="fd-estimator"><span class="header-section-number">0.4</span> FD estimator</h2>
+<section id="fd-estimator" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="fd-estimator"><span class="header-section-number">4</span> FD estimator</h2>
 <ul>
 <li><p>If the explanatory variable changes over time, instead of estimating <span class="math inline">\(a_i\)</span> directly using the model, <span class="math inline">\(y_{it} =\beta _{0}+a_{i}+\delta _{0}d2_t+\beta _{1}x_{it}+u_{it}\)</span>, a second option is to eliminate it: <span class="math display">\[
 \begin{aligned}
@@ -474,8 +473,8 @@ RMSE: 19.6     Adj. R2: 0.106852
 <li><p>When unemployment rate goes up by <span class="math inline">\(1\)</span> percentage point, the number of crimes per 1000 people increases by 2.2.</p></li>
 </ul>
 </section>
-<section id="fe-estimator" class="level2" data-number="0.5">
-<h2 data-number="0.5" class="anchored" data-anchor-id="fe-estimator"><span class="header-section-number">0.5</span> FE estimator</h2>
+<section id="fe-estimator" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="fe-estimator"><span class="header-section-number">5</span> FE estimator</h2>
 <ul>
 <li><p>When we estimate the unobserved effects model <span class="math display">\[
 \begin{aligned}
@@ -552,8 +551,8 @@ RMSE: 9.80504     Adj. R2: 0.774292
 <span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co"># summary(dvr3b)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="returns-to-union-membership-and-marriage" class="level2" data-number="0.6">
-<h2 data-number="0.6" class="anchored" data-anchor-id="returns-to-union-membership-and-marriage"><span class="header-section-number">0.6</span> Returns to union membership and marriage</h2>
+<section id="returns-to-union-membership-and-marriage" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="returns-to-union-membership-and-marriage"><span class="header-section-number">6</span> Returns to union membership and marriage</h2>
 <ul>
 <li><p><code>wagepan</code>: Working men from 1980 to 1987, so eight years. <span class="math inline">\(N=545\)</span>. Use <span class="math inline">\(lwage\)</span> as the dependent variable and standard panel data methods. <span class="math display">\[
 lwage_{it} = \beta_0+\beta_1educ_{it}+\beta_2exper_{it}+\beta_3married_{it}+\beta_4 union_{it}+
@@ -657,8 +656,8 @@ RMSE: 0.330217     Adj. R2: 0.559649
 <li><p><code>exper</code> is dropped for another reason. The reason is we can not separately identify / estimate the effect of <code>exper</code> and years in estimating equation of FD or FE. Both increases by one for every year in the sample. The starting points for exper are different across people but this is not distinguishable from the fixed effect, <span class="math inline">\(a_i\)</span>.</p></li>
 </ul>
 </section>
-<section id="how-and-why-some-of-year-dummies-and-some-variables-dropped" class="level2" data-number="0.7">
-<h2 data-number="0.7" class="anchored" data-anchor-id="how-and-why-some-of-year-dummies-and-some-variables-dropped"><span class="header-section-number">0.7</span> How (and why) some of year dummies and some variables dropped?</h2>
+<section id="how-and-why-some-of-year-dummies-and-some-variables-dropped" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="how-and-why-some-of-year-dummies-and-some-variables-dropped"><span class="header-section-number">7</span> How (and why) some of year dummies and some variables dropped?</h2>
 <ul>
 <li><strong>Why is one year dummy dropped in first differences (FD)?</strong>
 <ul>
@@ -753,8 +752,8 @@ F-statistic: 8.16e+30 on 3 and 2 DF,  p-value: &lt; 2.2e-16</code></pre>
 </div>
 </div>
 </section>
-<section id="random-effects-estimator-re" class="level2" data-number="0.8">
-<h2 data-number="0.8" class="anchored" data-anchor-id="random-effects-estimator-re"><span class="header-section-number">0.8</span> Random effects estimator (RE)</h2>
+<section id="random-effects-estimator-re" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="random-effects-estimator-re"><span class="header-section-number">8</span> Random effects estimator (RE)</h2>
 <ul>
 <li><p>What to do when <span class="math inline">\(x_{it}\)</span> is constant such as education or race dummies?</p>
 <p><span class="math inline">\(\Rightarrow\)</span> If <span class="math inline">\(x_{it} = \bar x\)</span> for each individual <span class="math inline">\(i\)</span> and time <span class="math inline">\(t\)</span>, we cannot estimate its coefficient using any of estimators we know: POLS, FD, FE. Actually, “no perfect collinearity” assumption (one of Gauss-Markov assumptions) rules out this.</p>
@@ -902,10 +901,6 @@ Chisq: 901.556 on 12 DF, p-value: &lt; 2.22e-16</code></pre>
 <p><span class="math inline">\(\Rightarrow\)</span> marriage or union really makes men (reminder: we have only data on men) more productive</p>
 <p><span class="math inline">\(\Rightarrow\)</span> firms judge married and unionized men as more stable or reliable and pay them higher wages.</p></li>
 </ul>
-</section>
-<section id="lab" class="level1" data-number="1">
-<h1 data-number="1"><span class="header-section-number">1</span> Lab</h1>
-<p>The exercises for this lecture are in <code>lab_r/lab_panel.qmd</code>.</p>
 
 
 </section>
