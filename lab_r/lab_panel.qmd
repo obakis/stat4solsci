@@ -7,86 +7,49 @@ execute:
   warning: false
 ---
 
-No data files are needed: the datasets come from the `wooldridge` package. Write your code in the
-empty chunks and run them in order; render the whole file with `quarto render lab_panel.qmd`.
+This lab uses the V-Dem data of the `vdemdata` package (no data file needed; install it with
+`pak::pak("vdeminstitute/vdemdata")`); `crime2` comes from the `wooldridge` package. Write your code
+in the empty chunks and run them in order; render the whole file with `quarto render lab_panel.qmd`.
 
 ```{r}
 #| label: setup
-library(wooldridge)
-library(plm)
-library(fixest)
 library(dplyr)
-```
-
-## Task 0: Load the data
-
-Copy `crime2` and `wagepan` from the `wooldridge` package into `crime2` and `wagepan`. Add a city
-identifier `id` (1, 1, 2, 2, ..., 46, 46) to `crime2`.
-
-```{r}
-
+library(fixest)
+library(vdemdata)
+library(wooldridge)
 ```
 
 # Part 1: The within transformation by hand (crime2)
 
-**1.1** With dplyr, demean `crmrte`, `unem` and `d87` within each city (`group_by(id)`). Call the
-new columns `crmrte_dm`, `unem_dm` and `d87_dm`.
+**1.1** Copy `crime2` from the `wooldridge` package and add a city identifier `id` (1, 1, 2, 2, ...,
+46, 46). Demean `crmrte`, `unem` and `d87` within each city (`.by = id`) and regress the demeaned
+`crmrte` on the other two without an intercept. Compare the slope on `unem` and its standard error
+with `feols(crmrte ~ unem + d87 | id, vcov = "iid")`. Why do the standard errors differ?
+
+*Check: the slope is 2.218 in both; the standard errors are 0.61 and 0.88.*
 
 ```{r}
 
 ```
 
-**1.2** Regress `crmrte_dm` on `unem_dm` and `d87_dm` without an intercept (`~ 0 + ...`). Compare
-the slope on `unem_dm` with the FD estimate (`ccrmrte ~ cunem`). Why are they equal?
+# Part 2: Democracy and income (V-Dem)
+
+**2.1** From `vdem` (`data(vdem)`), keep every fifth year from 1960 to 2015 and the countries and
+years with a value for `v2x_polyarchy` (electoral democracy, 0-1) and `e_gdppc` (GDP per capita).
+Regress `v2x_polyarchy` on `log(e_gdppc)` with year effects only; cluster the standard errors by
+country (`cluster = ~country_name`).
+
+*Check: 1950 observations, 177 countries; the coefficient is 0.131.*
 
 ```{r}
 
 ```
 
-**1.3** The standard error from 1.2 is not the correct FE standard error. Estimate the same model
-with `feols(crmrte ~ unem + d87 | id, ..., vcov = "iid")` and compare. (Hint: degrees of freedom.)
+**2.2** Add country effects. Write one sentence: which differences between countries does the
+estimate in 2.1 use that this one does not?
+
+*Check: the coefficient falls to 0.026, with a standard error of about 0.02.*
 
 ```{r}
 
 ```
-
-# Part 2: POLS, FE and RE (wagepan)
-
-**2.1** Estimate POLS (with year dummies, `feols(... | year)`), FE (person and year effects,
-`feols(... | nr + year)`) and RE (`plm(..., model = "random")` with a factor of `year`) for
-`lwage ~ educ + exper + black + union + married`. Use `vcov = "iid"` in `feols`. Collect the
-coefficients on `union` and `married` in one data frame.
-
-```{r}
-
-```
-
-**2.2** From the RE output (`re$ercomp`), compute the share of the composite error variance due to
-$a_i$ ($\rho$), and check that $\hat\theta$ is between 0 and 1.
-
-```{r}
-
-```
-
-# Part 3: Does the return to education change over time? (wagepan)
-
-**3.1** `educ` is time-constant, so its level effect is absorbed in FE. But its interactions with
-the year dummies `d81`, ..., `d87` can be estimated. Create the columns `ed81 = educ * d81`, ...,
-`ed87 = educ * d87` with dplyr, add them to the FE model (with `union` and `married`) and report
-their coefficients.
-
-```{r}
-
-```
-
-**3.2** Test jointly whether all `educ` × year interactions are zero (`wald(fe_int, keep = "^ed")`
-from `fixest`).
-
-```{r}
-
-```
-
-# Final question
-
-Why do the union and marriage premiums fall from POLS to RE to FE? What does this suggest about the
-correlation between $a_i$ and union/marital status?

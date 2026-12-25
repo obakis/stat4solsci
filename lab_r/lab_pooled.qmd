@@ -7,85 +7,56 @@ execute:
   warning: false
 ---
 
-Put `tanzim_pooled.csv` in a `data` folder next to this file. The `kielmc` data come from the
-`wooldridge` package. Write your code in the empty chunks and run them in order; render the whole
-file with `quarto render lab_pooled.qmd`.
+Put `tanzim_pooled.csv` into a `data` folder next to this file. `kielmc` comes from the `wooldridge`
+package. Write your code in the empty chunks and run them in order; render the whole file with
+`quarto render lab_pooled.qmd`.
 
 ```{r}
 #| label: setup
 library(dplyr)
 library(tidyr)
-library(fixest)
 library(wooldridge)
 ```
 
 ## Task 0: Load the data
 
-Read `data/tanzim_pooled.csv` into `tanzim` with `read.csv()` (read `prod_id` as text:
-`colClasses = c(prod_id = "character")`), and load `kielmc` with `data("kielmc")`.
+Read `data/tanzim_pooled.csv` into `tanzim` with `read.csv()`; read `prod_id` as text
+(`colClasses = c(prod_id = "character")`). Load `kielmc` with `data("kielmc")`.
 
 ```{r}
 
 ```
 
-# Part 1: DD by hand (tanzim)
+# Part 1: One DD estimate per product (tanzim)
 
-**1.1** With dplyr, compute the mean inflation rate by `year` and `tanzim_reg`, and reshape it so
-that years are columns (`tidyr::pivot_wider()`).
+**1.1** The lecture has one DD estimate for all products. Compute it separately for each of the nine
+products: the mean of `infl` by `prod_id`, `year` and `tanzim_reg`, then (treated change) $-$
+(control change). For how many products is it negative?
 
-```{r}
-
-```
-
-**1.2** Add a column with the change 2019 $-$ 2018 for each group, and compute the DD estimate
-(treated change $-$ control change).
+*Check: the estimates go from -11.7 to 3.3; 8 are negative.*
 
 ```{r}
 
 ```
 
-# Part 2: DD regression (tanzim)
+# Part 2: Garbage incinerator (kielmc)
 
-**2.1** Estimate `infl ~ y19*tanzim_reg` with ordinary (`lm()`) and with region-clustered
-(`nuts2`) standard errors (`feols()` from `fixest`). Compare the standard error of the interaction
-term.
+**2.1** Estimate the DD model for the log price, `lrprice ~ nearinc*y81`. Then add the controls
+`age + agesq + lintst + rooms + baths + larea + lland`. How do the DD estimate and its standard
+error change?
 
-```{r}
-
-```
-
-**2.2** Add a dummy variable for each product to the clustered regression: `| prod_id` at the end of
-the formula in `feols()` does the same as `+ factor(prod_id)` without printing the dummies. Does the
-DD estimate change? Why (not)?
+*Check: the estimate goes from -0.063 to -0.132.*
 
 ```{r}
 
 ```
 
-# Part 3: Garbage incinerator (kielmc)
+**2.2** Were the same kind of houses sold in the two years? Compare the mean `age`, `rooms` and
+`area` of the houses near the incinerator (`nearinc == 1`) in 1978 and 1981. Write one sentence: why
+does this matter for the comparison in 2.1?
 
-**3.1** Estimate the DD model with `lrprice` instead of `rprice`: `lrprice ~ nearinc*y81`.
-Interpret the interaction coefficient in percentage terms.
-
-```{r}
-
-```
-
-**3.2** Add the controls `age + agesq + lintst + rooms + baths + larea + lland`. What happens to
-the DD estimate and its standard error?
+*Check: the mean age falls from 39.8 to 28.0 years.*
 
 ```{r}
 
 ```
-
-**3.3** Check for compositional changes: compare the mean `age`, `rooms` and `area` of houses
-near the incinerator (`nearinc == 1`) in 1978 and 1981 with dplyr.
-
-```{r}
-
-```
-
-# Final question
-
-Which identifying assumption does the DD estimator rely on in Parts 2 and 3? Give one reason why
-it could fail in each application.

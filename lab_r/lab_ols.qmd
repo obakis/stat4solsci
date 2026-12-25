@@ -7,27 +7,48 @@ execute:
   warning: false
 ---
 
-No data files are needed: the datasets come from the `wooldridge` package. Write your code in the
-empty chunks and run them in order; render the whole file with `quarto render lab_ols.qmd`.
+This lab uses the V-Dem data of the `vdemdata` package (no data file needed; install it with
+`pak::pak("vdeminstitute/vdemdata")`); `wage1` comes from the `wooldridge` package. Write your code
+in the empty chunks and run them in order; render the whole file with `quarto render lab_ols.qmd`.
 
 ```{r}
 #| label: setup
 library(dplyr)
+library(vdemdata)
 library(wooldridge)
 ```
 
 ## Task 0: Load the data
 
-Load `wage1`, `gpa1` and `ceosal1` with `data()`.
+Load the data with `data(vdem)`. Store in `d` the year 2010, with these variables renamed:
+
+- `e_pelifeex` -> `life_exp` (life expectancy)
+- `v2x_polyarchy` -> `dem_lev` (electoral democracy, 0-1)
+- `e_gdppc` -> `gdp_pc` (GDP per capita)
+
+Keep only the countries without a missing value in these variables (`na.omit()`).
+
+*Check: 172 countries.*
 
 ```{r}
 
 ```
 
-# Part 1: Functional forms (ceosal1)
+# Part 1: Democracy and life expectancy (V-Dem)
 
-**1.1** Estimate the level-level, log-level, level-log and log-log models of CEO salary (`salary`)
-on firm sales (`sales`). Interpret the slope of each model in one sentence.
+**1.1** Regress `life_exp` on `dem_lev`. By how many years does predicted life expectancy differ
+between a country with `dem_lev` = 0.8 and one with 0.3?
+
+*Check: the slope is 16.1; the difference is 8.1 years.*
+
+```{r}
+
+```
+
+**1.2** Add `log(gdp_pc)` to the regression. Then regress `log(gdp_pc)` on `dem_lev` and use the
+omitted variable bias formula to compute the slope of 1.1 from these two regressions.
+
+*Check: the slope on `dem_lev` falls to 5.1; the formula gives 16.1 again.*
 
 ```{r}
 
@@ -35,40 +56,12 @@ on firm sales (`sales`). Interpret the slope of each model in one sentence.
 
 # Part 2: A quadratic in experience (wage1)
 
-**2.1** Estimate `wage ~ exper + I(exper^2)`. Compute the turning point
-$exper^*=|\hat\beta_1/(2\hat\beta_2)|$ and the number of people in the sample with more experience
-than that.
+**2.1** Load `wage1` with `data("wage1")` and estimate `wage ~ exper + I(exper^2)`. Compute the
+turning point $exper^*=|\hat\beta_1/(2\hat\beta_2)|$ and the number of people with more experience
+than that. Write one sentence on how the predicted wage changes with experience.
+
+*Check: 24.3 years; 147 of the 526 people are above it.*
 
 ```{r}
 
 ```
-
-**2.2** Compute the marginal effect of experience at `exper` = 1, 10 and 20 years.
-
-```{r}
-
-```
-
-# Part 3: Gender gap and education (wage1)
-
-**3.1** With dplyr, compute mean `educ` for men and women. Then estimate `wage ~ female` and
-`wage ~ female + educ`. Use the omitted variable bias formula to explain the change in the
-coefficient on `female`.
-
-```{r}
-
-```
-
-# Part 4: Goodness of fit (gpa1)
-
-**4.1** Add `skipped` (lectures missed per week) to `colGPA ~ hsGPA + ACT`. How do the
-coefficients and $R^2$ change?
-
-```{r}
-
-```
-
-# Final question
-
-Can $R^2$ decrease when we add a regressor? Why does a low $R^2$ not mean that the estimates of
-the $\beta$s are useless?
