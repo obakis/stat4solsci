@@ -350,7 +350,7 @@ text(0, 13, paste(sum(wage1$wage>14), "wages above 14 are not shown"), pos=4, ce
   E(y \mid x )=\beta_0+\beta_1x+E(u\mid x)
   $$
   which means the average of $y$ is a linear function of $x$. Please notice that
-  $y \neq  E(y \mid x) $ but  $y=  E(y \mid x) + u$ which implies a distribution of $y$ at each
+  $y \neq  E(y \mid x)$ but  $y=  E(y \mid x) + u$ which implies a distribution of $y$ at each
   value of $x$.
 
 ![](../graphs/fig2_1.JPG){width=60%}
@@ -649,6 +649,7 @@ summary(reg)
 
   The fitted model is
   $\widehat{\log(wage)}$ = `r sprintf("%.2f", coef(reg)["(Intercept)"])` + `r sprintf("%.2f", coef(reg)["educ"])` $educ$ + `r sprintf("%.3f", coef(reg)["exper"])` $exper$ + `r sprintf("%.2f", coef(reg)["tenure"])` $tenure$
+
 - The coefficient `r sprintf("%.2f", coef(reg)["educ"])` means that holding $exper$ and $tenure$ fixed, an extra year of education
   is predicted to increase $\log(wage)$ by `r sprintf("%.2f", coef(reg)["educ"])`, which implies a `r sprintf("%.0f", 100 * coef(reg)["educ"])`% increase in $wage$ levels.
 - Despite the above ceteris paribus interpretation, remember that the data is
@@ -675,7 +676,7 @@ summary(reg)
   $\Rightarrow R^2=1$: a perfect fit,   $y_i=\hat y_i,\; \forall i$.
 
   $\Rightarrow R^2=0$: an extreme poor fit,   $\hat y_i=\bar y
-  =\beta_0,\; \forall i$. No relationship between $x$ and $y$: knowing $x$ does not help in predicting $y$ at all.
+  =\hat\beta_0,\; \forall i$. No relationship between $x$ and $y$: knowing $x$ does not help in predicting $y$ at all.
 
 # Models with quadratics
 
@@ -691,15 +692,15 @@ summary(reg)
 - The slope of the relationship between $y,x$ depends on the value of  $x$. The relationship between $y$ and $x$ is nonlinear while the model is!
 - $\hat \beta_1$: partial effect of $x$ on $y$ when $x$ goes from 0 to 1.
 
-- Ex. $\widehat{wage}=3.73+0.29\, exper - 0.006\, exper^2$.
+- Ex. $\widehat{wage}=3.73+0.298\, exper - 0.0061\, exper^2$.
   We say that $exper$ has a diminishing effect on $wage$, because
   $$
-  \frac{\Delta \widehat{wage}}{\Delta exper} =0.29-0.012\, exper
+  \frac{\Delta \widehat{wage}}{\Delta exper} =0.298-0.0122\, exper
   $$
 - **Turning point**:
   $$
   \frac{\Delta \widehat{wage}}{\Delta exper}=\hat \beta_1+2\hat\beta_2exper=0
-  \Rightarrow exper^*=\left|\frac{\hat \beta_1}{2\hat \beta_2}\right|=\frac{0.29}{0.012}\approx 24.4
+  \Rightarrow exper^*=\left|\frac{\hat \beta_1}{2\hat \beta_2}\right|=\frac{0.298}{0.0122}\approx 24.4
   $$
 
 ![](../graphs/fig6_1.png){width=60%}
@@ -753,6 +754,7 @@ summary(reg2)$r.squared
 ```
 
   $\widehat{colGPA}$ = `r sprintf("%.2f", coef(reg2)["(Intercept)"])` + `r sprintf("%.3f", coef(reg2)["ACT"])` $ACT$, $R^2$ = `r sprintf("%.3f", summary(reg2)$r.squared)`
+
 - the coefficient on ACT is almost three times as large as the estimate in MRA and R-squared decreased.
 - But this equation does not allow us to compare two people with the same high school GPA;
   it corresponds to a different experiment.
@@ -788,7 +790,7 @@ reg3
 
 ## Omitted variable bias
 
-Suppose the true model (which satisfies assumptions 1-4, e.g. the zero conditional mean assumption) is
+Suppose the true model (linear in parameters, random sampling, no perfect collinearity, zero conditional mean: with these four assumptions OLS is unbiased) is
 $$
 colGPA = \beta_0+\beta_1\, hsGPA+\beta_2\, ACT + u
 $$
@@ -811,7 +813,7 @@ where:
 - $\tilde \delta_1$: slope estimator from regressing $ACT$ on $hsGPA$ --- more precisely, the
   covariance between $ACT$ and $hsGPA$ over the sample variance of $hsGPA$.
 
-Since the true model satisfies assumptions 1-4, we know that $\hat \beta_1, \hat \beta_2$ are unbiased
+Since the true model satisfies these assumptions, we know that $\hat \beta_1, \hat \beta_2$ are unbiased
 estimators for $\beta_1, \beta_2$, which implies
 $$
 E(\tilde \beta_1) = E(\hat \beta_1) + E(\hat \beta_2)\,\tilde\delta_1 = \beta_1 + \beta_2\,\tilde\delta_1
@@ -846,7 +848,7 @@ precisely because $ACT$ has little partial effect on $colGPA$ once $hsGPA$ is co
   $$
   \text{Bias}(\tilde \beta_1) = \beta_2\,\tilde\delta_1 > 0
   $$
-- Since the MRM satisfies assumptions 1-4, $\hat\beta_1$ = `r sprintf("%.2f", coef(reg1)["hsGPA"])` is unbiased for $\beta_1$. The SRM estimate $\tilde\beta_1$ = `r sprintf("%.2f", coef(reg3)["hsGPA"])` is larger than $\hat\beta_1$ = `r sprintf("%.2f", coef(reg1)["hsGPA"])`, so $\tilde\beta_1$ is **upward biased**. In general, when $E(\tilde \beta_1) > \beta_1$ we say $\tilde \beta_1$ has an **upward bias**; in the opposite case we say it has a **downward bias**.
+- Since the MRM satisfies these assumptions, $\hat\beta_1$ = `r sprintf("%.2f", coef(reg1)["hsGPA"])` is unbiased for $\beta_1$. The SRM estimate $\tilde\beta_1$ = `r sprintf("%.2f", coef(reg3)["hsGPA"])` is larger than $\hat\beta_1$ = `r sprintf("%.2f", coef(reg1)["hsGPA"])`, so $\tilde\beta_1$ is **upward biased**. In general, when $E(\tilde \beta_1) > \beta_1$ we say $\tilde \beta_1$ has an **upward bias**; in the opposite case we say it has a **downward bias**.
 
 # Lab
 

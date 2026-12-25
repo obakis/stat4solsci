@@ -120,7 +120,7 @@ my_project/
 | Your own saved data | `.rds` | `readRDS()` |
 | Textbook and package data | R package | `library(...)` |
 | Files on the web | CSV/Excel at a URL | same functions |
-| Institutions' APIs | JSON via a package | (later) |
+| Institutions' APIs | JSON via a package | (not in these notes) |
 
 - Whatever the source, the result is a **data frame**: rows are observations, columns are variables, every column has one type.
 - Loading is not finished when the file is read. It is finished when the types, the units and the missing values are what you think they are.
@@ -254,7 +254,7 @@ head(raw[, 1:5], 8)
 
 Unit (row 3): thousand US dollars.
 
-A published table is a **document**, not a data file. Reading it is input--output; turning it into a data frame is data management, done with dplyr and tidyr, the next topic. The slides stop here; the two sections below show the steps the lab asks for.
+A published table is a **document**, not a data file. Reading it is input--output; turning it into a data frame is data management, done with dplyr and tidyr, the next topic. The slides stop here; the two sections below show the steps.
 
 ## Cleaning the table, step by step
 

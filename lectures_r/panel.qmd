@@ -49,7 +49,7 @@ feols( ..., panel.id =c("id_var","time_var"))
   $$
   y_{it} =\beta _{0}+\lambda_t+ \beta _{1}x_{1it}+ \beta _{2}x_{2it}+\dots +\underbrace{a_{i}+u_{it}}_{v_{it}}
   $$
-  where $\lambda_t$ is a shorthand for all year dummies: $\delta _{0}year_2+\delta _{1}year_3\dots $.
+  where $\lambda_t$ is a shorthand for all year dummies: $\delta _{0}year_2+\delta _{1}year_3+\dots$.
 - $v_{it}$ is the composite error term consisting of a time-constant ($a_i$) and a time-variable component ($u_{it}$). Usually, the last one is known as the "idiosyncratic shock".
 - the *unobserved effect* ($a_i$) is the main reason of *unobserved
   heterogeneity*. It represents all factors that are constant but unobservable to the econometrician.
@@ -138,7 +138,7 @@ summary(dvr)$coef[c(1:3,45:48),]
 ## FD estimator
 
 - If the explanatory variable changes over time, instead of estimating $a_i$
-  directly using the model, $y_{it} =\beta _{0}+a_{i}+\delta _{0}d2_t+\beta _{1}x_{it}+u_{it} $,
+  directly using the model, $y_{it} =\beta _{0}+a_{i}+\delta _{0}d2_t+\beta _{1}x_{it}+u_{it}$,
   a second option is to eliminate it:
   $$
   \begin{aligned}
@@ -228,8 +228,8 @@ summary(reg5)
   \end{aligned}
   $$
   where $\bar{y}_{i}=T^{-1}\sum_{t=1}^{T}y_{it}$ is a "time
-  average" for unit $i$. Similarly for $\bar{x}_{i}$ and $
-  \bar{u}_{i}$.
+  average" for unit $i$. Similarly for $\bar{x}_{i}$ and
+  $\bar{u}_{i}$.
 
 - The average value for all year dummies is the same and equal to $1/T$.  As a result year dummies
   are in fact constants and are dropped from the between model.
@@ -256,8 +256,8 @@ summary(reg5)
 - An interesting algebraic fact is that FD and FE are numerically identical when $T=2$.
 
 - Like FD, FE allows arbitrary correlation between $x_{it}$
-  and $a_{i}$, but it requires a strict exogeneity assumption with respect to $
-  \{u_{it}\}$. As with FD, a sufficient condition is
+  and $a_{i}$, but it requires a strict exogeneity assumption with respect to
+  $\{u_{it}\}$. As with FD, a sufficient condition is
   $$
   \begin{aligned}
   Cov(x_{is},u_{it})=0\text{, }s,t=1,...,T.
@@ -285,8 +285,8 @@ summary(dvr3)
 
 ## Returns to union membership and marriage
 
-- `wagepan`: Working men from 1980 to 1987, so eight years. $N=545$. Use $
-  lwage$ as the dependent variable and standard panel data methods.
+- `wagepan`: Working men from 1980 to 1987, so eight years. $N=545$. Use
+  $lwage$ as the dependent variable and standard panel data methods.
   $$
   lwage_{it} = \beta_0+\beta_1educ_{it}+\beta_2exper_{it}+\beta_3married_{it}+\beta_4 union_{it}+
   \delta_t +a_i+u_{it}
@@ -443,8 +443,8 @@ summary(fit)   # Multiple R-squared: 1, Residual standard error: 0
   convincing. This is because more is taken out of $a_{i}$ as we add
   time-constant variables.
 
-- The serial correlation in $
-  \{v_{it}\}$ ($\rho$) is also known as **intraclass correlation**. It is  the proportion of total variance in dependent variable that is due to $a_i$s.
+- The serial correlation in
+  $\{v_{it}\}$ ($\rho$) is also known as **intraclass correlation**. It is  the proportion of the variance of the composite error $v_{it}$ that is due to $a_i$.
   $$
   \begin{aligned}
   Corr(v_{it},v_{is})=\frac{\sigma_{a}^{2}}{\sigma_{a}^{2}+\sigma_{u}^{2}}

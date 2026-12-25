@@ -439,6 +439,8 @@ pwt |>
 pwt |>
   filter(country %in% c("Turkey", "Germany"), year %in% 2017:2019) |>
   select(country, year, rgdpe) |>
+  mutate(country = as.character(country)) |> # a factor would add all countries
+  slice(-2) |>                               # we drop Germany 2018 to have a gap
   complete(country, year) |>
   head(6)
 ```

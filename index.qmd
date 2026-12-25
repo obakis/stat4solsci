@@ -8,7 +8,7 @@ Galatasaray Üniversitesi. Öğretim üyesi: Prof. Ozan Bakış.
 
 İzlence: [Türkçe](syllabus_tr.pdf) · [English](syllabus.pdf) · [Français](syllabus_fr.pdf)
 
-Kaynak dosyalar (veri, notebook'lar, kurulum dosyaları): <https://github.com/obakis/stat4solsci>
+Kaynak dosyalar (veri, lab'lar, kurulum dosyaları): <https://github.com/obakis/stat4solsci>
 
 
 ## Başlarken
@@ -35,8 +35,8 @@ paketlerinden gelir (wooldridge, pwt10, gapminder, vdemdata).
 
 | Hafta | Konu | Slaytlar (PDF) | Ders notu | Lab | Veri |
 |-------|------|----------------|-----------|-----|------|
-| 1 | R/RStudio ortamına giriş; R Markdown/Quarto ile dinamik döküman | [R_intro.pdf](slides/R_intro.pdf) · [R_io.pdf](slides/R_io.pdf) | [R'a giriş](lectures_r/intro.qmd) · [Dinamik doküman ve veri giriş-çıkışı](lectures_r/io.qmd) | [lab_intro.qmd](lab_r/lab_intro.qmd){download="lab_intro.qmd"} · [lab_io.qmd](lab_r/lab_io.qmd){download="lab_io.qmd"} | [tur_gdp-un-inf.csv](data/tur_gdp-un-inf.csv), [il_isgucu.xlsx](data/il_isgucu.xlsx), [il_ihracat.xlsx](data/il_ihracat.xlsx), [corona_tur_10mar-29nis_2020.xlsx](data/corona_tur_10mar-29nis_2020.xlsx) |
-| 2 | dplyr ve tidyr ile veri dönüştürme / temizleme | [R_dplyr.pdf](slides/R_dplyr.pdf) | [Not](lectures_r/dplyr.qmd) | [lab_dplyr.qmd](lab_r/lab_dplyr.qmd){download="lab_dplyr.qmd"} | |
+| 1 | R/RStudio ortamına giriş; R Markdown/Quarto ile dinamik doküman | [R_intro.pdf](slides/R_intro.pdf) · [R_io.pdf](slides/R_io.pdf) | [R'a giriş](lectures_r/intro.qmd) · [Dinamik doküman ve veri giriş-çıkışı](lectures_r/io.qmd) | [lab_intro.qmd](lab_r/lab_intro.qmd){download="lab_intro.qmd"} · [lab_io.qmd](lab_r/lab_io.qmd){download="lab_io.qmd"} | [tur_gdp-un-inf.csv](data/tur_gdp-un-inf.csv), [il_isgucu.xlsx](data/il_isgucu.xlsx), [il_ihracat.xlsx](data/il_ihracat.xlsx), [corona_tur_10mar-29nis_2020.xlsx](data/corona_tur_10mar-29nis_2020.xlsx) |
+| 2 | dplyr ve tidyr ile veri dönüştürme / temizleme | [R_dplyr.pdf](slides/R_dplyr.pdf) | [Not](lectures_r/dplyr.qmd) | [lab_dplyr.qmd](lab_r/lab_dplyr.qmd){download="lab_dplyr.qmd"} · lab_io, 3. kısım | |
 | 3 | Keşifsel veri analizi: sayısal özetler | [R_descriptives.pdf](slides/R_descriptives.pdf) | [Not](lectures_r/descriptives.qmd) | [lab_descriptives.qmd](lab_r/lab_descriptives.qmd){download="lab_descriptives.qmd"} | |
 | 4 | Keşifsel veri analizi: ggplot2 ile görsel keşif | [R_graphs.pdf](slides/R_graphs.pdf) | [Not](lectures_r/graphs.qmd) | [lab_graphs.qmd](lab_r/lab_graphs.qmd){download="lab_graphs.qmd"} | |
 | 5 | Ara sınav: araştırma tasarımı raporu ve sunumu (bkz. [izlence](syllabus_tr.pdf)) | | | Şablon: [midterm_report.qmd](templates/midterm_report.qmd){download="midterm_report.qmd"} | |

@@ -148,6 +148,7 @@ summary(reg)$coef
 ```
 
   We see that married workers earn, on average, more than single ones (the coefficient is in dollars, not percent).
+
 - Unfortunately this formulation does not differentiate between males and females. But it is
   possible that "marriage premium" is not the same for males and females.
 - For this we need to create an exhaustive set of groups so that each observation is only in
@@ -192,7 +193,7 @@ b[["sinfem"]] - b[["marfem"]]
 ```
 
 - A limitation of the above approach is that we can not say whether this
-  difference is statistically significant. We already saw that knowing the standard error of two coefficients is not enough for statistical significance testing.
+  difference is statistically significant. Knowing the standard errors of the two coefficients is not enough for this: we also need their covariance.
 - One way is to change the base group as either married females or single females. Let it be married females.
 
 ```{r}
@@ -225,7 +226,6 @@ summary(reg_f)$coef
 - **More generally**, `factor()` handles any categorical variable. The other direction is *collapsing* a fine-grained ordinal variable into a coarser categorical one. Our `wage1` dataset has `educ` only as years of schooling, but the `hls` dataset has `educ` as 6 distinct values ($0, 2, 5, 8, 11, 15$) that can be collapsed into 3 groups (below HS, HS, above HS).
 
 ```{r}
-#| include: false
 hls = read.csv("../data/hls2011.csv")
 head(hls)
 table(hls$educ)
@@ -239,7 +239,7 @@ reg = lm(log(hwage) ~ educ_gr + female + exper, data=hls)
 summary(reg)$coef
 ```
 
-  where `HS` graduates are the base group.
+  where `belHS` (below high school) is the base group.
 
 - The `lm()` command relies on `model.matrix()` for the creation of
   dummy variables given factor variables.
@@ -348,9 +348,9 @@ summary(reg)$coef
 linearHypothesis(reg, c("female=0","female:educ=0"))
 ```
 
-  We reject $H_0$. So gender matters *somewhere*, even if we cannot yet say where.
+  The $p$-value is 0.076: we reject $H_0$ at the 10% level, but not at the 5% level. So there is some (weak) evidence that gender matters *somewhere*, even if we cannot yet say where.
 
-- **A puzzle.** Neither $\hat\delta_0$ (the gap at $educ=0$) nor $\hat\delta_1$ (the slope difference) is individually significant in the regression output. Yet the joint test rejects. This is a classic symptom of high correlation between `female` and `female:educ`: each coefficient is imprecisely estimated on its own, but jointly they carry information.
+- **A puzzle.** Neither $\hat\delta_0$ (the gap at $educ=0$) nor $\hat\delta_1$ (the slope difference) is individually significant in the regression output. Yet the joint test rejects at the 10% level. This is a classic symptom of high correlation between `female` and `female:educ`: each coefficient is imprecisely estimated on its own, but jointly they carry information.
 
 - The root of the problem is that there are very few observations with $educ = 0$, so $\hat\delta_0$ is imprecise *and* economically uninteresting. The joint test gets around this by not asking about any single point.
 
@@ -389,9 +389,9 @@ reg2 = lm(log(hwage) ~ female + educ + female:I(educ-mu_edu)
 round(coef(summary(reg2)),3)
 ```
 
-  The coefficient on `female` is now the gender gap at the mean education level, with its own $t$-statistic. This is the same number we tested above with `linearHypothesis`, and the same number we computed by hand --- three equivalent ways to reach the same answer.
+  The coefficient on `female` is now the gender gap at the mean education level, with its own $t$-statistic. This is the same linear combination we tested above with `linearHypothesis` ($F=t^2$, the same $p$-value): two equivalent ways to reach the same answer.
 
-- This reparameterization is the same idea we used in the migrant wage gap example in the previous lecture.
+- We will use the same reparameterization below, for the interaction of two continuous variables.
 
 ```{r}
 #| echo: false

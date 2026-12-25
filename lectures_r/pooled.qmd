@@ -63,8 +63,8 @@ The slides with the same content are in `slides/R_DD_short.pdf`.
   $$
   y=\beta _{0}+\beta _{1}dT+\delta _{0}d2+\delta _{1}d2\cdot dT+u
   $$
-  where $y$ is the outcome of interest. What was missing in previous regression is the
-  specificity of the second period for treatment group!
+  where $y$ is the outcome of interest. The interaction term $d2\cdot dT$ captures the
+  specificity of the second period for the treatment group.
 
 - Using $E(u)=0$ and $dT=0,1$ and $d2=0,1$ we get the following table:
 
@@ -169,7 +169,7 @@ coef(summary(reg2))
   infl = \gamma_0 + \gamma_1 tanzim\_reg + \gamma_2 y19 +u
   $$
 
-- This regression allows us to know whether tanzim regions are different from other regions (in both periods) and whether $2019$ is different from $2018$ (for both groups). This modeling approach does not allow tanzim regions differ from other regions in 2018 and in 2019.
+- This regression allows us to know whether tanzim regions are different from other regions (in both periods) and whether $2019$ is different from $2018$ (for both groups). In this model the difference between tanzim regions and other regions is the same in 2018 and in 2019 ($\gamma_1$): it cannot change over time.
 
 - However, we need to know whether **tanzim regions have a different inflation rate
   in 2019** (because of the DSP policy)
@@ -223,7 +223,8 @@ dT - dC
 #reg = lm(infl ~  y19 + tanzim_reg + y19:tanzim_reg, data=tanzim)
 reg = lm(infl ~  y19*tanzim_reg, data=tanzim)
 summary(reg)
-### A better model would allow for clustered std errors
+### A better model would allow for clustered std errors:
+### the errors of observations in the same region (nuts2) may be correlated
 reg2 = feols(infl ~ y19*tanzim_reg, data=tanzim, cluster="nuts2")
 summary(reg2)
 ### Alternatively, we can avoid nuts2 and year fixed effects being printed.
@@ -470,7 +471,7 @@ dd_c5 = lm(lrprice ~ y81*ldist + age + agesq + lintst + rooms + baths,
 summary(dd_c5)$coef
 ```
 
-- Now the effect is smaller and not strongly significant.
+- Now the effect is smaller and not significant.
   **We conclude that there is no (or very weak) evidence for the claim that
   housing prices were adversely affected by the new incinerator.**
 
