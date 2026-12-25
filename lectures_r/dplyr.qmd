@@ -12,11 +12,6 @@ library(tidyr)
 library(pwt10)
 ```
 
-::: {.content-visible when-profile="pool"}
-This is the R version of [Data transformation with polars](../lectures/polars.qmd)
-(Python).
-:::
-
 The slides with the same content are in `slides/R_dplyr.pdf`.
 
 # Foundations: Verbs and Pipes
@@ -50,8 +45,8 @@ The slides with the same content are in `slides/R_dplyr.pdf`.
 ## Loading and Inspecting `pwt10`
 
 ```{r}
-data("pwt10.0")
-pwt = pwt10.0
+data("pwt10.01")
+pwt = pwt10.01
 # selecting with base R
 my_cols = c("country", "year", "rgdpe", "pop", "hc")
 head(pwt[, my_cols], 3) # show only first 3 observations
