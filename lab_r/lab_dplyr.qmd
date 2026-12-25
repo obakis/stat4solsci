@@ -20,7 +20,7 @@ library(pwt10)
 
 ## Task 0: Load the data
 
-Load the data with `data("pwt10.0")`. Store in `pwt` a copy with `country` converted to text
+Load the data with `data("pwt10.01")`. Store in `pwt` a copy with `country` converted to text
 (`as.character()`) and GDP per capita added: `gdp_pc = rgdpe / pop`.
 
 ```{r}

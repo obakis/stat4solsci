@@ -381,8 +381,8 @@ window.Quarto = {
 <section id="loading-and-inspecting-pwt10" class="level2" data-number="1.3">
 <h2 data-number="1.3" class="anchored" data-anchor-id="loading-and-inspecting-pwt10"><span class="header-section-number">1.3</span> Loading and Inspecting <code>pwt10</code></h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"pwt10.0"</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>pwt <span class="ot">=</span> pwt10<span class="fl">.0</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"pwt10.01"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>pwt <span class="ot">=</span> pwt10<span class="fl">.01</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># selecting with base R</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>my_cols <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"country"</span>, <span class="st">"year"</span>, <span class="st">"rgdpe"</span>, <span class="st">"pop"</span>, <span class="st">"hc"</span>)</span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(pwt[, my_cols], <span class="dv">3</span>) <span class="co"># show only first 3 observations</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -415,9 +415,9 @@ ABW-1952   Aruba 1952    NA  NA NA</code></pre>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(pwt_sub, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         country year    rgdpe      pop hc
-ABW-2000   Aruba 2000 4026.687 0.090853 NA
-ABW-2001   Aruba 2001 4118.390 0.092898 NA
-ABW-2002   Aruba 2002 4097.251 0.094992 NA</code></pre>
+ABW-2000   Aruba 2000 4031.134 0.090853 NA
+ABW-2001   Aruba 2001 4122.958 0.092898 NA
+ABW-2002   Aruba 2002 4101.703 0.094992 NA</code></pre>
 </div>
 </div>
 </section>
@@ -437,10 +437,10 @@ ABW-2002   Aruba 2002 4097.251 0.094992 NA</code></pre>
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">human_capital =</span> hc</span>
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>                          country year     csh_c     csh_i   csh_g     csh_x
-USA-2019 United States of America 2019 0.6981581 0.2278365 0.11407 0.1133248
-              csh_m      csh_r human_capital
-USA-2019 -0.1679807 0.01459136      3.749341</code></pre>
+<pre><code>                          country year     csh_c     csh_i     csh_g     csh_x
+USA-2019 United States of America 2019 0.7032013 0.2215943 0.1149553 0.1114897
+             csh_m      csh_r human_capital
+USA-2019 -0.165832 0.01459136      3.749341</code></pre>
 </div>
 </div>
 </section>
@@ -484,12 +484,12 @@ ABW-1952   Aruba 1952     NA    NA</code></pre>
 <span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         country year   rgdpe
-CAN-2018  Canada 2018 1813965
-CAN-2019  Canada 2019 1844836
-DEU-2018 Germany 2018 4397909
-DEU-2019 Germany 2019 4431448
-FRA-2018  France 2018 2962857
-FRA-2019  France 2019 3016262</code></pre>
+CAN-2018  Canada 2018 1815591
+CAN-2019  Canada 2019 1846581
+DEU-2018 Germany 2018 4275109
+DEU-2019 Germany 2019 4308862
+FRA-2018  France 2018 2965538
+FRA-2019  France 2019 3018885</code></pre>
 </div>
 </div>
 </section>
@@ -509,9 +509,9 @@ FRA-2019  France 2019 3016262</code></pre>
 <span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         country year    rgdpe      pop       hc
-AGO-2015  Angola 2015 215999.2 27.88438 1.452803
-AGO-2016  Angola 2016 211463.6 28.84249 1.460044
-AGO-2017  Angola 2017 223118.9 29.81677 1.467321</code></pre>
+AGO-2015  Angola 2015 216207.1 27.88438 1.452803
+AGO-2016  Angola 2016 211653.8 28.84249 1.460044
+AGO-2017  Angola 2017 223326.7 29.81677 1.467321</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep rows where ANY capital-related variable exceeds a threshold</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>pwt <span class="sc">|&gt;</span></span>
@@ -521,9 +521,9 @@ AGO-2017  Angola 2017 223118.9 29.81677 1.467321</code></pre>
 <span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         country     rkna       rnna
-ABW-2019   Aruba 1.026230   18427.51
-AGO-2019  Angola 1.003397 1367458.12
-ALB-2019 Albania       NA  227804.62</code></pre>
+ABW-2019   Aruba 1.032467   17390.27
+AGO-2019  Angola 1.005457 1300951.00
+ALB-2019 Albania       NA  222623.45</code></pre>
 </div>
 </div>
 </section>
@@ -540,14 +540,14 @@ ALB-2019 Albania       NA  227804.62</code></pre>
 <span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">8</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>          country year       rgdpe       ind
-ABW-1994    Aruba 1994   3535.8035 0.8819318
-ABW-1996    Aruba 1996   3428.3735 0.8551357
-ABW-1995    Aruba 1995   3410.8359 0.8507613
-AGO-2008   Angola 2008 120449.2891 0.8565831
-AIA-2018 Anguilla 2018    360.6029 0.8827513
-AIA-2004 Anguilla 2004    347.4093 0.8504537
-AIA-2017 Anguilla 2017    340.2017 0.8328094
-ALB-2008  Albania 2008  25156.4707 0.8537930</code></pre>
+ABW-1994    Aruba 1994   3537.9534 0.8816864
+ABW-1996    Aruba 1996   3428.6011 0.8544349
+ABW-1995    Aruba 1995   3412.8745 0.8505158
+AGO-2008   Angola 2008 120543.3438 0.8564828
+AIA-2018 Anguilla 2018    360.6179 0.8819402
+AIA-2004 Anguilla 2004    347.6816 0.8503029
+AIA-2017 Anguilla 2017    340.5511 0.8328643
+ALB-2008  Albania 2008  25182.9980 0.8539259</code></pre>
 </div>
 </div>
 </section>
@@ -578,10 +578,10 @@ ALB-2008  Albania 2008  25156.4707 0.8537930</code></pre>
 <span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n=</span><span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>             country year    gdp_pc        inc_gr
-BHR-2004     Bahrain 2004 32968.791 Middle Income
-BMU-2006     Bermuda 2006 58963.256   High Income
-CHE-2019 Switzerland 2019 71858.699   High Income
-LKA-2011   Sri Lanka 2011  9634.227    Low Income</code></pre>
+BHR-2004     Bahrain 2004 32979.019 Middle Income
+BMU-2006     Bermuda 2006 58985.680   High Income
+CHE-2019 Switzerland 2019 71831.637   High Income
+LKA-2011   Sri Lanka 2011  9640.972    Low Income</code></pre>
 </div>
 </div>
 <p><strong>Per-operation grouping with <code>mutate(.by = ...)</code>:</strong></p>
@@ -597,10 +597,10 @@ LKA-2011   Sri Lanka 2011  9634.227    Low Income</code></pre>
 <span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">2</span>, <span class="at">by =</span> country)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         year                  country    gdp_pc gdp_pc_ind
-TUR-1950 1950                   Turkey  3322.088  0.1246816
-TUR-1951 1951                   Turkey  3959.408  0.1486009
-USA-1950 1950 United States of America 15737.514  0.2482998
-USA-1951 1951 United States of America 16564.014  0.2613400</code></pre>
+TUR-1950 1950                   Turkey  3340.401  0.1251105
+TUR-1951 1951                   Turkey  3981.234  0.1491121
+USA-1950 1950 United States of America 15733.918  0.2481953
+USA-1951 1951 United States of America 16560.231  0.2612300</code></pre>
 </div>
 </div>
 </section>
@@ -671,10 +671,10 @@ USA-1951 1951 United States of America 16564.014  0.2613400</code></pre>
 <span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(country, gdp_pc, gdp_pc_adj)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         country   gdp_pc gdp_pc_adj
-CHN-2019   China 12332.08   13565.29
-DEU-2019 Germany 53060.40   53060.40
-JPN-2019   Japan 39602.51   39602.51
-TUR-2019  Turkey 26644.58   25312.35</code></pre>
+CHN-2019   China 13988.21   15387.03
+DEU-2019 Germany 51592.60   51592.60
+JPN-2019   Japan 39636.89   39636.89
+TUR-2019  Turkey 26699.61   25364.63</code></pre>
 </div>
 </div>
 </section>
@@ -718,12 +718,12 @@ TUR-2019  Turkey 26644.58   25312.35</code></pre>
 <span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="at">n=</span><span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>            country year     rgdpe
-MSR-2013 Montserrat 2013  96.75571
-MSR-2010 Montserrat 2010 105.32958
-MSR-2012 Montserrat 2012 108.05654
-MSR-2011 Montserrat 2011 110.61169
-AIA-2013   Anguilla 2013 370.97925
-AIA-2012   Anguilla 2012 385.05624</code></pre>
+MSR-2013 Montserrat 2013  97.08093
+MSR-2010 Montserrat 2010 105.84453
+MSR-2012 Montserrat 2012 108.41859
+MSR-2011 Montserrat 2011 110.98803
+AIA-2013   Anguilla 2013 371.27585
+AIA-2012   Anguilla 2012 385.36285</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># slice(): per-operation grouping argument is .by</span></span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>pwt <span class="sc">|&gt;</span></span>
@@ -734,12 +734,12 @@ AIA-2012   Anguilla 2012 385.05624</code></pre>
 <span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="at">n=</span><span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                       country year     rgdpe
-MSR-2013            Montserrat 2013  96.75571
-MSR-2012            Montserrat 2012 108.05654
-AIA-2013              Anguilla 2013 370.97925
-AIA-2010              Anguilla 2010 408.49881
-STP-2010 Sao Tome and Principe 2010 480.86502
-STP-2011 Sao Tome and Principe 2011 659.78833</code></pre>
+MSR-2013            Montserrat 2013  97.08093
+MSR-2012            Montserrat 2012 108.41859
+AIA-2013              Anguilla 2013 371.27585
+AIA-2010              Anguilla 2010 408.89151
+STP-2010 Sao Tome and Principe 2010 482.81879
+STP-2011 Sao Tome and Principe 2011 660.69061</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># slice_min(): argument is by (3 smallest years per country)</span></span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>pwt <span class="sc">|&gt;</span></span>
@@ -750,12 +750,12 @@ STP-2011 Sao Tome and Principe 2011 659.78833</code></pre>
 <span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="at">n=</span><span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>            country year     rgdpe
-MSR-2017 Montserrat 2017  90.09643
-MSR-2018 Montserrat 2018  93.70318
-MSR-2014 Montserrat 2014  95.98793
-AIA-2017   Anguilla 2017 340.20166
-AIA-2018   Anguilla 2018 360.60287
-AIA-2013   Anguilla 2013 370.97925</code></pre>
+MSR-2017 Montserrat 2017  90.28469
+MSR-2018 Montserrat 2018  93.86854
+MSR-2014 Montserrat 2014  96.28486
+AIA-2017   Anguilla 2017 340.55115
+AIA-2018   Anguilla 2018 360.61786
+AIA-2013   Anguilla 2013 371.27585</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># slice_sample(): argument is by (3 random countries per year)</span></span>
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
@@ -767,12 +767,12 @@ AIA-2013   Anguilla 2013 370.97925</code></pre>
 <span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="at">n=</span><span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                   country year       rgdpe
-BRN-2013 Brunei Darussalam 2013   36810.289
-ESP-2013             Spain 2013 1605406.375
-KWT-2013            Kuwait 2013  290795.031
-POL-2010            Poland 2010  903250.500
-HTI-2010             Haiti 2010   15709.465
-GNB-2010     Guinea-Bissau 2010    2137.669</code></pre>
+BRN-2013 Brunei Darussalam 2013   36882.871
+ESP-2013             Spain 2013 1606687.625
+KWT-2013            Kuwait 2013  291060.812
+POL-2010            Poland 2010  904032.938
+HTI-2010             Haiti 2010   15696.963
+GNB-2010     Guinea-Bissau 2010    2138.909</code></pre>
 </div>
 </div>
 </section>
@@ -795,12 +795,12 @@ GNB-2010     Guinea-Bissau 2010    2137.669</code></pre>
 <span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(year, gdp_pc, gr) <span class="sc">|&gt;</span></span>
 <span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tail</span>(<span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>         year   gdp_pc        gr
-TUR-2015 2015 25275.76  6.195150
-TUR-2016 2016 24984.80 -1.151162
-TUR-2017 2017 25948.58  3.857470
-TUR-2018 2018 26832.89  3.407929
-TUR-2019 2019 26644.58 -0.701778</code></pre>
+<pre><code>         year   gdp_pc         gr
+TUR-2015 2015 25297.97  6.1946420
+TUR-2016 2016 25007.05 -1.1499825
+TUR-2017 2017 25971.68  3.8574616
+TUR-2018 2018 26861.37  3.4256112
+TUR-2019 2019 26699.61 -0.6022082</code></pre>
 </div>
 </div>
 </section>
@@ -828,10 +828,10 @@ TUR-2019 2019 26644.58 -0.701778</code></pre>
    year   gdp_gr  emp_gr avg_growth
   &lt;int&gt;    &lt;dbl&gt;   &lt;dbl&gt;      &lt;dbl&gt;
 1  2015 NA       NA       NaN      
-2  2016  0.00483  0.0220    0.0134 
+2  2016  0.00484  0.0220    0.0134 
 3  2017  0.0553   0.0362    0.0458 
-4  2018  0.0497   0.0196    0.0346 
-5  2019  0.00612 -0.0227   -0.00831</code></pre>
+4  2018  0.0499   0.0196    0.0347 
+5  2019  0.00713 -0.0227   -0.00781</code></pre>
 </div>
 </div>
 </section>
@@ -978,9 +978,9 @@ TUR-2019 2019 26644.58 -0.701778</code></pre>
 <span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a>tab</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         country year     csh_c     csh_i     csh_g
-DEU-2019 Germany 2019 0.5563661 0.2283221 0.1612649
-JPN-2019   Japan 2019 0.5267828 0.2524408 0.2145270
-TUR-2019  Turkey 2019 0.4847496 0.2746198 0.2011365</code></pre>
+DEU-2019 Germany 2019 0.5367693 0.2270681 0.1834245
+JPN-2019   Japan 2019 0.5316377 0.2460102 0.2166198
+TUR-2019  Turkey 2019 0.4894213 0.2677360 0.2031834</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="co"># WIDE -&gt; LONG: PWT expenditure shares become one row per country-year-component</span></span>
 <span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>pwt_long <span class="ot">=</span> pwt <span class="sc">|&gt;</span></span>
@@ -996,12 +996,12 @@ TUR-2019  Turkey 2019 0.4847496 0.2746198 0.2011365</code></pre>
 <pre><code># A tibble: 6 × 4
   country  year component share
   &lt;fct&gt;   &lt;int&gt; &lt;chr&gt;     &lt;dbl&gt;
-1 Germany  2019 csh_c     0.556
-2 Germany  2019 csh_i     0.228
-3 Germany  2019 csh_g     0.161
-4 Japan    2019 csh_c     0.527
-5 Japan    2019 csh_i     0.252
-6 Japan    2019 csh_g     0.215</code></pre>
+1 Germany  2019 csh_c     0.537
+2 Germany  2019 csh_i     0.227
+3 Germany  2019 csh_g     0.183
+4 Japan    2019 csh_c     0.532
+5 Japan    2019 csh_i     0.246
+6 Japan    2019 csh_g     0.217</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="co"># LONG -&gt; WIDE: back to one row per country-year</span></span>
 <span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a>pwt_wide <span class="ot">=</span> pwt_long <span class="sc">|&gt;</span></span>
@@ -1014,9 +1014,9 @@ TUR-2019  Turkey 2019 0.4847496 0.2746198 0.2011365</code></pre>
 <pre><code># A tibble: 3 × 5
   country  year csh_c csh_i csh_g
   &lt;fct&gt;   &lt;int&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
-1 Germany  2019 0.556 0.228 0.161
-2 Japan    2019 0.527 0.252 0.215
-3 Turkey   2019 0.485 0.275 0.201</code></pre>
+1 Germany  2019 0.537 0.227 0.183
+2 Japan    2019 0.532 0.246 0.217
+3 Turkey   2019 0.489 0.268 0.203</code></pre>
 </div>
 </div>
 </section>
@@ -1037,10 +1037,10 @@ TUR-2019  Turkey 2019 0.4847496 0.2746198 0.2011365</code></pre>
 <span id="cb67-6"><a href="#cb67-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(pwt_key, <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         country_year   rgdpe
-DEU-2018 Germany_2018 4397909
-DEU-2019 Germany_2019 4431448
-TUR-2018  Turkey_2018 2209422
-TUR-2019  Turkey_2019 2222947</code></pre>
+DEU-2018 Germany_2018 4275109
+DEU-2019 Germany_2019 4308862
+TUR-2018  Turkey_2018 2211768
+TUR-2019  Turkey_2019 2227538</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. separate(): split the key back into components</span></span>
 <span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a>pwt_key <span class="sc">|&gt;</span></span>
@@ -1053,10 +1053,10 @@ TUR-2019  Turkey_2019 2222947</code></pre>
 <span id="cb69-9"><a href="#cb69-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         country year   rgdpe
-DEU-2018 Germany 2018 4397909
-DEU-2019 Germany 2019 4431448
-TUR-2018  Turkey 2018 2209422
-TUR-2019  Turkey 2019 2222947</code></pre>
+DEU-2018 Germany 2018 4275109
+DEU-2019 Germany 2019 4308862
+TUR-2018  Turkey 2018 2211768
+TUR-2019  Turkey 2019 2227538</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. drop_na(): remove rows with missing GDP or human capital</span></span>
 <span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a>pwt <span class="sc">|&gt;</span></span>
@@ -1066,9 +1066,9 @@ TUR-2019  Turkey 2019 2222947</code></pre>
 <span id="cb71-6"><a href="#cb71-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         country year    rgdpe       hc
-AGO-2015  Angola 2015 215999.2 1.452803
-AGO-2016  Angola 2016 211463.6 1.460044
-AGO-2017  Angola 2017 223118.9 1.467321</code></pre>
+AGO-2015  Angola 2015 216207.1 1.452803
+AGO-2016  Angola 2016 211653.8 1.460044
+AGO-2017  Angola 2017 223326.7 1.467321</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. complete(): fill in missing country-year combinations</span></span>
 <span id="cb73-2"><a href="#cb73-2" aria-hidden="true" tabindex="-1"></a>pwt <span class="sc">|&gt;</span></span>
@@ -1082,12 +1082,12 @@ AGO-2017  Angola 2017 223118.9 1.467321</code></pre>
 <pre><code># A tibble: 6 × 3
   country  year    rgdpe
   &lt;chr&gt;   &lt;int&gt;    &lt;dbl&gt;
-1 Germany  2017 4234167 
+1 Germany  2017 4237502.
 2 Germany  2018      NA 
-3 Germany  2019 4431448.
-4 Turkey   2017 2104856.
-5 Turkey   2018 2209422.
-6 Turkey   2019 2222947 </code></pre>
+3 Germany  2019 4308862.
+4 Turkey   2017 2106731.
+5 Turkey   2018 2211768.
+6 Turkey   2019 2227538.</code></pre>
 </div>
 </div>
 </section>
@@ -1121,8 +1121,8 @@ AGO-2017  Angola 2017 223118.9 1.467321</code></pre>
 <span id="cb75-17"><a href="#cb75-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Apply the custom function to gdp_pc</span></span>
 <span id="cb75-18"><a href="#cb75-18" aria-hidden="true" tabindex="-1"></a><span class="fu">my_summary</span>(pwt1, gdp_pc, <span class="dv">2010</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>    n mean_val   sd_val
-1 183 20224.54 21249.84</code></pre>
+<pre><code>    n mean_val sd_val
+1 183 20235.46  21267</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a><span class="fu">my_summary</span>(pwt1, pop, <span class="dv">2010</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
