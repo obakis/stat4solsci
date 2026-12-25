@@ -9,7 +9,7 @@ execute:
 
 This lab uses the V-Dem data of the `vdemdata` package (no data file needed; install it with
 `pak::pak("vdeminstitute/vdemdata")`); `wage1` comes from the `wooldridge` package. Write your code
-in the empty chunks and run them in order; render the whole file with `quarto render lab_ols.qmd`.
+in the empty chunks and run them in order; render the whole file with `quarto render lab_ols_med.qmd`.
 
 ```{r}
 #| label: setup
