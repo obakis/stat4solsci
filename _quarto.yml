@@ -42,11 +42,11 @@ website:
           - lectures_r/dplyr.qmd
           - lectures_r/descriptives.qmd
           - lectures_r/graphs.qmd
-          - lectures_r/ols.qmd
+          - lectures_r/ols_med.qmd
           - lectures_r/inference_short.qmd
           - lectures_r/dummy_inter.qmd
-          - lectures_r/pooled.qmd
-          - lectures_r/panel.qmd
+          - lectures_r/DD_short.qmd
+          - lectures_r/panel_short.qmd
 
 format:
   html:

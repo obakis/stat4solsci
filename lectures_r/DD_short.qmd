@@ -13,7 +13,7 @@ library(stargazer) # for tables
 ```
 
 ::: {.content-visible when-profile="pool"}
-This is the R version of [DiD with pooled cross-sections](../lectures/pooled.qmd)
+This is the R version of [DiD with pooled cross-sections](../lectures/DD_short.qmd)
 (Python).
 :::
 
@@ -479,6 +479,6 @@ summary(dd_c5)$coef
 
 # Lab
 
-The exercises for this lecture are in `lab_r/lab_pooled.qmd`.
+The exercises for this lecture are in `lab_r/lab_DD_short.qmd`.
 
 :::

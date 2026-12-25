@@ -14,7 +14,7 @@ library(dplyr)
 ```
 
 ::: {.content-visible when-profile="pool"}
-This is the R version of [Panel data methods](../lectures/panel.qmd)
+This is the R version of [Panel data methods](../lectures/panel_short.qmd)
 (Python).
 :::
 
@@ -539,6 +539,6 @@ summary(reg_re)
 
 # Lab
 
-The exercises for this lecture are in `lab_r/lab_panel.qmd`.
+The exercises for this lecture are in `lab_r/lab_panel_short.qmd`.
 
 :::

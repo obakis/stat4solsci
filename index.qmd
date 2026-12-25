@@ -37,11 +37,11 @@ paketlerinden gelir (wooldridge, pwt10, gapminder, vdemdata).
 | 3 | Keşifsel veri analizi: sayısal özetler | [R_descriptives.pdf](slides/R_descriptives.pdf) | [Not](lectures_r/descriptives.qmd) | |
 | 4 | Keşifsel veri analizi: ggplot2 ile görsel keşif | [R_graphs.pdf](slides/R_graphs.pdf) | [Not](lectures_r/graphs.qmd) | |
 | 5 | Ara sınav: araştırma tasarımı raporu ve sunumu (bkz. [izlence](syllabus_tr.pdf)); şablon: [midterm_report.qmd](templates/midterm_report.qmd){download="midterm_report.qmd"} | | | |
-| 6–7 | Basit ve çoklu doğrusal regresyon | [R_ols_med.pdf](slides/R_ols_med.pdf) | [Not](lectures_r/ols.qmd) | |
+| 6–7 | Basit ve çoklu doğrusal regresyon | [R_ols_med.pdf](slides/R_ols_med.pdf) | [Not](lectures_r/ols_med.qmd) | |
 | 8 | İstatistiksel çıkarım: standart hatalar, güven aralıkları, t-istatistikleri, p-değerleri | [R_inference_short.pdf](slides/R_inference_short.pdf) | [Not](lectures_r/inference_short.qmd) | |
 | 9–10 | Dummy değişkenler ve etkileşim terimleri | [R_dummy_inter.pdf](slides/R_dummy_inter.pdf) | [Not](lectures_r/dummy_inter.qmd) | [hls2011.csv](data/hls2011.csv) |
-| 11 | Temel farkların farkı yaklaşımı | [R_DD_short.pdf](slides/R_DD_short.pdf) | [Not](lectures_r/pooled.qmd) | [tanzim_pooled.csv](data/tanzim_pooled.csv) |
-| 12 | Panel veri analizi | [R_panel_short.pdf](slides/R_panel_short.pdf) | [Not](lectures_r/panel.qmd) | |
+| 11 | Temel farkların farkı yaklaşımı | [R_DD_short.pdf](slides/R_DD_short.pdf) | [Not](lectures_r/DD_short.qmd) | [tanzim_pooled.csv](data/tanzim_pooled.csv) |
+| 12 | Panel veri analizi | [R_panel_short.pdf](slides/R_panel_short.pdf) | [Not](lectures_r/panel_short.qmd) | |
 | 13–14 | Poster sunumları ve sözlü savunma (bkz. [izlence](syllabus_tr.pdf)) | | | |
 
 ## Ek uygulamalar (isteğe bağlı)
@@ -56,11 +56,11 @@ ders klasörüne konulur; veri dosyaları yukarıdaki tablodadır.
 | dplyr ve tidyr ile veri dönüştürme | 2 | [lab_dplyr.qmd](lab_r/lab_dplyr.qmd){download="lab_dplyr.qmd"} |
 | Sayısal özetler | 3 | [lab_descriptives.qmd](lab_r/lab_descriptives.qmd){download="lab_descriptives.qmd"} |
 | ggplot2 ile grafikler | 4 | [lab_graphs.qmd](lab_r/lab_graphs.qmd){download="lab_graphs.qmd"} |
-| Doğrusal regresyon | 6–7 | [lab_ols.qmd](lab_r/lab_ols.qmd){download="lab_ols.qmd"} |
+| Doğrusal regresyon | 6–7 | [lab_ols_med.qmd](lab_r/lab_ols_med.qmd){download="lab_ols_med.qmd"} |
 | İstatistiksel çıkarım | 8 | [lab_inference_short.qmd](lab_r/lab_inference_short.qmd){download="lab_inference_short.qmd"} |
 | Dummy değişkenler ve etkileşim terimleri | 9–10 | [lab_dummy_inter.qmd](lab_r/lab_dummy_inter.qmd){download="lab_dummy_inter.qmd"} |
-| Farkların farkı | 11 | [lab_pooled.qmd](lab_r/lab_pooled.qmd){download="lab_pooled.qmd"} |
-| Panel veri analizi | 12 | [lab_panel.qmd](lab_r/lab_panel.qmd){download="lab_panel.qmd"} |
+| Farkların farkı | 11 | [lab_DD_short.qmd](lab_r/lab_DD_short.qmd){download="lab_DD_short.qmd"} |
+| Panel veri analizi | 12 | [lab_panel_short.qmd](lab_r/lab_panel_short.qmd){download="lab_panel_short.qmd"} |
 
 ## Kaynaklar
 

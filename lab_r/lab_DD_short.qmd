@@ -9,7 +9,7 @@ execute:
 
 Put `tanzim_pooled.csv` into a `data` folder next to this file. `kielmc` comes from the `wooldridge`
 package. Write your code in the empty chunks and run them in order; render the whole file with
-`quarto render lab_pooled.qmd`.
+`quarto render lab_DD_short.qmd`.
 
 ```{r}
 #| label: setup

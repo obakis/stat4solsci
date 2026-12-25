@@ -854,6 +854,6 @@ precisely because $ACT$ has little partial effect on $colGPA$ once $hsGPA$ is co
 
 # Lab
 
-The exercises for this lecture are in `lab_r/lab_ols.qmd`.
+The exercises for this lecture are in `lab_r/lab_ols_med.qmd`.
 
 :::
