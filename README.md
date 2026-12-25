@@ -4,7 +4,7 @@ Galatasaray Üniversitesi, Prof. Ozan Bakış. Ders sitesi:
 <https://obakis.github.io/stat4solsci>
 
 - `lectures_r/`: ders notları (Quarto + R)
-- `lab_r/`: isteğe bağlı ek uygulamalar (boş R kod blokları)
+- `lab_r/`: isteğe bağlı ek alıştırmalar (boş R kod blokları)
 - `slides/`: ders slaytları (PDF)
 - `data/`, `graphs/`: notların ve lab'ların kullandığı veri ve şekiller
 - `templates/`: ara sınav raporu şablonu

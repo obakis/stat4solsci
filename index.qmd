@@ -44,13 +44,13 @@ paketlerinden gelir (wooldridge, pwt10, gapminder, vdemdata).
 | 12 | Panel veri analizi | [R_panel_short.pdf](slides/R_panel_short.pdf) | [Not](lectures_r/panel_short.qmd) | |
 | 13–14 | Poster sunumları ve sözlü savunma (bkz. [izlence](syllabus_tr.pdf)) | | | |
 
-## Ek uygulamalar (isteğe bağlı)
+## Ek alıştırmalar (isteğe bağlı)
 
-Aşağıdaki uygulamalar, zaman kaldığında derste yapılacak veya isteyen öğrenciler
-tarafından kullanılabilecektir. Değerlendirmeye dahil değildir. Uygulama dosyası
+Aşağıdaki alıştırmalar, zaman kaldığında derste yapılacak veya isteyen öğrenciler
+tarafından kullanılabilecektir. Değerlendirmeye dahil değildir. Alıştırma dosyası
 ders klasörüne konulur; veri dosyaları yukarıdaki tablodadır.
 
-| Uygulama | İlgili hafta | Dosya |
+| Alıştırma | İlgili hafta | Dosya |
 |----------|--------------|-------|
 | Veri giriş-çıkışı, tablo temizleme | 2 | [lab_io.qmd](lab_r/lab_io.qmd){download="lab_io.qmd"} |
 | dplyr ve tidyr ile veri dönüştürme | 2 | [lab_dplyr.qmd](lab_r/lab_dplyr.qmd){download="lab_dplyr.qmd"} |
