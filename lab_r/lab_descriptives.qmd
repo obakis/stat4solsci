@@ -49,7 +49,8 @@ Electoral democracy (`dem_lev`) vs. liberal democracy (`dem_lib`) vs. participat
 (`dem_part`).
 
 **1.1** For 2019, compute the three pairwise correlations between `dem_lev`, `dem_lib` and
-`dem_part`, and the number of countries. Hint: `cor()` inside `summarise()`.
+`dem_part`, and the number of countries. (A correlation is between -1 and 1; close to 1: the two variables are high in the same countries.)
+Hint: `cor()` inside `summarise()`.
 
 ```{r}
 
@@ -74,7 +75,7 @@ Electoral democracy (`dem_lev`) vs. liberal democracy (`dem_lib`) vs. participat
 # Part 3: Countries at the extremes of liberal democracy
 
 **3.1** For 2019, standardize `dem_lib` (z-score) and show the 10 countries with the largest
-absolute z-score. Hint: `slice_max(abs(lib_z), n = 10)`.
+absolute z-score. Hint: `slice_max(abs(lib_z), n = 10, with_ties = FALSE)`.
 
 ```{r}
 

@@ -1074,18 +1074,20 @@ AGO-2017  Angola 2017 223118.9 1.467321</code></pre>
 <span id="cb73-2"><a href="#cb73-2" aria-hidden="true" tabindex="-1"></a>pwt <span class="sc">|&gt;</span></span>
 <span id="cb73-3"><a href="#cb73-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(country <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Turkey"</span>, <span class="st">"Germany"</span>), year <span class="sc">%in%</span> <span class="dv">2017</span><span class="sc">:</span><span class="dv">2019</span>) <span class="sc">|&gt;</span></span>
 <span id="cb73-4"><a href="#cb73-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(country, year, rgdpe) <span class="sc">|&gt;</span></span>
-<span id="cb73-5"><a href="#cb73-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">complete</span>(country, year) <span class="sc">|&gt;</span></span>
-<span id="cb73-6"><a href="#cb73-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb73-5"><a href="#cb73-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">country =</span> <span class="fu">as.character</span>(country)) <span class="sc">|&gt;</span> <span class="co"># a factor would add all countries</span></span>
+<span id="cb73-6"><a href="#cb73-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="sc">-</span><span class="dv">2</span>) <span class="sc">|&gt;</span>                               <span class="co"># we drop Germany 2018 to have a gap</span></span>
+<span id="cb73-7"><a href="#cb73-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">complete</span>(country, year) <span class="sc">|&gt;</span></span>
+<span id="cb73-8"><a href="#cb73-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 3
-  country  year rgdpe
-  &lt;fct&gt;   &lt;int&gt; &lt;dbl&gt;
-1 Aruba    2017    NA
-2 Aruba    2018    NA
-3 Aruba    2019    NA
-4 Angola   2017    NA
-5 Angola   2018    NA
-6 Angola   2019    NA</code></pre>
+  country  year    rgdpe
+  &lt;chr&gt;   &lt;int&gt;    &lt;dbl&gt;
+1 Germany  2017 4234167 
+2 Germany  2018      NA 
+3 Germany  2019 4431448.
+4 Turkey   2017 2104856.
+5 Turkey   2018 2209422.
+6 Turkey   2019 2222947 </code></pre>
 </div>
 </div>
 </section>

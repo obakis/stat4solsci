@@ -338,7 +338,7 @@ window.Quarto = {
 <li><p>Here New Jersey is the “treatment state” and Pennsylvania is the “control state”. Without data from Pennsylvania, we cannot control for aggregate changes over time that affect employment in both states.</p></li>
 <li><p>Let <span class="math inline">\(A\)</span> be the control group and <span class="math inline">\(B\)</span> the treatment group. Let <span class="math inline">\(dT=1\)</span> for a unit in B, and <span class="math inline">\(dT=0\)</span> for a unit in A in both periods. Similarly, let <span class="math inline">\(d2=1\)</span> for a unit in the second time period and <span class="math inline">\(d2=0\)</span> for a unit in the first period for both states. A typical model would be: <span class="math display">\[
 y=\beta _{0}+\beta _{1}dT+\delta _{0}d2+\delta _{1}d2\cdot dT+u
-\]</span> where <span class="math inline">\(y\)</span> is the outcome of interest. What was missing in previous regression is the specificity of the second period for treatment group!</p></li>
+\]</span> where <span class="math inline">\(y\)</span> is the outcome of interest. The interaction term <span class="math inline">\(d2\cdot dT\)</span> captures the specificity of the second period for the treatment group.</p></li>
 <li><p>Using <span class="math inline">\(E(u)=0\)</span> and <span class="math inline">\(dT=0,1\)</span> and <span class="math inline">\(d2=0,1\)</span> we get the following table:</p>
 <table class="caption-top table">
 <colgroup>
@@ -474,7 +474,7 @@ tanzim_reg  -0.9191955  3.3645137 -0.2732031 7.849401e-01</code></pre>
 <li><p>Yet another naive approach would use both region and year effects <span class="math display">\[
 infl = \gamma_0 + \gamma_1 tanzim\_reg + \gamma_2 y19 +u
 \]</span></p></li>
-<li><p>This regression allows us to know whether tanzim regions are different from other regions (in both periods) and whether <span class="math inline">\(2019\)</span> is different from <span class="math inline">\(2018\)</span> (for both groups). This modeling approach does not allow tanzim regions differ from other regions in 2018 and in 2019.</p></li>
+<li><p>This regression allows us to know whether tanzim regions are different from other regions (in both periods) and whether <span class="math inline">\(2019\)</span> is different from <span class="math inline">\(2018\)</span> (for both groups). In this model the difference between tanzim regions and other regions is the same in 2018 and in 2019 (<span class="math inline">\(\gamma_1\)</span>): it cannot change over time.</p></li>
 <li><p>However, we need to know whether <strong>tanzim regions have a different inflation rate in 2019</strong> (because of the DSP policy)</p></li>
 <li><p>For this, we need to estimate whether the distance / difference between regions changes over time between 2018 and 2019. This is only possible when we have an <strong>interaction term</strong> between <span class="math inline">\(y19\)</span> and <span class="math inline">\(tanzim\_reg\)</span>.</p></li>
 <li><p>This is known as the difference-in-differences (DD) estimator <span class="math display">\[
@@ -583,9 +583,10 @@ Residual standard error: 11.94 on 464 degrees of freedom
 Multiple R-squared:  0.07462,   Adjusted R-squared:  0.06864 
 F-statistic: 12.47 on 3 and 464 DF,  p-value: 7.4e-08</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="do">### A better model would allow for clustered std errors</span></span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>reg2 <span class="ot">=</span> <span class="fu">feols</span>(infl <span class="sc">~</span> y19<span class="sc">*</span>tanzim_reg, <span class="at">data=</span>tanzim, <span class="at">cluster=</span><span class="st">"nuts2"</span>)</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="do">### A better model would allow for clustered std errors:</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="do">### the errors of observations in the same region (nuts2) may be correlated</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>reg2 <span class="ot">=</span> <span class="fu">feols</span>(infl <span class="sc">~</span> y19<span class="sc">*</span>tanzim_reg, <span class="at">data=</span>tanzim, <span class="at">cluster=</span><span class="st">"nuts2"</span>)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(reg2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>OLS estimation, Dep. Var.: infl
 Observations: 468
@@ -950,7 +951,7 @@ y81:ldist    4.195503e-02 5.493112e-02  0.7637753 4.455783e-01</code></pre>
 </div>
 </div>
 <ul>
-<li>Now the effect is smaller and not strongly significant. <strong>We conclude that there is no (or very weak) evidence for the claim that housing prices were adversely affected by the new incinerator.</strong></li>
+<li>Now the effect is smaller and not significant. <strong>We conclude that there is no (or very weak) evidence for the claim that housing prices were adversely affected by the new incinerator.</strong></li>
 </ul>
 </section>
 <section id="lab" class="level1" data-number="1">

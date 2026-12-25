@@ -387,7 +387,7 @@ window.Quarto = {
 <ul>
 <li><strong>RStudio</strong>: Session <span class="math inline">\(\rightarrow\)</span> Set Working Directory <span class="math inline">\(\rightarrow\)</span> Choose Directory. Or: Files pane <span class="math inline">\(\rightarrow\)</span> More <span class="math inline">\(\rightarrow\)</span> Set As Working Directory. This is a setting of the current session.</li>
 <li><strong>Positron</strong>: the console starts in the folder you opened, and stays there. Opening a file from a subfolder does <strong>not</strong> change it. To work in another folder: File <span class="math inline">\(\rightarrow\)</span> Open Folder… (<code>Ctrl+Shift+P</code> <span class="math inline">\(\rightarrow\)</span> “File: Open Folder”).</li>
-<li>So in Positron: open the <em>course folder</em>, not a single file. Every relative path in the notes and labs is written for that folder.</li>
+<li>So in Positron: open the <em>course folder</em>, not a single file, and write your paths relative to that folder (<code>"data/&lt;file&gt;"</code>). The notes use <code>"../data/&lt;file&gt;"</code>: they are in a subfolder and are rendered there.</li>
 <li><code>setwd()</code> works in both, but an absolute path in it runs on one computer only. Prefer opening the right folder and using relative paths.</li>
 </ul>
 </section>
@@ -733,13 +733,13 @@ window.Quarto = {
 <div class="cell-output cell-output-stdout">
 <pre><code>[1]  0.4871795 -0.2051282  0.3333333</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a>x[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">4</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a>x[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 0.4871795        NA</code></pre>
+<pre><code>[1] 0.4871795 0.3333333</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a>x[<span class="sc">-</span><span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">4</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a>x[<span class="sc">-</span><span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] -0.2051282  0.3333333</code></pre>
+<pre><code>[1] -0.2051282</code></pre>
 </div>
 </div>
 <ul>

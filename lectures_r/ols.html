@@ -621,7 +621,7 @@ wage = \beta_0+\beta_1 educ + u
 <li><p>In the fertilizer example since fertilizer levels are chosen independently of other factors (especially land quality), one would expect that <span class="math inline">\(E(u \mid x )=0\)</span> will hold by construction.</p></li>
 <li><p>Taking the expected value of the SRM, we obtain <span class="math display">\[
 E(y \mid x )=\beta_0+\beta_1x+E(u\mid x)
-\]</span> which means the average of <span class="math inline">\(y\)</span> is a linear function of <span class="math inline">\(x\)</span>. Please notice that $y E(y x) $ but <span class="math inline">\(y=  E(y \mid x) + u\)</span> which implies a distribution of <span class="math inline">\(y\)</span> at each value of <span class="math inline">\(x\)</span>.</p></li>
+\]</span> which means the average of <span class="math inline">\(y\)</span> is a linear function of <span class="math inline">\(x\)</span>. Please notice that <span class="math inline">\(y \neq  E(y \mid x)\)</span> but <span class="math inline">\(y=  E(y \mid x) + u\)</span> which implies a distribution of <span class="math inline">\(y\)</span> at each value of <span class="math inline">\(x\)</span>.</p></li>
 </ul>
 <p><img src="../graphs/fig2_1.JPG" class="img-fluid" style="width:60.0%"></p>
 </section>
@@ -1006,8 +1006,11 @@ Multiple R-squared:  0.316, Adjusted R-squared:  0.3121
 F-statistic: 80.39 on 3 and 522 DF,  p-value: &lt; 2.2e-16</code></pre>
 </div>
 </div>
-<p>The fitted model is <span class="math inline">\(\widehat{\log(wage)}\)</span> = 0.28 + 0.09 <span class="math inline">\(educ\)</span> + 0.004 <span class="math inline">\(exper\)</span> + 0.02 <span class="math inline">\(tenure\)</span> - The coefficient 0.09 means that holding <span class="math inline">\(exper\)</span> and <span class="math inline">\(tenure\)</span> fixed, an extra year of education is predicted to increase <span class="math inline">\(\log(wage)\)</span> by 0.09, which implies a 9% increase in <span class="math inline">\(wage\)</span> levels. - Despite the above ceteris paribus interpretation, remember that the data is observational and not collected in a ceteris paribus fashion. For this, we would need to sample among people with the same levels of <span class="math inline">\(exper\)</span> and <span class="math inline">\(tenure\)</span> but different levels of <span class="math inline">\(educ\)</span>. - MRA mimics this situation.</p>
+<p>The fitted model is <span class="math inline">\(\widehat{\log(wage)}\)</span> = 0.28 + 0.09 <span class="math inline">\(educ\)</span> + 0.004 <span class="math inline">\(exper\)</span> + 0.02 <span class="math inline">\(tenure\)</span></p>
 <ul>
+<li><p>The coefficient 0.09 means that holding <span class="math inline">\(exper\)</span> and <span class="math inline">\(tenure\)</span> fixed, an extra year of education is predicted to increase <span class="math inline">\(\log(wage)\)</span> by 0.09, which implies a 9% increase in <span class="math inline">\(wage\)</span> levels.</p></li>
+<li><p>Despite the above ceteris paribus interpretation, remember that the data is observational and not collected in a ceteris paribus fashion. For this, we would need to sample among people with the same levels of <span class="math inline">\(exper\)</span> and <span class="math inline">\(tenure\)</span> but different levels of <span class="math inline">\(educ\)</span>.</p></li>
+<li><p>MRA mimics this situation.</p></li>
 <li><p>The total variation in <span class="math inline">\(y\)</span> (SST) is the sum of the explained variation (SSE) and the unexplained variation (SSR), where these are defined as</p>
 <ul>
 <li>total sum of squares (SST): <span class="math inline">\(\sum_{i=1}^n (y_i - \bar y)^2\)</span></li>
@@ -1022,7 +1025,7 @@ R^2 \equiv \frac{SSE}{SST} = 1- \frac{SSR}{SST}
 <li><p>Usually we will have <span class="math inline">\(0&lt;R^2&lt;1\)</span>. But, two special (extreme) cases.</p>
 <p><span class="math inline">\(\Rightarrow R^2=1\)</span>: a perfect fit, <span class="math inline">\(y_i=\hat y_i,\; \forall i\)</span>.</p>
 <p><span class="math inline">\(\Rightarrow R^2=0\)</span>: an extreme poor fit, <span class="math inline">\(\hat y_i=\bar y
-=\beta_0,\; \forall i\)</span>. No relationship between <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span>: knowing <span class="math inline">\(x\)</span> does not help in predicting <span class="math inline">\(y\)</span> at all.</p></li>
+=\hat\beta_0,\; \forall i\)</span>. No relationship between <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span>: knowing <span class="math inline">\(x\)</span> does not help in predicting <span class="math inline">\(y\)</span> at all.</p></li>
 </ul>
 </section>
 </section>
@@ -1039,12 +1042,12 @@ R^2 \equiv \frac{SSE}{SST} = 1- \frac{SSR}{SST}
 \]</span></p></li>
 <li><p>The slope of the relationship between <span class="math inline">\(y,x\)</span> depends on the value of <span class="math inline">\(x\)</span>. The relationship between <span class="math inline">\(y\)</span> and <span class="math inline">\(x\)</span> is nonlinear while the model is!</p></li>
 <li><p><span class="math inline">\(\hat \beta_1\)</span>: partial effect of <span class="math inline">\(x\)</span> on <span class="math inline">\(y\)</span> when <span class="math inline">\(x\)</span> goes from 0 to 1.</p></li>
-<li><p>Ex. <span class="math inline">\(\widehat{wage}=3.73+0.29\, exper - 0.006\, exper^2\)</span>. We say that <span class="math inline">\(exper\)</span> has a diminishing effect on <span class="math inline">\(wage\)</span>, because <span class="math display">\[
-\frac{\Delta \widehat{wage}}{\Delta exper} =0.29-0.012\, exper
+<li><p>Ex. <span class="math inline">\(\widehat{wage}=3.73+0.298\, exper - 0.0061\, exper^2\)</span>. We say that <span class="math inline">\(exper\)</span> has a diminishing effect on <span class="math inline">\(wage\)</span>, because <span class="math display">\[
+\frac{\Delta \widehat{wage}}{\Delta exper} =0.298-0.0122\, exper
 \]</span></p></li>
 <li><p><strong>Turning point</strong>: <span class="math display">\[
 \frac{\Delta \widehat{wage}}{\Delta exper}=\hat \beta_1+2\hat\beta_2exper=0
-\Rightarrow exper^*=\left|\frac{\hat \beta_1}{2\hat \beta_2}\right|=\frac{0.29}{0.012}\approx 24.4
+\Rightarrow exper^*=\left|\frac{\hat \beta_1}{2\hat \beta_2}\right|=\frac{0.298}{0.0122}\approx 24.4
 \]</span></p></li>
 </ul>
 <p><img src="../graphs/fig6_1.png" class="img-fluid" style="width:60.0%"></p>
@@ -1098,7 +1101,11 @@ ACT         0.02706397 0.01086283 2.491429 1.389927e-02</code></pre>
 <pre><code>[1] 0.04274732</code></pre>
 </div>
 </div>
-<p><span class="math inline">\(\widehat{colGPA}\)</span> = 2.40 + 0.027 <span class="math inline">\(ACT\)</span>, <span class="math inline">\(R^2\)</span> = 0.043 - the coefficient on ACT is almost three times as large as the estimate in MRA and R-squared decreased. - But this equation does not allow us to compare two people with the same high school GPA; it corresponds to a different experiment.</p>
+<p><span class="math inline">\(\widehat{colGPA}\)</span> = 2.40 + 0.027 <span class="math inline">\(ACT\)</span>, <span class="math inline">\(R^2\)</span> = 0.043</p>
+<ul>
+<li>the coefficient on ACT is almost three times as large as the estimate in MRA and R-squared decreased.</li>
+<li>But this equation does not allow us to compare two people with the same high school GPA; it corresponds to a different experiment.</li>
+</ul>
 </section>
 <section id="partialling-out-interpretation-of-mra" class="level2" data-number="6.2">
 <h2 data-number="6.2" class="anchored" data-anchor-id="partialling-out-interpretation-of-mra"><span class="header-section-number">6.2</span> “Partialling out” interpretation of MRA</h2>
@@ -1145,7 +1152,7 @@ Coefficients:
 <h1 data-number="7"><span class="header-section-number">7</span> Omitted variable bias</h1>
 <section id="omitted-variable-bias-1" class="level2" data-number="7.1">
 <h2 data-number="7.1" class="anchored" data-anchor-id="omitted-variable-bias-1"><span class="header-section-number">7.1</span> Omitted variable bias</h2>
-<p>Suppose the true model (which satisfies assumptions 1-4, e.g.&nbsp;the zero conditional mean assumption) is <span class="math display">\[
+<p>Suppose the true model (linear in parameters, random sampling, no perfect collinearity, zero conditional mean: with these four assumptions OLS is unbiased) is <span class="math display">\[
 colGPA = \beta_0+\beta_1\, hsGPA+\beta_2\, ACT + u
 \]</span> If we had data on all three variables, we would estimate this MRM and obtain <span class="math inline">\(\hat \beta_1, \hat \beta_2\)</span>. Now suppose that <span class="math inline">\(ACT\)</span> is unobservable (e.g.&nbsp;not collected in the survey). We estimate the SRM <span class="math display">\[
 colGPA = \beta_0+\beta_1\, hsGPA+v, \quad v = \beta_2\, ACT + u
@@ -1158,7 +1165,7 @@ colGPA = \beta_0+\beta_1\, hsGPA+v, \quad v = \beta_2\, ACT + u
 <li><span class="math inline">\(\tilde \beta_1\)</span>: slope estimator from regressing <span class="math inline">\(colGPA\)</span> on <span class="math inline">\(hsGPA\)</span> alone;</li>
 <li><span class="math inline">\(\tilde \delta_1\)</span>: slope estimator from regressing <span class="math inline">\(ACT\)</span> on <span class="math inline">\(hsGPA\)</span> — more precisely, the covariance between <span class="math inline">\(ACT\)</span> and <span class="math inline">\(hsGPA\)</span> over the sample variance of <span class="math inline">\(hsGPA\)</span>.</li>
 </ul>
-<p>Since the true model satisfies assumptions 1-4, we know that <span class="math inline">\(\hat \beta_1, \hat \beta_2\)</span> are unbiased estimators for <span class="math inline">\(\beta_1, \beta_2\)</span>, which implies <span class="math display">\[
+<p>Since the true model satisfies these assumptions, we know that <span class="math inline">\(\hat \beta_1, \hat \beta_2\)</span> are unbiased estimators for <span class="math inline">\(\beta_1, \beta_2\)</span>, which implies <span class="math display">\[
 E(\tilde \beta_1) = E(\hat \beta_1) + E(\hat \beta_2)\,\tilde\delta_1 = \beta_1 + \beta_2\,\tilde\delta_1
 \]</span> where we assume <span class="math inline">\(\tilde\delta_1\)</span> to be fixed because it depends only on independent variables in the sample. The magnitude of the bias depends on <span class="math inline">\(\tilde\delta_1\)</span> (how strongly <span class="math inline">\(ACT\)</span> is related with <span class="math inline">\(hsGPA\)</span>) and <span class="math inline">\(\beta_2\)</span> (the true effect of <span class="math inline">\(ACT\)</span> on <span class="math inline">\(colGPA\)</span>): <span class="math display">\[
 \text{Bias}(\tilde \beta_1) = E(\tilde \beta_1) - \beta_1 = \beta_2\, \tilde\delta_1
@@ -1206,7 +1213,7 @@ Coefficients:
 <li>The direction of the bias depends on both <span class="math inline">\(\beta_2\)</span> and <span class="math inline">\(\tilde\delta_1\)</span>. In our example, both are positive: <span class="math inline">\(\hat\beta_2\)</span> = 0.009 <span class="math inline">\(&gt; 0\)</span> and <span class="math inline">\(\tilde\delta_1 &gt; 0\)</span> (students with higher high school GPAs tend to have higher ACT scores). Therefore <span class="math display">\[
 \text{Bias}(\tilde \beta_1) = \beta_2\,\tilde\delta_1 &gt; 0
 \]</span></li>
-<li>Since the MRM satisfies assumptions 1-4, <span class="math inline">\(\hat\beta_1\)</span> = 0.45 is unbiased for <span class="math inline">\(\beta_1\)</span>. The SRM estimate <span class="math inline">\(\tilde\beta_1\)</span> = 0.48 is larger than <span class="math inline">\(\hat\beta_1\)</span> = 0.45, so <span class="math inline">\(\tilde\beta_1\)</span> is <strong>upward biased</strong>. In general, when <span class="math inline">\(E(\tilde \beta_1) &gt; \beta_1\)</span> we say <span class="math inline">\(\tilde \beta_1\)</span> has an <strong>upward bias</strong>; in the opposite case we say it has a <strong>downward bias</strong>.</li>
+<li>Since the MRM satisfies these assumptions, <span class="math inline">\(\hat\beta_1\)</span> = 0.45 is unbiased for <span class="math inline">\(\beta_1\)</span>. The SRM estimate <span class="math inline">\(\tilde\beta_1\)</span> = 0.48 is larger than <span class="math inline">\(\hat\beta_1\)</span> = 0.45, so <span class="math inline">\(\tilde\beta_1\)</span> is <strong>upward biased</strong>. In general, when <span class="math inline">\(E(\tilde \beta_1) &gt; \beta_1\)</span> we say <span class="math inline">\(\tilde \beta_1\)</span> has an <strong>upward bias</strong>; in the opposite case we say it has a <strong>downward bias</strong>.</li>
 </ul>
 </section>
 </section>

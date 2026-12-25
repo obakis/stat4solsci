@@ -8,7 +8,7 @@ execute:
 ---
 
 Put these files into a `data` folder next to this file: `tur_gdp-un-inf.csv`, `il_isgucu.xlsx`,
-`il_ihracat.xlsx` (course page, Lab table). `pwt10.01` comes from the `pwt10` package and `wage1`
+`il_ihracat.xlsx` (course page, weekly program, last column). `pwt10.01` comes from the `pwt10` package and `wage1`
 from the `wooldridge` package. Write your code in the empty chunks and run them in order; render
 the whole file with `quarto render lab_io.qmd`.
 
@@ -63,7 +63,7 @@ Are there 81 provinces in every year?
 ```
 
 **2.2** Show the five provinces with the highest unemployment rate (`un_rate`) in the last year of
-the data.
+the data. (Hint: `filter()`, `arrange(desc())`, `head(5)`.)
 
 ```{r}
 
@@ -72,6 +72,8 @@ the data.
 # Part 3: A table as published
 
 `data/il_ihracat.xlsx` contains exports by province and month (thousand US dollars), as published.
+Tasks 3.2-3.6 use `dplyr` and `tidyr`: do them after the lecture on data transformation. The steps
+are those of "Cleaning the table, step by step" in the lecture.
 
 **3.1** Read the file with `colNames = FALSE` into `raw`. Look at the first 8 and the last 10 rows
 (for the last rows, only the first column). List the problems you see.
@@ -104,6 +106,7 @@ published total?
 ```
 
 **3.5** Which five provinces exported most in 2017? What share of the total do they have?
+(Hint: `arrange(desc())`, `head(5)`, `sum()`.)
 
 ```{r}
 

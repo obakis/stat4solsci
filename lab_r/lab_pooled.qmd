@@ -54,7 +54,8 @@ term.
 
 ```
 
-**2.2** Add product fixed effects (`| prod_id` in `feols()`) to the clustered regression. Does the
+**2.2** Add a dummy variable for each product to the clustered regression: `| prod_id` at the end of
+the formula in `feols()` does the same as `+ factor(prod_id)` without printing the dummies. Does the
 DD estimate change? Why (not)?
 
 ```{r}
