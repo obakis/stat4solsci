@@ -7,76 +7,53 @@ execute:
   warning: false
 ---
 
-Put `hls2011.csv` in a `data` folder next to this file. `wage1` comes from the `wooldridge`
-package. Write your code in the empty chunks and run them in order; render the whole file with
-`quarto render lab_dummy_inter.qmd`.
+Put `hls2011.csv` into a `data` folder next to this file. Write your code in the empty chunks and
+run them in order; render the whole file with `quarto render lab_dummy_inter.qmd`.
 
 ```{r}
 #| label: setup
-library(wooldridge)
 library(dplyr)
-library(car)
+library(car) # linearHypothesis
 ```
 
 ## Task 0: Load the data
 
-Read `data/hls2011.csv` into `hls` with `read.csv()` and load `wage1` with `data("wage1")`.
-Look at the first rows of `hls` with `head()`.
+Read `data/hls2011.csv` into `hls` with `read.csv()`.
 
 ```{r}
 
 ```
 
-# Part 1: Exact percentage differences (wage1)
+# Part 1: A categorical variable
 
-**1.1** Estimate `lwage ~ female + educ + exper + tenure`. Compute the approximate and the exact
-percentage wage difference between women and men ($100(\exp(\hat\delta_0)-1)$), and the
-percentage by which a man's wage exceeds a comparable woman's.
+**1.1** Create `sector_type` by joining `emp_sect` and `emp_type` (e.g. `"pub f-time"`; `paste()`).
+Regress `log(hwage)` on `sector_type`, `female`, `educ` and `exper`, with private full-time workers
+as the base group (`relevel()`). By how many percent, exactly, does the wage of a public full-time
+worker exceed that of a comparable private full-time worker ($100(\exp(\hat\beta)-1)$)?
 
-```{r}
-
-```
-
-# Part 2: Categorical variables (hls2011)
-
-**2.1** With `mutate()`, create `sector_type` combining `emp_sect` and `emp_type` (e.g.
-`"pub f-time"`; use `paste()`) and count the observations in each group with `table()`.
+*Check: 551 workers in the base group; 92.8%.*
 
 ```{r}
 
 ```
 
-**2.2** Regress `log(hwage)` on `sector_type` (as a factor), `female`, `educ` and `exper`, with
-private full-time workers as the base group (`relevel()`). Interpret one coefficient.
+# Part 2: Interactions
+
+**2.1** Estimate `log(hwage) ~ female*exper + educ`. Test $H_0$: the gender gap is zero at the mean
+experience level (`linearHypothesis()`).
+
+*Check: mean experience is 18.9 years; $p$ = 0.69.*
 
 ```{r}
 
 ```
 
-# Part 3: Interactions (hls2011)
+**2.2** Do men and women have the same wage equation? Let the intercept and the slopes on `exper`
+and `educ` differ by gender and test the three differences jointly. Write one sentence with your
+conclusion.
 
-**3.1** Does the return to experience differ by gender? Estimate `log(hwage) ~ female*exper + educ`
-and test $H_0$: the gender gap is zero at the mean experience level (`linearHypothesis()`).
-
-```{r}
-
-```
-
-**3.2** Get the same estimate and standard error by reparameterization: replace `female:exper`
-with `female:I(exper - mu_x)`.
+*Check: $F$ = 1.09, $p$ = 0.35.*
 
 ```{r}
 
 ```
-
-**3.3** Test whether men and women have the same wage equation (intercept and slopes on `educ` and
-`exper`) with a joint $F$ test.
-
-```{r}
-
-```
-
-# Final question
-
-Why is the coefficient on `female` in 3.1 hard to interpret on its own? How does centering
-`exper` help?

@@ -1,5 +1,5 @@
 ---
-title: "Lab (R): Descriptive statistics with R"
+title: "Lab (R): Descriptive statistics"
 format:
   html:
     embed-resources: true
@@ -16,94 +16,48 @@ lecture). Write your code in the empty chunks and run them in order; render the 
 library(dplyr)
 library(tidyr)
 library(vdemdata)
-
-data(vdem)
 ```
 
-## Task 0: Prepare and look at the data
+## Task 0: Load the data
 
-**0.1** Prepare the data as in the lecture:
-
-- keep the years from 1950 on;
-- keep and rename the variables: `country_name` -> `country`, `e_gdppc` -> `gdp_pc`, `e_pop` ->
-  `pop`, `v2x_polyarchy` -> `dem_lev`, `v2x_libdem` -> `dem_lib`, `v2x_partipdem` -> `dem_part`;
-- `income_group`, year by year (`.by = year`): `"Missing"` if `gdp_pc` is missing, `"Low"` below
-  the 30% quantile of that year, `"Middle"` below the 80% quantile, `"High"` otherwise;
-- `dem_group` from `dem_lev`: missing if `dem_lev` is missing, `"Cl. Autoc."` below 0.1,
-  `"El. Autoc."` below 0.5, `"El. Democ."` below 0.8, `"Lib. Democ."` otherwise
-  (`case_when()`).
+Load the data with `data(vdem)`. Keep the years from 1950 on, and keep and rename the variables:
+`country_name` -> `country`, `year`, `e_gdppc` -> `gdp_pc`, `v2x_polyarchy` -> `dem_lev` (electoral
+democracy), `v2x_libdem` -> `dem_lib` (liberal democracy).
 
 ```{r}
 
 ```
 
-**0.2** Look at the first rows of `vdem` with `head()` and its dimensions with `dim()`.
+# Part 1: Electoral and liberal democracy
+
+**1.1** In which five countries is electoral democracy furthest above liberal democracy in 2019?
+Compute `diff = dem_lev - dem_lib` and show the five largest values.
+
+*Check: Mexico is first with 0.256.*
 
 ```{r}
 
 ```
 
-# Part 1: Comparing democracy dimensions
+# Part 2: Change over ten years
 
-Electoral democracy (`dem_lev`) vs. liberal democracy (`dem_lib`) vs. participatory democracy
-(`dem_part`).
+**2.1** Compute the change in `dem_lib` from 2009 to 2019 for every country (`pivot_wider()`, one
+column per year). Show the five largest decreases and the five largest increases.
 
-**1.1** For 2019, compute the three pairwise correlations between `dem_lev`, `dem_lib` and
-`dem_part`, and the number of countries. (A correlation is between -1 and 1; close to 1: the two variables are high in the same countries.)
-Hint: `cor()` inside `summarise()`.
+*Check: Hungary -0.402 and Tunisia +0.537 are the two extremes.*
 
 ```{r}
 
 ```
 
-**1.2** Find the countries with high electoral but low liberal democracy in 2019: compute
-`diff = dem_lev - dem_lib`, keep `diff > 0.2`, and show the 5 largest differences.
+# Part 3: Missing data
+
+**3.1** For each year from 2015 on, count the countries with a value for `gdp_pc` and those with a
+value for `dem_lev`. Write one sentence: which is the last year you can use for a table with both
+variables?
+
+*Check: `gdp_pc` is known for 174 countries in 2019 and for none in 2020.*
 
 ```{r}
 
 ```
-
-# Part 2: Democracy across regime types
-
-**2.1** For 2019, compute the mean and median of `dem_lev` and the number of countries for each
-`dem_group`. Sort by the mean, largest first.
-
-```{r}
-
-```
-
-# Part 3: Countries at the extremes of liberal democracy
-
-**3.1** For 2019, standardize `dem_lib` (z-score) and show the 10 countries with the largest
-absolute z-score. Hint: `slice_max(abs(lib_z), n = 10, with_ties = FALSE)`.
-
-```{r}
-
-```
-
-# Part 4: Which countries have the most missing data?
-
-**4.1** For each country, count the years in which `gdp_pc` or `dem_lev` is missing. Show the 10
-countries with the most missing years.
-
-```{r}
-
-```
-
-# Part 5: Participatory democracy by income group
-
-**5.1** For 2019, compute the mean and standard deviation of `dem_part` and the number of
-countries for each `income_group`.
-
-```{r}
-
-```
-
-**5.2** For 2019, compute the z-score of `dem_part` and list the countries with |z| > 2.
-
-```{r}
-
-```
-
-**5.3** Compare Parts 1, 3 and 5: do the three democracy indices rank countries in a similar way?
-Which countries stand out?
