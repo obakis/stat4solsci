@@ -27,8 +27,8 @@ solutions_r/
 # Lab build specs
 _lab_build/
 
-# Copyrighted references (link only)
-references/
+# Books not shared with students (never published)
+resources/
 
 # Raw material, old scripts and notes (not published)
 drafts/
